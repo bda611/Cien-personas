@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useMuted, useRemaining } from '@/lib/client';
+import { useMuted, useRemaining, buzzLock, useVoice } from '@/lib/client';
 import { teamName, type T } from '@/lib/i18n';
 import { play, setMuted, unlockAudio, vibrate, type Sound } from '@/lib/sound';
+import { canSpeak, hush, speak, unlockVoice } from '@/lib/voice';
 import type { GameEvent, Lang, RoundView, Team, View } from '@/lib/types';
 import { AnswerDock } from './Answer';
-import { Confetti, CountUp, HowTo, LangPicker, TwoTap } from './bits';
+import { AppealPanel } from './Appeal';
+import { CheerBar, CheerLayer, Confetti, CountUp, HowTo, LangPicker, TwoTap } from './bits';
 import { FastBoard, FastPick, FastPlay, FastReady } from './Fast';
 import { Invite, Rosters, type Shared } from './Lobby';
 
@@ -33,24 +35,30 @@ function describe(e: GameEvent, view: View, t: T): Flash | null {
     case 'choice': return { n: e.n, kind: 'info', title: t(e.choice === 'play' ? 'choseplay' : 'chosepass', { team }) };
     case 'stolen': return { n: e.n, kind: 'good', title: t('stolenBy', { team }) };
     case 'defended': return { n: e.n, kind: 'strike', title: e.why === 'time' ? t('timeUp') : t('defended', { text: e.text ?? '' }), strikes: 1 };
+    case 'appealYes': return { n: e.n, kind: 'good', title: t('appealYes', { team: sideName(view, t, e.team!), n: e.points ?? 0 }) };
+    case 'appealNo': return { n: e.n, kind: 'info', title: t('appealNo', { text: e.text ?? '' }) };
     default: return null;
   }
 }
 
+const sideName = (view: View, t: T, team: Team) => (view.settings.mode === 'together' ? t('everyone') : teamName(t, view.teamNames, team));
+
 const EVENT_SOUND: Partial<Record<GameEvent['t'], Sound>> = {
   intro: 'whoosh', buzz: 'buzz', correct: 'correct', strike: 'strike', miss: 'strike', defended: 'strike', steal: 'steal',
   stolen: 'roundWin', reveal: 'flip', roundEnd: 'roundWin', win: 'fanfare', fmStart: 'whoosh', jackpot: 'fanfare', fmLost: 'roundWin',
+  appeal: 'whoosh', appealYes: 'correct', appealNo: 'fastZero',
 };
 
-function useHappenings(view: View, t: T): Flash | null {
+/** `loud`: this screen makes the shared sounds. With a TV on, phones leave them to the TV. */
+export function useHappenings(view: View, t: T, loud = !view.tv): Flash | null {
   const last = useRef<number | null>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
-  const latest = useRef({ view, t });
-  latest.current = { view, t };
-  const newest = view.events.at(-1)?.n ?? 0;
+  const latest = useRef({ view, t, loud });
+  latest.current = { view, t, loud };
+  const newest = view.events[view.events.length - 1]?.n ?? 0;
 
   useEffect(() => {
-    const { view: v, t: tr } = latest.current;
+    const { view: v, t: tr, loud: on } = latest.current;
     const before = last.current;
     last.current = newest;
     if (before === null) return; // just arrived: don't replay the past
@@ -58,12 +66,12 @@ function useHappenings(view: View, t: T): Flash | null {
     fresh.forEach((e, i) => {
       const mine = e.t === 'buzz' && e.pid === v.you; // already heard it on tap
       const sound = e.t === 'fmReveal' ? (e.points ? 'fastReveal' : 'fastZero') : EVENT_SOUND[e.t];
-      if (sound && !mine) setTimeout(() => play(sound), i * 380);
+      if (sound && on && !mine) setTimeout(() => play(sound), i * 380);
       if (e.t === 'strike' || e.t === 'miss') vibrate([180, 60, 180]);
       if (e.t === 'jackpot' || e.t === 'win') vibrate([80, 40, 80, 40, 300]);
     });
     const shown = fresh.map((e) => describe(e, v, tr)).filter((f) => f !== null);
-    const pick = shown.filter((f) => f.kind !== 'info').at(-1) ?? shown.at(-1); // latest result wins
+    const pick = shown.filter((f) => f.kind !== 'info').pop() ?? shown[shown.length - 1]; // latest result wins
     if (pick) setFlash(pick);
   }, [newest]);
 
@@ -75,7 +83,50 @@ function useHappenings(view: View, t: T): Flash | null {
   return flash;
 }
 
-function FlashOverlay({ flash }: { flash: Flash | null }) {
+/** The spoken host: announces rounds, reads each question once, and calls the result. */
+export function useHost(view: View, t: T, lang: Lang, on: boolean) {
+  const said = useRef('');
+  const { phase, round } = view;
+  const name = nameOf(view, view.turn);
+  let key = '';
+  let line = '';
+  if (phase === 'intro' && round) {
+    key = `intro${round.n}`;
+    line = round.sudden ? t('sudden') : `${t('round', { n: round.n })}. ${t(round.mult === 3 ? 'pointsX3' : round.mult === 2 ? 'pointsX2' : 'pointsX1')}.`;
+  } else if ((phase === 'buzz' || phase === 'face' || phase === 'play') && round?.question) {
+    key = `q${round.n}`;
+    line = round.question[lang];
+  } else if (phase === 'steal') {
+    key = `steal${round?.n}`;
+    line = t('stealTurn', { name });
+  } else if (phase === 'roundEnd' && round?.award && !round.appeal) {
+    key = `end${round.n}`;
+    line = view.settings.mode === 'together' ? '' : t(round.award.stolen ? 'stolenBy' : 'roundTo', { team: sideName(view, t, round.award.team) });
+  } else if (phase === 'fmPick') {
+    key = 'win';
+    line = finish(view, t);
+  } else if (phase === 'over' && view.fast) {
+    key = 'over';
+    line = view.fast.jackpot ? `${t('jackpot')} ${view.fast.total}.` : t('almost', { n: view.fast.total });
+  }
+  const latest = useRef({ line, lang });
+  latest.current = { line, lang };
+  const id = key;
+  useEffect(() => {
+    if (!on || !id || said.current === id) return;
+    said.current = id;
+    if (latest.current.line) speak(latest.current.line, latest.current.lang);
+  }, [on, id]);
+  useEffect(() => () => hush(), []);
+  useEffect(() => {
+    if (!on) hush();
+  }, [on]);
+}
+
+export const finish = (view: View, t: T) =>
+  view.settings.mode === 'together' ? t('togetherDone', { n: view.scores[0] }) : t('teamWins', { team: teamName(t, view.teamNames, view.winner!) });
+
+export function FlashOverlay({ flash }: { flash: Flash | null }) {
   if (!flash) return null;
   return (
     <div key={flash.n} className={`flash ${flash.kind}`} role="status">
@@ -95,8 +146,15 @@ function FlashOverlay({ flash }: { flash: Flash | null }) {
 
 // ---------------------------------------------------------------------- pieces
 
-function Scores({ view, t }: { view: View; t: T }) {
+export function Scores({ view, t }: { view: View; t: T }) {
   const active = view.turnTeam ?? view.round?.control ?? null;
+  if (view.settings.mode === 'together') {
+    return (
+      <div className="scores one">
+        <div className="score t0"><span>{t('points')}</span><b><CountUp to={view.scores[0]} /></b></div>
+      </div>
+    );
+  }
   return (
     <div className="scores">
       {([0, 1] as Team[]).map((team) => (
@@ -109,11 +167,11 @@ function Scores({ view, t }: { view: View; t: T }) {
   );
 }
 
-function Banner({ view, t, remaining }: { view: View; t: T; remaining: number | null }) {
+export function Banner({ view, t, remaining, locked }: { view: View; t: T; remaining: number | null; locked: number }) {
   const { phase, round, turn, you } = view;
   const mine = turn === you;
   const name = nameOf(view, turn);
-  const total = view.deadline ? view.deadline - view.startedAt : 1;
+  const total = view.deadline ? view.deadline - (view.buzzAt ?? view.startedAt) : 1;
   let text = '';
   let tone: string = view.turnTeam === null ? 'neutral' : `t${view.turnTeam}`;
   let timed = true;
@@ -125,13 +183,14 @@ function Banner({ view, t, remaining }: { view: View; t: T; remaining: number | 
   else if (phase === 'face' || phase === 'play' || phase === 'fmPlay') text = mine ? t('yourTurn') : t('turnOf', { name });
   else {
     timed = false;
-    if (round?.award && (phase === 'reveal' || phase === 'roundEnd')) {
+    if (round?.award && view.settings.mode === 'teams' && (phase === 'reveal' || phase === 'roundEnd')) {
       const team = teamName(t, view.teamNames, round.award.team);
       text = t(round.award.stolen ? 'stolenBy' : 'roundTo', { team });
       tone = `t${round.award.team}`;
     }
   }
-  const seconds = remaining === null ? null : Math.ceil(remaining / 1000);
+  // While the buzzers are locked the button counts down instead, so this clock waits at its full time.
+  const seconds = remaining === null ? null : Math.ceil((locked ? total : remaining) / 1000);
   const urgent = timed && seconds !== null && seconds <= 5;
   useEffect(() => {
     if (urgent && mine && seconds) play('tick');
@@ -150,10 +209,10 @@ function Banner({ view, t, remaining }: { view: View; t: T; remaining: number | 
   );
 }
 
-function Board({ round, lang, t, both }: { round: RoundView; lang: Lang; t: T; both: boolean }) {
+export function Board({ round, lang, t, both }: { round: RoundView; lang: Lang; t: T; both: boolean }) {
   const other = lang === 'es' ? 'en' : 'es';
   return (
-    <ol className={both ? 'board both' : 'board'}>
+    <ol className={`board ${both ? 'both' : ''} ${round.board.length > 6 ? 'many' : round.board.length < 5 ? 'few' : ''}`} style={{ '--rows': Math.max(3, Math.ceil(round.board.length / 2)) } as React.CSSProperties}>
       {round.board.map((slot, i) => (
         <li key={i} className={slot ? `tile open ${slot.guessed ? '' : 'missed'}` : 'tile'} aria-label={slot ? undefined : t('hiddenAnswer', { n: i + 1 })}>
           <div className="flip">
@@ -162,7 +221,7 @@ function Board({ round, lang, t, both }: { round: RoundView; lang: Lang; t: T; b
               {slot && (
                 <>
                   <span className="words">
-                    <span className={slot[lang].length > 17 ? 'long' : ''}>{slot[lang]}</span>
+                    <span className={slot[lang].length > 17 ? 'long' : slot[lang].length > 12 ? 'mid' : ''}>{slot[lang]}</span>
                     {both && slot[other] !== slot[lang] && <small lang={other}>{slot[other]}</small>}
                   </span>
                   <b>{slot.points}</b>
@@ -176,24 +235,39 @@ function Board({ round, lang, t, both }: { round: RoundView; lang: Lang; t: T; b
   );
 }
 
-function Intro({ view, t }: { view: View; t: T }) {
+export function Intro({ view, t }: { view: View; t: T }) {
   const r = view.round!;
   const mult = r.mult === 3 ? 'pointsX3' : r.mult === 2 ? 'pointsX2' : 'pointsX1';
   return (
     <div className="panel center intro">
       <h2 className="huge">{r.sudden ? t('sudden') : t('round', { n: r.n })}</h2>
       <p className="lead">{r.sudden ? t('suddenHelp') : t(mult)}</p>
-      <div className="duel" aria-label={t('faceoff')}>
-        <span className="t0">{nameOf(view, r.reps[0])}</span>
-        <i>{t('versus')}</i>
-        <span className="t1">{nameOf(view, r.reps[1])}</span>
-      </div>
+      {r.reps[0] ? (
+        <div className="duel" aria-label={t('faceoff')}>
+          <span className="t0">{nameOf(view, r.reps[0])}</span>
+          <i>{t('versus')}</i>
+          <span className="t1">{nameOf(view, r.reps[1])}</span>
+        </div>
+      ) : (
+        <p className="lead">{t('togetherIntro')}</p>
+      )}
       {r.reps.includes(view.you) && <p className="lead">{t('youFace')}</p>}
     </div>
   );
 }
 
-function RoundStatus({ round, t }: { round: RoundView; t: T }) {
+/** Wrong guesses so far, so nobody repeats one. Right ones are on the board. */
+export function Guesses({ round, t }: { round: RoundView; t: T }) {
+  if (!round.wrong.length) return null;
+  return (
+    <div className="guesses">
+      <b id="guesses">{t('alreadySaid')}</b>
+      <ul aria-labelledby="guesses">{round.wrong.map((text) => <li key={text}>{text}</li>)}</ul>
+    </div>
+  );
+}
+
+export function RoundStatus({ round, t }: { round: RoundView; t: T }) {
   return (
     <div className="status">
       <span className="bank">
@@ -212,17 +286,23 @@ function RoundStatus({ round, t }: { round: RoundView; t: T }) {
 function Menu({ shared, onClose }: { shared: Shared; onClose: () => void }) {
   const { view, act, t, lang, setLang } = shared;
   const ref = useRef<HTMLDialogElement>(null);
+  const [voice, setVoice] = useVoice();
   const between = view.phase === 'roundEnd' || view.phase === 'over';
   useEffect(() => {
     const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
+    // Safari before iOS 15.4 has no real dialogs; there the open attribute and our own styles do the job.
+    if (d?.showModal) d.showModal();
+    else d?.setAttribute('open', '');
+    return () => d?.close?.();
   }, []);
   return (
     <dialog ref={ref} className="menu" aria-label={t('menu')} onCancel={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="menu-body">
         <button className="btn" onClick={onClose}>{t('close')}</button>
         <LangPicker lang={lang} setLang={setLang} label={t('language')} />
+        {canSpeak() && (
+          <button className="btn" aria-pressed={voice} onClick={() => { unlockVoice(); setVoice(!voice); }}>{t('voice')}<small>{t(voice ? 'voiceOn' : 'voiceOff')}</small></button>
+        )}
         <Invite view={view} t={t} />
         <Rosters view={view} act={act} t={t} editable={between} />
         <HowTo t={t} />
@@ -244,12 +324,20 @@ export function Game(props: Shared) {
   const [menu, setMenu] = useState(false);
   const [muted, saveMuted] = useMuted();
   const remaining = useRemaining(view.deadline, serverNow);
+  const locked = buzzLock(view.buzzAt, serverNow);
+  const [voice] = useVoice();
   const flash = useHappenings(view, t);
+  useHost(view, t, lang, voice && !muted && !view.tv);
   const { phase, round, you } = view;
 
   useEffect(() => setMuted(muted), [muted]);
   useEffect(() => {
-    const on = () => unlockAudio();
+    let first = true;
+    const on = () => {
+      unlockAudio();
+      if (first) unlockVoice();
+      first = false;
+    };
     window.addEventListener('click', on);
     return () => window.removeEventListener('click', on);
   }, []);
@@ -263,9 +351,11 @@ export function Game(props: Shared) {
   const seated = !round || round.rosters.flat().includes(you);
   const ended = phase === 'reveal' || phase === 'roundEnd';
   const seconds = remaining === null ? 0 : Math.ceil(remaining / 1000);
+  const buzzing = phase === 'buzz' && !!round?.reps.includes(you);
+  const busy = mine || buzzing;
 
   return (
-    <main className="game" data-phase={phase}>
+    <main className="game" data-phase={phase} data-buzzing={buzzing ? 1 : undefined}>
       <header className="bar">
         <button className="icon" onClick={() => setMenu(true)} aria-label={t('menu')}>
           <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -282,7 +372,7 @@ export function Game(props: Shared) {
         </button>
       </header>
       {!fast && <Scores view={view} t={t} />}
-      <Banner view={view} t={t} remaining={remaining} />
+      <Banner view={view} t={t} remaining={remaining} locked={locked} />
 
       <div className="stage">
         {phase === 'intro' && <Intro view={view} t={t} />}
@@ -290,6 +380,7 @@ export function Game(props: Shared) {
           <>
             {round.question && <h2 className="question">{round.question[lang]}</h2>}
             <Board round={round} lang={lang} t={t} both={ended} />
+            {!ended && <Guesses round={round} t={t} />}
             <RoundStatus round={round} t={t} />
           </>
         )}
@@ -301,7 +392,7 @@ export function Game(props: Shared) {
 
       {!fast && phase !== 'intro' && (
         <footer className="actions">
-          <AnswerDock view={view} act={act} t={t} lang={lang} remaining={remaining} />
+          <AnswerDock view={view} act={act} t={t} lang={lang} remaining={remaining} locked={locked} />
           {phase === 'choose' && mine && (
             <div className="choose">
               <button className="btn primary big" onClick={() => act({ type: 'choose', turnId: view.turnId, choice: 'play' })}>{t('play')}<small>{t('playHint')}</small></button>
@@ -311,12 +402,15 @@ export function Game(props: Shared) {
           {phase === 'play' && !mine && <p className="hint">{seated ? t('waitTurn', { name: nameOf(view, view.turn) }) : t('spectating')}</p>}
           {phase === 'roundEnd' && (
             <div className="next">
+              <AppealPanel {...props} />
               <span className="hint">{t('nextAuto', { n: seconds })}</span>
-              {view.isHost && <button className="btn primary big" onClick={() => act({ type: 'next' })}>{t(round && round.n < 4 && Math.max(...view.scores) < 300 ? 'nextRound' : 'continue')}</button>}
+              {view.isHost && !round?.appeal && <button className="btn primary big" onClick={() => act({ type: 'next' })}>{t(round?.last ? 'continue' : 'nextRound')}</button>}
             </div>
           )}
         </footer>
       )}
+      {!busy && phase !== 'intro' && phase !== 'over' && !round?.appeal && <CheerBar cheer={props.cheer} t={t} />}
+      <CheerLayer view={view} />
       {phase === 'roundEnd' && <Confetti key={round?.n} pieces={50} />}
       <FlashOverlay flash={flash} />
       {menu && <Menu shared={props} onClose={() => setMenu(false)} />}

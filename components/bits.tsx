@@ -2,7 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { T } from '@/lib/i18n';
-import type { Lang } from '@/lib/types';
+import { CHEERS, type Lang, type View } from '@/lib/types';
 
 /** Papel picado banner across the top of the stage. */
 export function PapelPicado() {
@@ -152,5 +152,61 @@ export function HowTo({ t }: { t: T }) {
         {(['how1', 'how2', 'how3', 'how4', 'how5'] as const).map((k) => <li key={k}>{t(k)}</li>)}
       </ol>
     </details>
+  );
+}
+
+export function CheerBar({ cheer, t }: { cheer: (k: number) => void; t: T }) {
+  const last = useRef(0);
+  const send = (k: number) => {
+    if (Date.now() - last.current < 750) return;
+    last.current = Date.now();
+    cheer(k);
+  };
+  return (
+    <div className="cheers">
+      {CHEERS.map((e, k) => <button key={e} aria-label={t('cheer', { e })} onClick={() => send(k)}>{e}</button>)}
+    </div>
+  );
+}
+
+/** Reactions float up the side of the screen with the sender's name. */
+export function CheerLayer({ view }: { view: View }) {
+  const seen = useRef(new Set<string>());
+  const [shown, setShown] = useState<{ id: string; e: string; name: string; x: number }[]>([]);
+  const key = view.cheers.map((c) => c.pid + c.at).join();
+  const latest = useRef(view);
+  latest.current = view;
+  useEffect(() => {
+    const v = latest.current;
+    const fresh = v.cheers
+      .map((c) => ({ id: `${c.pid}${c.at}`, e: CHEERS[c.k], name: v.players.find((p) => p.id === c.pid)?.name ?? '', x: c.at % 60 }))
+      .filter((c) => !seen.current.has(c.id));
+    if (!fresh.length) return;
+    fresh.forEach((c) => seen.current.add(c.id));
+    setShown((s) => [...s, ...fresh].slice(-12));
+  }, [key]);
+  return (
+    <div className="cheer-layer" aria-hidden="true">
+      {shown.map((c) => (
+        <span key={c.id} style={{ right: `${4 + c.x / 2}%` }} onAnimationEnd={() => setShown((s) => s.filter((x) => x.id !== c.id))}>
+          {c.e}<small>{c.name}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function Choice<V extends string>({ value, options, label, onPick, disabled }: {
+  value: V; options: { value: V; label: string }[]; label: string; onPick: (v: V) => void; disabled?: boolean;
+}) {
+  return (
+    <div className="choice" role="group" aria-label={label}>
+      <span className="label">{label}</span>
+      <div className="segmented" style={{ gridTemplateColumns: `repeat(${options.length > 3 ? 2 : options.length}, 1fr)` }}>
+        {options.map((o) => (
+          <button key={o.value} type="button" aria-pressed={o.value === value} disabled={disabled} onClick={() => onPick(o.value)}>{o.label}</button>
+        ))}
+      </div>
+    </div>
   );
 }

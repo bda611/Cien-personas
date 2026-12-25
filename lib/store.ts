@@ -1,6 +1,7 @@
 // SERVER ONLY. Room storage. Redis (Upstash REST) in production, memory for local play.
 // Every write is compare-and-swap on the room version, so two servers can never both win.
-import type { Game } from './engine';
+import { hydrate, type Game } from './engine';
+import type { Cheer } from './types';
 
 export const ROOM_TTL_SECONDS = 6 * 60 * 60;
 export const ONLINE_MS = 22_000;
@@ -9,6 +10,7 @@ export interface Snapshot {
   game: Game | null; // null when the caller already has this version
   v: number;
   online: Set<string>;
+  cheers: Cheer[]; // reactions from the last few seconds
 }
 
 export interface Store {
@@ -19,16 +21,32 @@ export interface Store {
   /** `alive` pairs each player with the time their phone last spoke to us. */
   beat(code: string, alive: [string, number][], instance: string): Promise<void>;
   drop(code: string, pid: string, instance: string): Promise<void>;
+  cheer(code: string, pid: string, k: number, instance: string): Promise<void>;
+  /**
+   * Calls `onNews` when any server changes the room ("version", or 0 for a reaction). Resolves when the
+   * connection ends; `onReady` fires once it is confirmed. Null where the storage can't push.
+   */
+  listen: ((code: string, onReady: () => void, onNews: (v: number) => void, signal: AbortSignal) => Promise<void>) | null;
 }
 
-function onlineFrom(entries: Iterable<[string, string]>): Set<string> {
+const CHEER_MS = 6000;
+
+/** Players' last signs of life share one hash with their latest reaction ("r:<player>"). */
+function presence(entries: Iterable<[string, string]>): { online: Set<string>; cheers: Cheer[] } {
   const now = Date.now();
-  const set = new Set<string>();
-  for (const [pid, value] of entries) if (now - Number(value.split(':')[0]) < ONLINE_MS) set.add(pid);
-  return set;
+  const online = new Set<string>();
+  const cheers: Cheer[] = [];
+  for (const [field, value] of entries) {
+    const [a, b] = value.split(':');
+    if (field.startsWith('r:')) {
+      if (now - Number(b) < CHEER_MS) cheers.push({ pid: field.slice(2), k: Number(a), at: Number(b) });
+    } else if (now - Number(a) < ONLINE_MS) online.add(field);
+  }
+  return { online, cheers };
 }
 
 class MemoryStore implements Store {
+  listen = null;
   rooms = new Map<string, { json: string; v: number; seen: Map<string, string>; expires: number }>();
 
   private room(code: string) {
@@ -42,7 +60,7 @@ class MemoryStore implements Store {
   async read(code: string, known = -1) {
     const r = this.room(code);
     if (!r) return null;
-    return { v: r.v, game: r.v === known ? null : (JSON.parse(r.json) as Game), online: onlineFrom(r.seen) };
+    return { v: r.v, game: r.v === known ? null : hydrate(r.json), ...presence(r.seen) };
   }
   async save(game: Game, expected: number) {
     const r = this.room(game.code);
@@ -62,6 +80,9 @@ class MemoryStore implements Store {
     const r = this.room(code);
     if (r?.seen.get(pid)?.endsWith(`:${instance}`)) r.seen.delete(pid);
   }
+  async cheer(code: string, pid: string, k: number) {
+    this.room(code)?.seen.set(`r:${pid}`, `${k}:${Date.now()}`);
+  }
 }
 
 const READ = `local v=redis.call('HGET',KEYS[1],'v')
@@ -73,6 +94,11 @@ const SAVE = `local v=redis.call('HGET',KEYS[1],'v') or '0'
 if v~=ARGV[1] then return 0 end
 redis.call('HSET',KEYS[1],'v',ARGV[2],'d',ARGV[3])
 redis.call('EXPIRE',KEYS[1],ARGV[4])
+redis.pcall('PUBLISH',ARGV[5],ARGV[2])
+return 1`;
+const CHEER = `if redis.call('EXISTS',KEYS[1])==0 then return 0 end
+redis.call('HSET',KEYS[1],ARGV[1],ARGV[2])
+redis.pcall('PUBLISH',ARGV[3],'0')
 return 1`;
 const BEAT = `if redis.call('EXPIRE',KEYS[1],ARGV[1])==0 then return 0 end
 for i=2,#ARGV,2 do redis.call('HSET',KEYS[2],ARGV[i],ARGV[i+1]) end
@@ -82,10 +108,12 @@ const DROP = `local s=redis.call('HGET',KEYS[1],ARGV[1])
 if s and string.sub(s,-#ARGV[2])==ARGV[2] then redis.call('HDEL',KEYS[1],ARGV[1]) end
 return 1`;
 
-class RedisStore implements Store {
+const channel = (code: string) => `cpd-${code}`;
+
+export class RedisStore implements Store {
   constructor(private url: string, private token: string) {}
 
-  private async command(args: (string | number)[]): Promise<unknown> {
+  async command(args: (string | number)[]): Promise<unknown> {
     const res = await fetch(this.url, {
       method: 'POST',
       headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json' },
@@ -106,11 +134,11 @@ class RedisStore implements Store {
     const [v, d, flat] = r;
     const entries: [string, string][] = [];
     for (let i = 0; i < flat.length; i += 2) entries.push([flat[i], flat[i + 1]]);
-    return { v: Number(v), game: d ? (JSON.parse(d) as Game) : null, online: onlineFrom(entries) };
+    return { v: Number(v), game: d ? hydrate(d) : null, ...presence(entries) };
   }
   async save(game: Game, expected: number) {
     const [room] = this.keys(game.code);
-    const args = ['EVAL', SAVE, 1, room, String(expected), String(game.v), JSON.stringify(game), ROOM_TTL_SECONDS];
+    const args = ['EVAL', SAVE, 1, room, String(expected), String(game.v), JSON.stringify(game), ROOM_TTL_SECONDS, channel(game.code)];
     return (await this.command(args)) === 1;
   }
   async beat(code: string, alive: [string, number][], instance: string) {
@@ -121,6 +149,31 @@ class RedisStore implements Store {
   async drop(code: string, pid: string, instance: string) {
     await this.command(['EVAL', DROP, 1, this.keys(code)[1], pid, `:${instance}`]);
   }
+  async cheer(code: string, pid: string, k: number) {
+    await this.command(['EVAL', CHEER, 1, this.keys(code)[1], `r:${pid}`, `${k}:${Date.now()}`, channel(code)]);
+  }
+  /** Upstash streams a Redis subscription as server-sent events: "data: message,<channel>,<payload>". */
+  listen = async (code: string, onReady: () => void, onNews: (v: number) => void, signal: AbortSignal) => {
+    const res = await fetch(`${this.url}/subscribe/${channel(code)}`, {
+      headers: { authorization: `Bearer ${this.token}`, accept: 'text/event-stream' }, cache: 'no-store', signal,
+    });
+    if (!res.ok || !res.body) throw new Error(`subscribe: ${res.status}`);
+    const decoder = new TextDecoder();
+    const reader = res.body.getReader();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop()!;
+      for (const line of lines) {
+        const [kind, , payload] = line.replace(/^data:\s*/, '').replaceAll('"', '').trim().split(',');
+        if (kind === 'subscribe') onReady();
+        else if (kind === 'message') onNews(Number(payload) || 0);
+      }
+    }
+  };
 }
 
 /** Accepts Vercel's Upstash variables with or without a custom prefix, and Upstash's own names. */

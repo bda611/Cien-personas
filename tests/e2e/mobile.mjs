@@ -2,10 +2,13 @@
 // Chromium has no iPhone keyboard, so "keyboard open" is simulated by shrinking the window to what iOS leaves visible.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
-import { answersFor, BASES, check } from './harness.mjs';
+import { allAnswers, answersFor, BASES, check } from './harness.mjs';
 
 const SIZES = [
   { name: 'iPhone SE', width: 375, height: 553, keyboard: 293 },
+  // An iPhone 12 that was never updated: iOS 14.5 lacks everything `oldSafari` takes away.
+  { name: 'iPhone 12 (iOS 14)', width: 390, height: 664, keyboard: 328, old: true },
+  { name: 'iPhone 12', width: 390, height: 664, keyboard: 328 },
   { name: 'iPhone 16', width: 393, height: 659, keyboard: 323 },
   { name: 'iPhone 16 Pro Max', width: 440, height: 763, keyboard: 406 },
 ];
@@ -20,6 +23,63 @@ export async function mobile() {
   } finally {
     await browser.close();
   }
+}
+
+/** Hides what Safari 14 doesn't have, in scripts and in the stylesheet (unknown units and selectors get dropped). */
+async function oldSafari(ctx) {
+  await ctx.addInitScript(() => {
+    delete AbortSignal.timeout;
+    delete AbortSignal.any;
+    delete Array.prototype.at;
+    delete String.prototype.at;
+    delete Object.hasOwn;
+    delete Array.prototype.findLast;
+    delete window.structuredClone;
+    delete HTMLDialogElement.prototype.showModal;
+    delete HTMLDialogElement.prototype.close;
+    delete Navigator.prototype.wakeLock;
+    delete crypto.randomUUID;
+  });
+  await ctx.route('**/*.css', async (route) => {
+    const res = await route.fetch();
+    const css = (await res.text())
+      .replace(/([\d.])(dvh|svh|lvh|cqh|cqw)/g, '$1nope').replace(/:has\(/g, ':nope(').replace(/color-mix\(/g, 'nope(')
+      .replace(/aspect-ratio:/g, 'nope:').replace(/text-wrap:/g, 'nope:').replace(/container-type:/g, 'nope:').replace(/overscroll-behavior:/g, 'nope:');
+    await route.fulfill({ response: res, body: css });
+  });
+}
+
+function everyAnswer(pairs) {
+  // Fill the board to eight answers first: that is when tiles are smallest.
+  const board = document.querySelector('.board');
+  board.classList.add('many');
+  const added = [];
+  while (board.children.length < 8) {
+    added.push(board.children[0].cloneNode(true));
+    board.append(added[added.length - 1]);
+  }
+  board.style.setProperty('--rows', 4);
+  const tile = document.querySelector('.tile.open .words');
+  const [main, other] = tile.children;
+  const bad = [];
+  const was = [main.textContent, other?.textContent, main.className];
+  const box = tile.closest('.tile').getBoundingClientRect();
+  for (const [a, b] of pairs) {
+    main.textContent = a;
+    main.className = a.length > 17 ? 'long' : a.length > 12 ? 'mid' : '';
+    if (other) other.textContent = b;
+    if (tile.scrollHeight > Math.max(tile.clientHeight, box.height) + 1 || tile.scrollWidth > tile.clientWidth + 1) bad.push(`"${a} / ${b}" does not fit its tile`);
+  }
+  const tiles = [...board.children].map((el) => el.getBoundingClientRect());
+  const frame = board.getBoundingClientRect();
+  if (tiles.some((a, i) => tiles.some((b, j) => i < j && a.bottom > b.top + 1 && b.bottom > a.top + 1 && a.right > b.left + 1 && b.right > a.left + 1))) bad.push('tiles overlap on an 8-answer board');
+  if (tiles.some((r) => r.bottom > frame.bottom)) bad.push('an 8-answer board spills over its frame');
+  [main.textContent, , main.className] = was;
+  if (other) other.textContent = was[1];
+  added.forEach((el) => el.remove());
+  board.style.setProperty('--rows', Math.max(3, Math.ceil(board.children.length / 2)));
+  board.classList.toggle('many', board.children.length > 6);
+  return bad;
 }
 
 async function onePhone(browser, size) {
@@ -40,6 +100,7 @@ async function playThrough(browser, size, errors, pages) {
       viewport: { width: size.width, height: size.height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
       locale: lang === 'es' ? 'es-MX' : 'en-US',
     });
+    if (size.old) await oldSafari(ctx);
     const page = await ctx.newPage();
     page.setDefaultTimeout(12000);
     pages.push(page);
@@ -47,10 +108,24 @@ async function playThrough(browser, size, errors, pages) {
     page.on('console', (m) => m.type() === 'error' && !m.text().includes('Failed to load') && errors.push(m.text()));
     return page;
   };
+  const layout = [];
   const slug = size.name.replace(/\W+/g, '-').toLowerCase();
   const snap = async (page, name) => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) throw new Error(`${size.name} ${name}: ${wide}px of horizontal scroll`);
+    const board = await page.evaluate(() => {
+      const bad = [];
+      const tiles = [...document.querySelectorAll('.tile')].map((el) => ({ el, r: el.getBoundingClientRect() })).filter((t) => t.r.width);
+      const frame = document.querySelector('.board')?.getBoundingClientRect();
+      tiles.forEach(({ el, r }, i) => {
+        if (tiles.some((o, j) => j > i && o.r.top < r.bottom - 1 && o.r.bottom > r.top + 1 && o.r.left < r.right - 1 && o.r.right > r.left + 1)) bad.push(`tile ${i + 1} overlaps another`);
+        if (r.bottom > frame.bottom) bad.push(`tile ${i + 1} sticks out of the board`);
+        const words = el.classList.contains('open') && el.querySelector('.words');
+        if (words && (words.scrollWidth > words.clientWidth + 1 || words.scrollHeight > r.height + 3)) bad.push(`"${words.textContent}" is cut off`);
+      });
+      return bad;
+    });
+    if (board.length) layout.push(...board.map((b) => `${name}: ${b}`));
     await page.screenshot({ path: `${shots}${slug}-${name}.png` });
   };
   /** Text cut off by its box, and controls outside the screen or too small to tap. */
@@ -109,7 +184,6 @@ async function playThrough(browser, size, errors, pages) {
 
   await es.locator('.buzzer').waitFor();
   await es.waitForTimeout(300);
-  await snap(es, '06-buzzer');
   const b = await box(es, '.buzzer');
   if (!(await inside(es, '.buzzer', size.height))) throw new Error(`${size.name}: buzzer off screen`);
   check(b.width >= 120 && b.y + b.height / 2 > size.height * 0.5, `${size.name}: ${Math.round(b.width)}px buzzer in the thumb zone`);
@@ -123,6 +197,11 @@ async function playThrough(browser, size, errors, pages) {
       return focus.apply(this, args);
     };
   });
+  await es.locator('.buzzer[data-locked]').tap({ force: true });
+  await snap(es, '06a-locked');
+  check(await es.evaluate(() => window.focusedBy.length === 0 && !!document.querySelector('.buzzer')), `${size.name}: tapping the buzzer during the 3-second wait does nothing`);
+  await es.locator('.buzzer:not([data-locked])').waitFor();
+  await snap(es, '06-buzzer');
   // One size holds the button until the server has answered; the others tap quickly.
   const touch = await es.context().newCDPSession(es);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
@@ -170,10 +249,19 @@ async function playThrough(browser, size, errors, pages) {
     await es.waitForFunction((n) => document.querySelectorAll('.tile.open').length === n, i + 1);
   }
   await es.waitForTimeout(1900);
+  for (const page of [es, en]) check((await page.locator('.guesses li').allTextContents()).join() === 'zzqxj', `${size.name}: the wrong guess stays listed (${page === es ? 'while typing' : 'while waiting'})`);
   await snap(es, '10-keyboard-answers');
+  layout.push(...(await es.evaluate(everyAnswer, [])).map((x) => `typing: ${x}`));
+  const typing = await Promise.all(['.clock', '.question', '.board', '.guesses', '#answer'].map((s) => inside(es, s, size.keyboard)));
+  check(typing.every(Boolean), `${size.name}: everything still fits above the keyboard with a wrong guess listed`);
   const small = await problems(es);
   await withKeyboard(es, false);
   check(await en.evaluate(() => document.querySelectorAll('.tile.open').length === 2), `${size.name}: the other phone's board updates live`);
+  await en.getByRole('button', { name: 'Send reaction 🔥' }).click();
+  await es.locator('.cheer-layer span', { hasText: '🔥' }).waitFor();
+  await snap(en, '10b-reactions');
+  layout.push(...(await en.evaluate(everyAnswer, allAnswers)).map((x) => `mid-round: ${x}`));
+  check(true, `${size.name}: a reaction shows up on the other phone`);
   await en.getByRole('button', { name: 'Cambiar a español' }).click();
   await en.getByText('Turno de Guadalupe').waitFor();
   await en.getByRole('button', { name: 'Switch to English' }).click();
@@ -190,12 +278,14 @@ async function playThrough(browser, size, errors, pages) {
   await es.waitForTimeout(2200);
   await snap(es, '11-fin-ronda');
   await snap(en, '12-round-end');
-  const issues = [...lobbyIssues, ...small, ...(await problems(es)), ...(await problems(en))];
+  // The same screen with every answer in the pack, so a long one can't slip through by luck.
+  for (const page of [es, en]) layout.push(...(await page.evaluate(everyAnswer, allAnswers)));
+  const issues = [...layout, ...lobbyIssues, ...small, ...(await problems(es)), ...(await problems(en))];
   if (issues.length) throw new Error(`${size.name}:\n    ${[...new Set(issues)].join('\n    ')}`);
-  check(await inside(es, '.next .btn', size.height), `${size.name}: next-round button reachable, no clipped text, all targets 44px or taller`);
+  check(await inside(es, '.next .btn', size.height), `${size.name}: next-round button reachable, no clipped text or overlapping tiles, all targets 44px or taller`);
 
   await es.getByRole('button', { name: 'Menú' }).click();
   await snap(es, '13-menu');
   if (errors.length) throw new Error(`${size.name} browser errors:\n${errors.join('\n')}`);
-  check(true, `${size.name}: no horizontal scroll on 13 screens, no browser errors`);
+  check(true, `${size.name}: no horizontal scroll on 14 screens, no browser errors`);
 }

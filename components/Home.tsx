@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { post, saveSeat, seenQuestions, useLang, useMounted } from '@/lib/client';
+import { post, savedFamily, saveSeat, seenQuestions, useLang, useMounted } from '@/lib/client';
 import { translator } from '@/lib/i18n';
 import type { Team } from '@/lib/types';
 import { HowTo, LangPicker, Logo, PapelPicado } from './bits';
@@ -20,7 +20,7 @@ export function Home() {
   const create = async (name: string, team: Team) => {
     setError(null);
     try {
-      const { data } = await post<{ code: string; pid: string; token: string }>('/api/rooms', { name, team, avoid: seenQuestions() });
+      const { data } = await post<{ code: string; pid: string; token: string }>('/api/rooms', { name, team, avoid: seenQuestions(), family: savedFamily() });
       if (data.code) {
         saveSeat(data.code, { pid: data.pid, token: data.token });
         router.push(`/j/${data.code}`);
@@ -63,6 +63,10 @@ export function Home() {
               </div>
               {error && <p className="error" role="alert">{error}</p>}
             </form>
+            <div className="links">
+              <a className="btn" href={savedFamily() ? `/familia/${savedFamily()}` : '/familia'}>{t('family')}</a>
+              <a className="btn" href="/tv">{t('tvTitle')}</a>
+            </div>
             <LangPicker lang={lang} setLang={setLang} label={t('language')} />
             <HowTo t={t} />
           </div>

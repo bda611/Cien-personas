@@ -50,6 +50,7 @@ class Sim {
     return this.say(getQuestion(this.g.round!.qid).answers[i].en);
   }
   buzz(team: Team) {
+    this.now += 3000;
     return this.act(this.g.round!.reps[team]!, { type: 'buzz', turnId: this.g.turnId });
   }
   start() {
@@ -71,6 +72,9 @@ describe('face-off', () => {
     const s = new Sim([2, 2]);
     s.start();
     const turnId = s.g.turnId;
+    s.now += 2999;
+    expect(s.act('a1', { type: 'buzz', turnId })).toEqual({ ok: false, error: 'early' }); // time to read first
+    s.now += 1;
     expect(s.act('b1', { type: 'buzz', turnId }).ok).toBe(true);
     expect(s.act('a1', { type: 'buzz', turnId })).toEqual({ ok: false, error: 'late' });
     expect(s.g.turn).toBe('b1');
@@ -246,14 +250,14 @@ describe('Fast Money', () => {
     s.act('a1', { type: 'fmConfirm' });
     expect(s.g.fast!.players).toEqual(['a3', 'a2']);
     s.act('a3', { type: 'fmGo' });
-    expect(s.g.deadline! - s.g.startedAt).toBe(20000);
+    expect(s.g.deadline! - s.g.startedAt).toBe(40000);
     const peek = viewFor(s.g, 'a2', s.online, s.now).fast!;
     expect(peek.questions).toBeNull();
     for (let i = 0; i < 5; i++) fm(s, i, top(s, i));
     expect(s.g.phase).toBe('fmReady');
     expect(viewFor(s.g, 'a2', s.online, s.now).fast!.cells.flat().every((c) => c === null)).toBe(true);
     s.act('a2', { type: 'fmGo' });
-    expect(s.g.deadline! - s.g.startedAt).toBe(25000);
+    expect(s.g.deadline! - s.g.startedAt).toBe(45000);
     expect(fm(s, 0, top(s, 0))).toMatchObject({ ok: false, duplicate: true });
     expect(s.g.phase).toBe('fmPlay');
     for (let i = 0; i < 5; i++) fm(s, i, top(s, i, 1));

@@ -12,6 +12,7 @@ interface Info {
   phase: Phase;
   teamNames: [string, string];
   teams: [string[], string[]];
+  together: boolean;
 }
 
 export function Room({ code }: { code: string }) {
@@ -39,7 +40,7 @@ function Seated({ code }: { code: string }) {
   if (!room.view) {
     return <main className="page"><PapelPicado /><Logo /><p className="tagline" role="status">{t('loading')}</p></main>;
   }
-  const shared = { view: room.view, act: room.act, serverNow: room.serverNow, t, lang, setLang };
+  const shared = { view: room.view, act: room.act, cheer: room.cheer, linkFamily: room.linkFamily, serverNow: room.serverNow, t, lang, setLang };
   return (
     <>
       {room.status === 'reconnecting' && <div className="reconnecting" role="status">{t('reconnecting')}</div>}
@@ -99,7 +100,7 @@ function Join({ code, t, lang, setLang, onSeat }: {
       <h2 className="page-title">{t('joinTitle')} <span className="code-chip">{code}</span></h2>
       {info.phase !== 'lobby' && <p className="tagline">{t('gameInProgress')}</p>}
       <JoinForm
-        t={t} lang={lang} setLang={setLang} error={error} onSubmit={join} submitLabel={t('joinGame')}
+        t={t} lang={lang} setLang={setLang} error={error} onSubmit={join} submitLabel={t('joinGame')} noTeams={info.together}
         teams={info.teams.map((players, i) => ({ name: teamName(t, info.teamNames, i as Team), players }))}
       />
     </main>

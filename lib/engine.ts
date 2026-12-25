@@ -1,13 +1,18 @@
 // SERVER ONLY. The whole rulebook as a deterministic state machine: no I/O, no timers.
 // Hosts call `tick` when a deadline has passed and `act` when a player does something.
-import { matchAnswer, sameText } from './match';
-import { getQuestion, isQuestionId, questions } from './questions';
-import type { Action, ActionResult, FastCell, GameEvent, Phase, Slot, Team, View } from './types';
+import { matchAnswer, normalize, sameText } from './match';
+import { getQuestion, isQuestionId, questions, type Question } from './questions';
+import { tunedAnswers } from './survey';
+import {
+  SETTING_OPTIONS, type Action, type ActionResult, type Appeal, type Cheer, type FastCell, type GameEvent, type Phase, type Reject,
+  type Settings, type Slot, type Team, type View,
+} from './types';
 
 export const TIMES = {
   intro: 4500,
   buzz: 20000,
-  face: 15000,
+  read: 3000, // buzzers stay locked this long after a question first appears
+  face: 45000,
   choose: 15000,
   turn: 30000,
   steal: 30000,
@@ -16,15 +21,19 @@ export const TIMES = {
   roundEnd: 30000,
   fmPick: 60000,
   fmReady: 20000,
-  fm: [20000, 25000],
+  fm: [40000, 45000],
   fmRevealStep: 2300,
+  vote: 25000,
+  afterVote: 12000,
 };
+const PACE = { normal: 1, relaxed: 1.5, slow: 2 };
 /** Extra time after the clock hits zero for answers already travelling over the network. */
 export const GRACE = 700;
 export const TARGET_SCORE = 300;
 export const JACKPOT = 200;
 export const MAX_PLAYERS = 24;
-const MULTIPLIERS = [1, 1, 2, 3];
+const MULTIPLIERS = { normal: [1, 1, 2, 3], short: [1, 2] };
+export const DEFAULT_SETTINGS: Settings = { mode: 'teams', length: 'normal', pace: 'normal', topics: 'mix' };
 const FACE_TRIES = 3; // attempts per face-off player before the buzz winner takes control
 const FAST_QUESTIONS = 5;
 
@@ -56,6 +65,9 @@ interface Round {
   tries: FaceTry[];
   pos: number;
   award: { team: Team; points: number; stolen: boolean } | null;
+  rejects: Reject[];
+  paid: number[];
+  appeal: Appeal | null;
 }
 
 interface FastAnswer {
@@ -93,6 +105,21 @@ export interface Game {
   winner: Team | null;
   events: GameEvent[];
   seq: number;
+  settings: Settings;
+  family: string | null; // secret id of the linked family; never sent to phones
+  familyName: string;
+  custom: Question[]; // the family's own questions, copied in when a game starts
+  tuned: Record<string, Record<string, number>>; // survey votes per question, by English answer
+  extra: Record<string, [answer: string, phrase: string][]>; // words this family decided should count
+}
+
+/** Fills in anything a room saved by an older version of the app doesn't have. */
+export function hydrate(json: string): Game {
+  const g = {
+    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {}, ...JSON.parse(json),
+  } as Game;
+  if (g.round) g.round = { ...g.round, rejects: g.round.rejects ?? [], paid: g.round.paid ?? [], appeal: g.round.appeal ?? null };
+  return g;
 }
 
 export interface Ctx {
@@ -102,18 +129,40 @@ export interface Ctx {
 }
 
 const other = (t: Team): Team => (t === 0 ? 1 : 0);
-const teamOf = (g: Game, pid: string | null) => g.players.find((p) => p.id === pid)?.team ?? null;
-const teamIds = (g: Game, t: Team) => g.players.filter((p) => p.team === t).map((p) => p.id);
-const cleanText = (s: unknown, max: number) =>
+const together = (g: Game) => g.settings.mode === 'together';
+/** Playing together, everyone is on side 0; the teams they picked are kept for later. */
+const sideOf = (g: Game, p: Player): Team => (together(g) ? 0 : p.team);
+const teamOf = (g: Game, pid: string | null) => {
+  const p = g.players.find((x) => x.id === pid);
+  return p ? sideOf(g, p) : null;
+};
+const teamIds = (g: Game, t: Team) => g.players.filter((p) => sideOf(g, p) === t).map((p) => p.id);
+const paced = (g: Game, ms: number) => ms * PACE[g.settings.pace];
+export const cleanText = (s: unknown, max: number) =>
   String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 export const cleanName = (s: unknown) => cleanText(s, 16);
+const isFamilyId = (id: unknown): id is string => typeof id === 'string' && /^f-[\w-]{4,20}$/.test(id);
+
+/** A question as this room plays it: with the family's extra words and survey votes. */
+export function questionOf(g: Game, id: string): Question {
+  const base = g.custom.find((q) => q.id === id) ?? getQuestion(id);
+  const extra = Object.hasOwn(g.extra, id) ? g.extra[id] : null;
+  const votes = Object.hasOwn(g.tuned, id) ? g.tuned[id] : null;
+  if (!extra && !votes) return base;
+  const answers = base.answers.map((a) => {
+    const more = extra?.filter(([key]) => key === a.en).map(([, phrase]) => phrase) ?? [];
+    return more.length ? { ...a, syn: { es: [...a.syn.es, ...more], en: a.syn.en } } : a;
+  });
+  return { ...base, answers: votes ? tunedAnswers(answers, votes) : answers };
+}
 
 export function createGame(code: string, avoid: unknown[], now: number): Game {
   return {
     code, v: 0, creator: '', teamNames: ['', ''], players: [],
-    used: avoid.filter(isQuestionId).slice(-200),
+    used: avoid.filter((id) => isQuestionId(id) || isFamilyId(id)).slice(-250) as string[],
     phase: 'lobby', turnId: 0, turn: null, startedAt: now, deadline: null,
     scores: [0, 0], repIdx: [0, 0], round: null, fast: null, winner: null, events: [], seq: 0,
+    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {},
   };
 }
 
@@ -130,7 +179,14 @@ function enter(g: Game, ctx: Ctx, phase: Phase, ms: number | null, turn: string 
 }
 
 function pickQuestion(g: Game, ctx: Ctx, kind: 'main' | 'fast'): string {
-  const pool = questions.filter((q) => q.kind === kind);
+  const take = (id: string) => {
+    g.used = [...g.used.filter((x) => x !== id), id];
+    return id;
+  };
+  const { topics } = g.settings;
+  const own = topics === 'mix' || topics === 'family' ? g.custom.filter((q) => q.kind === kind && !g.used.includes(q.id)) : [];
+  if (own.length && (topics === 'family' || ctx.rng() < 0.5)) return take(own[Math.floor(ctx.rng() * own.length)].id);
+  const pool = questions.filter((q) => q.kind === kind && (topics === 'mx' ? q.mx : topics === 'universal' ? !q.mx : true));
   let fresh = pool.filter((q) => !g.used.includes(q.id));
   if (!fresh.length) {
     // Everything has been played here: forget the older half, keep the recent ones blocked.
@@ -139,32 +195,39 @@ function pickQuestion(g: Game, ctx: Ctx, kind: 'main' | 'fast'): string {
     g.used = g.used.filter((id) => !forget.has(id));
     fresh = pool.filter((q) => forget.has(q.id));
   }
-  const id = fresh[Math.floor(ctx.rng() * fresh.length)].id;
-  g.used = [...g.used.filter((x) => x !== id), id];
-  return id;
+  return take(fresh[Math.floor(ctx.rng() * fresh.length)].id);
 }
 
 // ------------------------------------------------------------------ rounds
+
+const multipliers = (g: Game) => MULTIPLIERS[g.settings.length];
 
 function newGame(g: Game, ctx: Ctx) {
   g.scores = [0, 0];
   g.round = null;
   g.fast = null;
   g.winner = null;
+  // Family questions come around again once there aren't enough new ones for a whole game.
+  for (const [kind, need] of [['main', multipliers(g).length], ['fast', FAST_QUESTIONS]] as const) {
+    const ids = g.custom.filter((q) => q.kind === kind).map((q) => q.id);
+    if (ids.filter((id) => !g.used.includes(id)).length < need) g.used = g.used.filter((id) => !ids.includes(id));
+  }
   emit(g, { t: 'start' });
   startRound(g, ctx, 1, false);
 }
 
 function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
   const rosters: [string[], string[]] = [teamIds(g, 0), teamIds(g, 1)];
-  if (!rosters[0].length || !rosters[1].length) return enter(g, ctx, 'lobby', null);
-  const reps = ([0, 1] as Team[]).map((t) => rosters[t][g.repIdx[t]++ % rosters[t].length]) as [string, string];
+  const solo = together(g);
+  if (!rosters[0].length || (!solo && !rosters[1].length)) return enter(g, ctx, 'lobby', null);
+  const reps = solo ? ([null, null] as [null, null]) : ([0, 1] as Team[]).map((t) => rosters[t][g.repIdx[t]++ % rosters[t].length]) as [string, string];
   const qid = pickQuestion(g, ctx, 'main');
   g.round = {
     n, sudden, qid, rosters, reps,
-    mult: sudden ? 1 : MULTIPLIERS[n - 1],
-    slots: getQuestion(qid).answers.map(() => 0),
+    mult: sudden ? 1 : multipliers(g)[n - 1],
+    slots: questionOf(g, qid).answers.map(() => 0),
     strikes: 0, bank: 0, control: null, buzzTeam: null, silent: 0, tries: [], pos: 0, award: null,
+    rejects: [], paid: [], appeal: null,
   };
   emit(g, { t: 'intro' });
   enter(g, ctx, 'intro', TIMES.intro);
@@ -172,11 +235,15 @@ function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
 
 type Judged = { hit: true; idx: number } | { hit: false; why: 'wrong' | 'dup' };
 
-function judge(g: Game, text: string, pid: string | null): Judged {
+function judge(g: Game, text: string, pid: string | null, how: Reject['how']): Judged {
   const r = g.round!;
-  const q = getQuestion(r.qid);
+  const q = questionOf(g, r.qid);
   const idx = matchAnswer(text, q.answers);
-  if (idx < 0) return { hit: false, why: 'wrong' };
+  if (idx < 0) {
+    const team = teamOf(g, pid);
+    if (pid && team !== null) r.rejects.push({ pid, team, text, how, done: false });
+    return { hit: false, why: 'wrong' };
+  }
   if (r.slots[idx]) return { hit: false, why: 'dup' };
   r.slots[idx] = 1;
   r.bank += q.answers[idx].points;
@@ -185,13 +252,13 @@ function judge(g: Game, text: string, pid: string | null): Judged {
 }
 
 function faceTurn(g: Game, ctx: Ctx, team: Team) {
-  enter(g, ctx, 'face', TIMES.face, g.round!.reps[team]);
+  enter(g, ctx, 'face', paced(g, TIMES.face), g.round!.reps[team]);
 }
 
 function faceAnswer(g: Game, ctx: Ctx, team: Team, text: string | null) {
   const r = g.round!;
   const pid = r.reps[team] ?? undefined;
-  const res = text === null ? null : judge(g, text, r.reps[team]);
+  const res = text === null ? null : judge(g, text, r.reps[team], 'face');
   if (!res?.hit) emit(g, { t: 'miss', pid, text: text ?? undefined, why: res ? res.why : 'time' });
   const idx = res?.hit ? res.idx : -1;
   const first = r.tries[0];
@@ -212,7 +279,7 @@ function takeControl(g: Game, ctx: Ctx, team: Team) {
   r.control = team;
   emit(g, { t: 'control', team });
   if (r.sudden) return awardRound(g, ctx, team, false);
-  enter(g, ctx, 'choose', TIMES.choose, r.reps[team]);
+  enter(g, ctx, 'choose', paced(g, TIMES.choose), r.reps[team]);
 }
 
 function choose(g: Game, ctx: Ctx, choice: 'play' | 'pass') {
@@ -228,18 +295,19 @@ function nextTurn(g: Game, ctx: Ctx) {
   const r = g.round!;
   if (r.slots.every(Boolean)) return awardRound(g, ctx, r.control!, false);
   if (r.strikes >= 3) {
+    if (together(g)) return awardRound(g, ctx, 0, false); // nobody to steal: keep what you found
     const thief = other(r.control!);
     emit(g, { t: 'steal', team: thief, pid: r.reps[thief] ?? undefined });
-    return enter(g, ctx, 'steal', TIMES.steal, r.reps[thief]);
+    return enter(g, ctx, 'steal', paced(g, TIMES.steal), r.reps[thief]);
   }
   const roster = r.rosters[r.control!];
   r.pos = (r.pos + 1) % roster.length;
-  enter(g, ctx, 'play', TIMES.turn, roster[r.pos]);
+  enter(g, ctx, 'play', paced(g, TIMES.turn), roster[r.pos]);
 }
 
 function playAnswer(g: Game, ctx: Ctx, text: string | null) {
   const r = g.round!;
-  const res = text === null ? null : judge(g, text, g.turn);
+  const res = text === null ? null : judge(g, text, g.turn, 'play');
   if (!res?.hit) {
     r.strikes++;
     emit(g, { t: 'strike', pid: g.turn ?? undefined, text: text ?? undefined, why: res ? res.why : 'time', strikes: r.strikes });
@@ -250,7 +318,7 @@ function playAnswer(g: Game, ctx: Ctx, text: string | null) {
 function stealAnswer(g: Game, ctx: Ctx, text: string | null) {
   const r = g.round!;
   const thief = other(r.control!);
-  const res = text === null ? null : judge(g, text, g.turn);
+  const res = text === null ? null : judge(g, text, g.turn, 'steal');
   if (res?.hit) emit(g, { t: 'stolen', team: thief, pid: g.turn ?? undefined });
   else {
     const why = res ? res.why : 'time';
@@ -283,10 +351,51 @@ function revealStep(g: Game, ctx: Ctx) {
 function afterRound(g: Game, ctx: Ctx) {
   const r = g.round!;
   const [a, b] = g.scores;
+  if (together(g)) return r.n < multipliers(g).length ? startRound(g, ctx, r.n + 1, false) : wonGame(g, ctx, 0);
   if (r.sudden) return wonGame(g, ctx, r.award!.team);
-  if (r.n < MULTIPLIERS.length && Math.max(a, b) < TARGET_SCORE) return startRound(g, ctx, r.n + 1, false);
+  if (r.n < multipliers(g).length && Math.max(a, b) < TARGET_SCORE) return startRound(g, ctx, r.n + 1, false);
   if (a === b) return startRound(g, ctx, r.n + 1, true);
   wonGame(g, ctx, a > b ? 0 : 1);
+}
+
+// ----------------------------------------------------- "that should count" votes
+
+/** Who decides: the other team, or everyone else when playing together. */
+function voters(g: Game, ctx: Ctx, rej: Reject): string[] {
+  return g.players.filter((p) => ctx.online.has(p.id) && (together(g) ? p.id !== rej.pid : sideOf(g, p) !== rej.team)).map((p) => p.id);
+}
+
+/** A tile can't be claimed twice, nor by a team that already banked it. */
+const claimable = (r: Round, rej: Reject, slot: number) =>
+  !r.paid.includes(slot) && !(r.slots[slot] === 1 && r.award!.team === rej.team);
+
+function settleAppeal(g: Game, ctx: Ctx, force = false) {
+  const r = g.round!;
+  const { i, slot, yes, no } = r.appeal!;
+  const rej = r.rejects[i];
+  const seats = new Set([...voters(g, ctx, rej), ...yes, ...no]).size;
+  const granted = !force && yes.length * 2 > seats - (seats ? 0 : 1);
+  if (!granted && !force && no.length * 2 < seats) return; // still voting
+  r.appeal = null;
+  if (granted) {
+    const answer = questionOf(g, r.qid).answers[slot];
+    const points = answer.points * r.mult;
+    const award = r.award!;
+    let gain = points;
+    if (rej.how === 'steal' && award.team !== rej.team) {
+      // The steal was good after all, so the whole round changes hands.
+      gain = award.points + (r.slots[slot] === 1 ? 0 : points);
+      g.scores[award.team] -= award.points;
+      r.award = { team: rej.team, points: gain, stolen: true };
+    } else if (award.team === rej.team) award.points += points;
+    g.scores[rej.team] += gain;
+    r.slots[slot] = 1;
+    r.paid.push(slot);
+    // A new object, not a change in place: that is how the hub notices there is a word to remember.
+    g.extra = { ...g.extra, [r.qid]: [...(Object.hasOwn(g.extra, r.qid) ? g.extra[r.qid] : []), [answer.en, rej.text]] };
+    emit(g, { t: 'appealYes', pid: rej.pid, team: rej.team, text: rej.text, points: gain });
+  } else emit(g, { t: 'appealNo', pid: rej.pid, team: rej.team, text: rej.text });
+  enter(g, ctx, 'roundEnd', TIMES.afterVote);
 }
 
 // -------------------------------------------------------------- fast money
@@ -316,7 +425,7 @@ function confirmFast(g: Game, ctx: Ctx) {
 
 function startFastTurn(g: Game, ctx: Ctx) {
   emit(g, { t: 'fmStart', pid: g.turn ?? undefined });
-  enter(g, ctx, 'fmPlay', TIMES.fm[g.fast!.turn], g.turn);
+  enter(g, ctx, 'fmPlay', paced(g, TIMES.fm[g.fast!.turn]), g.turn);
 }
 
 function endFastTurn(g: Game, ctx: Ctx) {
@@ -333,7 +442,7 @@ function fastAnswer(g: Game, ctx: Ctx, index: number, text: string): ActionResul
   if (!Number.isInteger(index) || index < 0 || index >= FAST_QUESTIONS) return { ok: false, error: 'bad' };
   const mine = f.answers[f.turn];
   if (mine[index]) return { ok: false, error: 'stale' };
-  const q = getQuestion(f.qids[index]);
+  const q = questionOf(g, f.qids[index]);
   const idx = matchAnswer(text, q.answers);
   if (f.turn === 1) {
     const first = f.answers[0][index];
@@ -364,6 +473,9 @@ function fastRevealStep(g: Game, ctx: Ctx) {
 
 // -------------------------------------------------------------- public API
 
+/** When the buzzers unlock. The second offer of a question has no wait: everyone has read it. */
+const buzzAt = (g: Game) => (g.phase !== 'buzz' ? null : g.startedAt + (g.round!.silent ? 0 : TIMES.read));
+
 const ANSWER_PHASES: Phase[] = ['face', 'play', 'steal', 'fmPlay', 'buzz', 'choose'];
 
 export function isDue(g: Game, now: number): boolean {
@@ -377,7 +489,11 @@ export function tick(g: Game, ctx: Ctx): boolean {
   const r = g.round!;
   switch (g.phase) {
     case 'intro':
-      enter(g, ctx, 'buzz', TIMES.buzz);
+      if (together(g)) {
+        r.control = 0;
+        r.pos = g.repIdx[0]++ % r.rosters[0].length;
+        nextTurn(g, ctx);
+      } else enter(g, ctx, 'buzz', TIMES.read + TIMES.buzz);
       break;
     case 'buzz':
       // Nobody buzzed. Offer it once more, then let chance pick who answers.
@@ -403,7 +519,8 @@ export function tick(g: Game, ctx: Ctx): boolean {
       revealStep(g, ctx);
       break;
     case 'roundEnd':
-      afterRound(g, ctx);
+      if (r.appeal) settleAppeal(g, ctx, true);
+      else afterRound(g, ctx);
       break;
     case 'fmPick':
       confirmFast(g, ctx);
@@ -461,11 +578,11 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
   switch (a.type) {
     case 'start':
       if (!isHost || g.phase !== 'lobby') return no('stale');
-      if (!teamIds(g, 0).length || !teamIds(g, 1).length) return no('teams');
+      if (!teamIds(g, 0).length || (!together(g) && !teamIds(g, 1).length)) return no('teams');
       newGame(g, ctx);
       return ok;
     case 'next':
-      if (!isHost || g.phase !== 'roundEnd') return no('stale');
+      if (!isHost || g.phase !== 'roundEnd' || r!.appeal) return no('stale');
       afterRound(g, ctx);
       return ok;
     case 'rematch':
@@ -484,6 +601,7 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       if (g.phase !== 'buzz' || a.turnId !== g.turnId) return no('late');
       const team = r!.reps[0] === pid ? 0 : r!.reps[1] === pid ? 1 : null;
       if (team === null) return no('stale');
+      if (ctx.now < buzzAt(g)!) return no('early');
       r!.buzzTeam = team;
       emit(g, { t: 'buzz', pid, team });
       faceTurn(g, ctx, team);
@@ -506,7 +624,7 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
     }
     case 'volunteer': {
       const f = g.fast;
-      if (g.phase !== 'fmPick' || !f || me.team !== g.winner) return no('stale');
+      if (g.phase !== 'fmPick' || !f || sideOf(g, me) !== g.winner) return no('stale');
       f.volunteers = f.volunteers.filter((id) => id !== pid);
       if (a.on) {
         if (f.volunteers.length >= 2) return no('full');
@@ -526,6 +644,36 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       if (g.phase !== 'fmPlay' || g.turn !== pid || a.turnId !== g.turnId) return no('stale');
       const text = cleanText(a.text, 40);
       return text ? fastAnswer(g, ctx, a.index, text) : no('empty');
+    }
+    case 'settings': {
+      if (!isHost || g.phase !== 'lobby' || !a.patch || typeof a.patch !== 'object') return no('stale');
+      for (const key of Object.keys(SETTING_OPTIONS) as (keyof Settings)[]) {
+        const value = a.patch[key];
+        if (value === undefined) continue;
+        if (!(SETTING_OPTIONS[key] as string[]).includes(value)) return no('bad');
+        if (value === 'family' && !g.family) return no('bad');
+        g.settings = { ...g.settings, [key]: value };
+      }
+      return ok;
+    }
+    case 'appeal': {
+      if (g.phase !== 'roundEnd' || r!.sudden || r!.appeal) return no('stale');
+      const rej = Number.isInteger(a.i) ? r!.rejects[a.i] : undefined;
+      if (!rej || rej.done || sideOf(g, me) !== rej.team) return no('stale');
+      if (!Number.isInteger(a.slot) || a.slot < 0 || a.slot >= r!.slots.length || !claimable(r!, rej, a.slot)) return no('counted');
+      rej.done = true;
+      r!.appeal = { i: a.i, slot: a.slot, by: pid, yes: [], no: [] };
+      emit(g, { t: 'appeal', pid: rej.pid, team: rej.team, text: rej.text });
+      enter(g, ctx, 'roundEnd', TIMES.vote);
+      settleAppeal(g, ctx);
+      return ok;
+    }
+    case 'vote': {
+      const ap = g.phase === 'roundEnd' ? r!.appeal : null;
+      if (!ap || !voters(g, ctx, r!.rejects[ap.i]).includes(pid) || ap.yes.includes(pid) || ap.no.includes(pid)) return no('stale');
+      (a.yes === true ? ap.yes : ap.no).push(pid);
+      settleAppeal(g, ctx);
+      return ok;
     }
     case 'teamName':
       if (g.creator !== pid || (a.team !== 0 && a.team !== 1)) return no('stale');
@@ -551,9 +699,21 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
 
 // ------------------------------------------------------- what a phone may see
 
-export function viewFor(g: Game, pid: string, online: Set<string>, now: number): View {
+/** Stands in for a player id when a TV is watching: it never has a turn, so it never gets a secret. */
+export const TV = 'tv';
+
+function wrongGuesses(r: Round): string[] {
+  const seen = new Map<string, string>();
+  for (const x of [...r.rejects].reverse()) {
+    const key = normalize(x.text);
+    if (!seen.has(key)) seen.set(key, x.text);
+  }
+  return [...seen.values()];
+}
+
+export function viewFor(g: Game, pid: string, online: Set<string>, now: number, cheers: Cheer[] = []): View {
   const r = g.round;
-  const q = r ? getQuestion(r.qid) : null;
+  const q = r ? questionOf(g, r.qid) : null;
   const board: Slot[] = r
     ? r.slots.map((s, i) => {
         const a = q!.answers[i];
@@ -564,17 +724,21 @@ export function viewFor(g: Game, pid: string, online: Set<string>, now: number):
     v: g.v, now, code: g.code, you: pid, creator: g.creator,
     isHost: hostId(g, online) === pid || g.creator === pid,
     phase: g.phase, turnId: g.turnId, turn: g.turn, turnTeam: teamOf(g, g.turn),
-    startedAt: g.startedAt, deadline: g.deadline,
+    startedAt: g.startedAt, deadline: g.deadline, buzzAt: buzzAt(g),
     teamNames: g.teamNames, scores: g.scores,
-    players: g.players.map(({ id, name, team }) => ({ id, name, team, online: online.has(id) })),
+    players: g.players.map((p) => ({ id: p.id, name: p.name, team: sideOf(g, p), online: online.has(p.id) })),
     round: r && {
       n: r.n, sudden: r.sudden, mult: r.mult, board,
       question: g.phase === 'intro' ? null : q!.q,
       strikes: r.strikes, bank: r.bank, control: r.control, reps: r.reps, rosters: r.rosters, award: r.award,
+      last: r.sudden || r.n >= multipliers(g).length || (!together(g) && Math.max(...g.scores) >= TARGET_SCORE),
+      wrong: wrongGuesses(r),
+      rejects: g.phase === 'roundEnd' && !r.sudden ? r.rejects : [], paid: r.paid, appeal: r.appeal,
     },
     fast: g.fast && fastView(g, g.fast, pid),
     winner: g.winner,
     events: g.events,
+    settings: g.settings, family: g.family ? g.familyName : null, tv: online.has(TV), cheers,
     // The question on screen (or coming up) is left out until its round is over.
     seen: g.phase === 'over' || g.phase === 'lobby' ? g.used : [],
   };
@@ -588,20 +752,20 @@ function fastView(g: Game, f: Fast, pid: string): NonNullable<View['fast']> {
   const cells = ([0, 1] as const).map((t) =>
     f.answers[t].map((a, i): FastCell | null => {
       if (!revealing || t * FAST_QUESTIONS + i >= f.step) return null;
-      const m = a && a.idx >= 0 ? getQuestion(f.qids[i]).answers[a.idx] : null;
+      const m = a && a.idx >= 0 ? questionOf(g, f.qids[i]).answers[a.idx] : null;
       return { text: a?.text ?? '', points: a?.points ?? 0, match: m && { es: m.es, en: m.en } };
     }),
   ) as [(FastCell | null)[], (FastCell | null)[]];
   return {
-    volunteers: f.volunteers, players: f.players, turn: f.turn, step: f.step, jackpot: f.jackpot, cells,
-    questions: showQuestions ? f.qids.map((id) => getQuestion(id).q) : null,
+    volunteers: f.volunteers, players: f.players, turn: f.turn, seconds: Math.round(paced(g, TIMES.fm[f.turn]) / 1000), step: f.step, jackpot: f.jackpot, cells,
+    questions: showQuestions ? f.qids.map((id) => questionOf(g, id).q) : null,
     mine: active ? f.answers[f.turn].map((a) => a?.text ?? null) : null,
     answered: f.answers[f.turn].filter(Boolean).length,
     total: revealing ? fastTotal(f, f.step) : 0,
     top:
       g.phase === 'over'
         ? f.qids.map((id) => {
-            const { es, en, points } = getQuestion(id).answers[0];
+            const { es, en, points } = questionOf(g, id).answers[0];
             return { es, en, points };
           })
         : null,

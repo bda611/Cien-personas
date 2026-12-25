@@ -47,7 +47,21 @@ function rememberSeen(ids: string[]) {
   write('cpd:seen', JSON.stringify([...seenQuestions().filter((x) => !set.has(x)), ...ids].slice(-200)));
 }
 
-type PrefName = 'lang' | 'muted' | 'name';
+export function savedFamily(): string | null {
+  return read('cpd:family');
+}
+export const saveFamily = (id: string | null) => write('cpd:family', id);
+/** A random id so one phone counts once in a survey. */
+export function surveyPerson(): string {
+  let id = read('cpd:survey');
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');
+    write('cpd:survey', id);
+  }
+  return id;
+}
+
+type PrefName = 'lang' | 'muted' | 'name' | 'voice' | 'tvVoice';
 const prefListeners = new Set<() => void>();
 function usePref(name: PrefName): [string | null, (v: string) => void] {
   const value = useSyncExternalStore(
@@ -81,6 +95,11 @@ export function useMuted(): [boolean, (m: boolean) => void] {
   const [v, set] = usePref('muted');
   return [v === '1', useCallback((m: boolean) => set(m ? '1' : '0'), [set])];
 }
+/** The spoken host starts on for a TV and off on phones, so a full room doesn't talk over itself. */
+export function useVoice(tv = false): [boolean, (on: boolean) => void] {
+  const [v, set] = usePref(tv ? 'tvVoice' : 'voice');
+  return [v === null ? tv : v === '1', useCallback((on: boolean) => set(on ? '1' : '0'), [set])];
+}
 export const useSavedName = () => usePref('name');
 
 export function useMounted() {
@@ -89,12 +108,19 @@ export function useMounted() {
 
 // -------------------------------------------------------------------- requests
 
+/** AbortSignal.timeout, for iPhones that don't have it yet (before iOS 16). */
+export function after(ms: number): AbortSignal {
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
 export async function post<T>(path: string, body: unknown): Promise<{ status: number; data: T & { error?: string } }> {
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8000),
+    signal: after(8000),
   });
   return { status: res.status, data: await res.json() };
 }
@@ -104,7 +130,8 @@ export async function post<T>(path: string, body: unknown): Promise<{ status: nu
 export type RoomStatus = 'loading' | 'live' | 'reconnecting' | 'noSeat' | 'missing' | 'setup';
 const SILENCE_MS = 12_000; // the server says something at least every 5 s
 
-export function useRoom(code: string, seat: Seat | null) {
+/** `seat` is a player's place, or 'tv' for a big screen that only watches. */
+export function useRoom(code: string, seat: Seat | 'tv' | null) {
   const [view, setView] = useState<View | null>(null);
   const [status, setStatus] = useState<RoomStatus>('loading');
   const offset = useRef(-Infinity); // server clock minus phone clock
@@ -116,8 +143,9 @@ export function useRoom(code: string, seat: Seat | null) {
     rememberSeen(next.seen);
   }, []);
 
-  const pid = seat?.pid;
-  const token = seat?.token;
+  const tv = seat === 'tv';
+  const pid = seat === 'tv' ? 'tv' : seat?.pid;
+  const token = seat === 'tv' ? 'tv' : seat?.token;
 
   useEffect(() => {
     if (!pid || !token) return;
@@ -144,7 +172,7 @@ export function useRoom(code: string, seat: Seat | null) {
       lastHeard = Date.now();
       let heard = false;
       try {
-        const res = await fetch(`/api/rooms/${code}/stream`, { headers, signal: mine.signal, cache: 'no-store' });
+        const res = await fetch(`/api/rooms/${code}/${tv ? 'tv' : 'stream'}`, { headers, signal: mine.signal, cache: 'no-store' });
         if (!res.ok || !res.body) {
           if (lost(res.status)) return;
           throw new Error(String(res.status));
@@ -178,7 +206,7 @@ export function useRoom(code: string, seat: Seat | null) {
         setStatus((s) => (s === 'loading' ? s : 'reconnecting'));
         // If this network blocks live streams, plain requests still keep the game going.
         try {
-          const res = await fetch(`/api/rooms/${code}/state`, { headers, cache: 'no-store', signal: AbortSignal.timeout(5000) });
+          const res = await fetch(`/api/rooms/${code}/${tv ? 'tvstate' : 'state'}`, { headers, cache: 'no-store', signal: after(5000) });
           if (res.ok) {
             accept((await res.json()) as View);
             setStatus('live');
@@ -219,7 +247,7 @@ export function useRoom(code: string, seat: Seat | null) {
       window.removeEventListener('pagehide', bye);
       window.removeEventListener('pageshow', restored);
     };
-  }, [code, pid, token, accept]);
+  }, [code, pid, token, tv, accept]);
 
   const act = useCallback(
     async (action: Action): Promise<ActionResult> => {
@@ -238,10 +266,30 @@ export function useRoom(code: string, seat: Seat | null) {
     [code, pid, token, accept],
   );
 
+  const cheer = useCallback((k: number) => void post(`/api/rooms/${code}/cheer`, { pid, token, k }).catch(() => {}), [code, pid, token]);
+  const linkFamily = useCallback((family: string | null) => post(`/api/rooms/${code}/family`, { pid, token, family }), [code, pid, token]);
   const serverNow = useCallback(() => Date.now() + (Number.isFinite(offset.current) ? offset.current : 0), []);
-  return { view, status, act, serverNow };
+  return { view, status, act, cheer, linkFamily, serverNow };
 }
 export type Act = ReturnType<typeof useRoom>['act'];
+
+/** Opens the phone's share sheet, or copies the link. Returns true if it was copied. */
+export async function shareLink(text: string, url: string): Promise<boolean> {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Cien Personas Dijeron', text, url });
+      return false;
+    }
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return false;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Milliseconds left on the current clock, refreshed several times a second. */
 export function useRemaining(deadline: number | null, serverNow: () => number): number | null {
@@ -253,6 +301,10 @@ export function useRemaining(deadline: number | null, serverNow: () => number): 
   }, [deadline]);
   return deadline === null ? null : Math.max(0, deadline - serverNow());
 }
+
+/** Seconds until the buzzers unlock, 0 once they are open. Read it in a component that also uses `useRemaining`. */
+export const buzzLock = (buzzAt: number | null, serverNow: () => number) =>
+  buzzAt === null ? 0 : Math.max(0, Math.ceil((buzzAt - serverNow()) / 1000));
 
 /** Keeps the layout inside the part of the screen the iPhone keyboard leaves visible. */
 export function useVisibleHeight() {

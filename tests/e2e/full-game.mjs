@@ -32,7 +32,8 @@ export async function fullGame() {
     await all((v) => v.phase === 'buzz', 'buzz');
     const [r0, r1] = ana.view.round.reps.map(by);
     const turnId = ana.view.turnId;
-    const [x, y] = await Promise.all([r0, r1].map((p) => p.act({ type: 'buzz', turnId })));
+    if (r0.view.buzzAt > Date.now() + 500 && (await r0.act({ type: 'buzz', turnId })).ok) throw new Error('buzzed before the question could be read');
+    const [x, y] = await Promise.all([r0, r1].map((p) => p.buzz()));
     if (Number(x.ok) + Number(y.ok) !== 1) throw new Error('simultaneous buzz must have exactly one winner');
     await agree(phones, stats);
     // Make the wanted team win control whichever phone was faster.

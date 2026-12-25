@@ -54,6 +54,22 @@ function redisClient() {
     });
 }
 
+function subscribe(channel, onParts) {
+  const sock = net.connect(REDIS, '127.0.0.1');
+  sock.write(`*2\r\n$9\r\nSUBSCRIBE\r\n$${channel.length}\r\n${channel}\r\n`);
+  let buf = '';
+  sock.on('data', (d) => {
+    buf += d;
+    // Each message is three simple parts, e.g. *3 $7 message $8 cpd-ABCD $2 17 (or :1 for the confirmation).
+    for (let m; (m = buf.match(/^\*3\r\n\$\d+\r\n(\w+)\r\n\$\d+\r\n([^\r]*)\r\n(?::(\d+)|\$\d+\r\n([^\r]*))\r\n/)); ) {
+      buf = buf.slice(m[0].length);
+      onParts([m[1], m[2], m[3] ?? m[4]]);
+    }
+  });
+  sock.on('error', () => {});
+  return () => sock.destroy();
+}
+
 export async function startAll() {
   const kids = [];
   const run = (cmd, args, env = {}) => {
@@ -64,11 +80,22 @@ export async function startAll() {
   run('redis-server', ['--port', String(REDIS), '--save', '', '--appendonly', 'no']);
   await sleep(400);
   const redis = redisClient();
-  const stats = { commands: 0 };
+  const stats = { commands: 0, pushes: 0 };
   const rest = http.createServer(async (req, res) => {
     let body = '';
     for await (const c of req) body += c;
     if (req.headers.authorization !== `Bearer ${TOKEN}`) return res.writeHead(401).end('{"error":"auth"}');
+    if (req.url.startsWith('/subscribe/')) {
+      // Upstash streams subscriptions as server-sent events. "silent" confirms but never delivers.
+      if (process.env.E2E_PUSH === 'off') return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      const sub = subscribe(decodeURIComponent(req.url.slice(11)), (parts) => {
+        if (parts[0] === 'message' && process.env.E2E_PUSH === 'silent') return;
+        stats.pushes++;
+        res.write(`data: ${parts.join(',')}\n\n`);
+      });
+      return req.on('close', sub);
+    }
     stats.commands++;
     const out = await redis(JSON.parse(body));
     res.setHeader('content-type', 'application/json');
@@ -100,6 +127,7 @@ export async function startAll() {
 }
 
 const pack = JSON.parse(readFileSync(new URL('../../lib/questions.generated.json', import.meta.url), 'utf8'));
+export const allAnswers = pack.filter((q) => q.kind === 'main').flatMap((q) => q.answers.flatMap((a) => (a.es === a.en ? [] : [[a.es, a.en], [a.en, a.es]])));
 export const answersFor = (q) => pack.find((x) => x.q.es === q.es).answers;
 
 /** What every phone must agree on. */
@@ -159,6 +187,12 @@ export class Phone {
       }
     })();
     await this.until((v) => v, 'first view');
+  }
+  /** Waits out the time to read the question, then buzzes. */
+  async buzz() {
+    await this.until((v) => v.phase === 'buzz', 'buzz');
+    await sleep(Math.max(0, this.view.buzzAt - Date.now()) + 20);
+    return this.act({ type: 'buzz', turnId: this.view.turnId });
   }
   /** Signal lost: no goodbye, no heartbeats. */
   vanish() {

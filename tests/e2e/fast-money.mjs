@@ -40,7 +40,7 @@ export async function fastMoney() {
       if (cy.view.phase === 'fmPick') break;
       const rep = helpers.find((h) => h.seat.pid === cy.view.round.reps[0]);
       const list = answersFor(cy.view.round.question);
-      await rep.act({ type: 'buzz', turnId: cy.view.turnId });
+      await rep.buzz();
       await rep.answer(list[0].es);
       await rep.act({ type: 'choose', turnId: rep.view.turnId, choice: 'play' });
       let last = rep;

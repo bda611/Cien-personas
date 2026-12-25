@@ -1,8 +1,9 @@
 // All API routes live in one file so they share one server function (and its live connections).
 import { randomBytes, randomInt } from 'node:crypto';
-import { act, cleanName, createGame, join, viewFor, type Game } from '@/lib/engine';
-import { INSTANCE, context, goodbye, heartbeat, mutate, store, watch } from '@/lib/hub';
-import type { Action, Team } from '@/lib/types';
+import { act, cleanName, cleanText, createGame, join, TV, viewFor, type Game } from '@/lib/engine';
+import { applySnapshot, createFamily, familyAction, familyPage, isFamilyKey, missedBoard, snapshot, surveyAnswer, surveyPage } from '@/lib/family';
+import { INSTANCE, cheer, context, goodbye, heartbeat, mutate, store, watch } from '@/lib/hub';
+import { CHEERS, type Action, type FamilyAction, type Team } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,22 @@ async function guarded(run: () => Promise<Response>) {
 
 export async function GET(req: Request, { params }: Params) {
   const [root, rawCode, what] = (await params).path;
-  if (root !== 'rooms' || !rawCode) return fail('notfound', 404);
+  if (!rawCode) return fail('notfound', 404);
+  if (root === 'families') {
+    return guarded(async () => {
+      if (!isFamilyKey(rawCode)) return fail('family', 404);
+      const query = new URL(req.url).searchParams;
+      const found = what === 'board' ? await missedBoard(rawCode, query.get('q') ?? '') : await familyPage(rawCode);
+      return found ? json(found) : fail('family', 404);
+    });
+  }
+  if (root === 'survey') {
+    return guarded(async () => {
+      const page = await surveyPage(rawCode, new URL(req.url).searchParams.get('me') ?? '');
+      return page ? json(page) : fail('family', 404);
+    });
+  }
+  if (root !== 'rooms') return fail('notfound', 404);
   const code = rawCode.toUpperCase();
   return guarded(async () => {
     const snap = await store().read(code);
@@ -61,9 +77,14 @@ export async function GET(req: Request, { params }: Params) {
         code,
         phase: game.phase,
         teamNames: game.teamNames,
+        together: game.settings.mode === 'together',
         teams: [0, 1].map((t) => game.players.filter((p) => p.team === t).map((p) => p.name)),
       });
     }
+
+    // A TV sees what everyone may see, so the room code is enough.
+    if (what === 'tv') return stream(req, code, TV, '');
+    if (what === 'tvstate') return json(viewFor(game, TV, snap.online, Date.now(), snap.cheers));
 
     const pid = req.headers.get('x-pid') ?? '';
     const token = req.headers.get('x-token') ?? '';
@@ -94,12 +115,12 @@ async function stream(req: Request, code: string, pid: string, token: string) {
           stop();
         }
       };
-      const unwatch = watch(code, pid, (game, online) => {
-        if (!seated(game, pid, token)) {
+      const unwatch = watch(code, pid, (game, online, cheers) => {
+        if (pid !== TV && !seated(game, pid, token)) {
           send(JSON.stringify({ gone: true }));
           return stop();
         }
-        send(JSON.stringify(viewFor(game, pid, new Set(online).add(pid), Date.now())));
+        send(JSON.stringify(viewFor(game, pid, new Set(online).add(pid), Date.now(), cheers)));
       });
       const ping = setInterval(() => send('{}'), PING_MS);
       const end = setTimeout(() => stop(), STREAM_MS);
@@ -135,16 +156,35 @@ async function stream(req: Request, code: string, pid: string, token: string) {
 
 export async function POST(req: Request, { params }: Params) {
   const [root, rawCode, what] = (await params).path;
-  if (root !== 'rooms') return fail('notfound', 404);
   return guarded(async () => {
     const body = await readBody(req);
+
+    if (root === 'families') {
+      if (!rawCode) {
+        const name = cleanText(body.name, 24);
+        return name ? json({ id: await createFamily(name) }) : fail('name', 400);
+      }
+      if (!isFamilyKey(rawCode)) return fail('family', 404);
+      const action = body.action as FamilyAction;
+      if (!action || typeof action !== 'object') return fail('bad', 400);
+      const error = await familyAction(rawCode, action);
+      if (error) return fail(error, error === 'family' ? 404 : 400);
+      return json({ ok: true, page: action.type === 'delete' ? null : await familyPage(rawCode) });
+    }
+    if (root === 'survey' && rawCode) {
+      const error = await surveyAnswer(rawCode, String(body.me ?? ''), body.answers);
+      return error ? fail(error, error === 'family' ? 404 : 400) : json({ ok: true });
+    }
+    if (root !== 'rooms') return fail('notfound', 404);
 
     if (!rawCode) {
       const name = cleanName(body.name);
       if (!name) return fail('name', 400);
       const seat = { id: newId(), token: newToken(), name, team: asTeam(body.team) };
+      const family = isFamilyKey(body.family) ? await snapshot(body.family) : null;
       for (let i = 0; i < 20; i++) {
         const game = createGame(newCode(), Array.isArray(body.avoid) ? body.avoid : [], Date.now());
+        if (family) Object.assign(game, { family: body.family, familyName: family.name });
         join(game, seat, context(new Set()));
         game.v = 1;
         if (await store().save(game, 0)) return json({ code: game.code, pid: seat.id, token: seat.token });
@@ -167,6 +207,35 @@ export async function POST(req: Request, { params }: Params) {
 
     const pid = String(body.pid ?? '');
     const token = String(body.token ?? '');
+    if (pid === TV) {
+      if (what === 'beat') await heartbeat(code, TV);
+      else if (what === 'bye') await goodbye(code, TV);
+      else return fail('seat', 401);
+      return json({ ok: true });
+    }
+    if (what === 'cheer') {
+      const snap = await store().read(code);
+      if (!snap?.game) return fail('room', 404);
+      if (!seated(snap.game, pid, token)) return fail('seat', 401);
+      const k = Number(body.k);
+      if (!Number.isInteger(k) || !CHEERS[k]) return fail('bad', 400);
+      await cheer(code, pid, k);
+      return json({ ok: true });
+    }
+    if (what === 'family') {
+      // The creator links or unlinks the family this game belongs to.
+      const key = isFamilyKey(body.family) ? body.family : null;
+      const snap = key ? await snapshot(key) : null;
+      if (key && !snap) return fail('family', 404);
+      const done = await mutate(code, (game) => {
+        if (!seated(game, pid, token) || game.creator !== pid || game.phase !== 'lobby') return { save: false, result: false };
+        game.family = key;
+        applySnapshot(game, snap);
+        return { save: true, result: true };
+      });
+      if (!done) return fail('room', 404);
+      return done.result ? json({ ok: true }) : fail('stale', 409);
+    }
     if (what === 'beat' || what === 'bye') {
       const snap = await store().read(code);
       if (!snap?.game) return fail('room', 404);
@@ -177,9 +246,14 @@ export async function POST(req: Request, { params }: Params) {
     if (what === 'act') {
       const action = body.action as Action;
       if (!action || typeof action !== 'object') return fail('bad', 400);
+      // A new game picks up the family's latest questions, words and survey answers.
+      const starting = action.type === 'start' || action.type === 'rematch';
+      const linked = starting ? (await store().read(code))?.game?.family : null;
+      const fresh = linked ? await snapshot(linked) : null;
       const done = await mutate(code, (game, ctx) => {
         if (!seated(game, pid, token)) return { save: false, result: { ok: false, error: 'seat' } };
         ctx.online.add(pid);
+        if (linked && game.family === linked && (game.phase === 'lobby' || game.phase === 'over')) applySnapshot(game, fresh);
         const result = act(game, pid, action, ctx);
         return { save: result.ok, result };
       });

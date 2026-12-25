@@ -6,9 +6,9 @@ A bilingual (Mexican Spanish / English) survey party game for the family. Everyo
 
 The app runs on Vercel and keeps game rooms in an Upstash Redis database. Both have free plans.
 
-The Vercel project `cien-personas` already exists and republishes on every push to this repository's default branch. What's left is the database:
+The Vercel project `cien-personas` already exists and republishes on every push to this repository's default branch. Its database is connected. To set up a new one:
 
-1. In Vercel, open **cien-personas → Storage → Create Database → Upstash → Redis**. Choose the **Free** plan and the **US East (iad1 / N. Virginia)** region, and connect it to the project for all environments.
+1. Open [vercel.com/marketplace/upstash](https://vercel.com/marketplace/upstash), choose **Redis**, the **Free** plan and the **US East (iad1 / N. Virginia)** region, and connect it to the project for all environments.
 2. Go to **Deployments → ⋯ on the newest one → Redeploy**, so the app picks up the database.
 
 To start from scratch in another account, first use **Add New → Project** and pick this repository.
@@ -27,9 +27,19 @@ Connecting the database sets these; you don't type them in.
 
 `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` work too, and so does a custom prefix added by Vercel (such as `STORAGE_KV_REST_API_URL`).
 
+## What you can do with it
+
+- **Play:** create a game, share the link or QR code, and start. The lobby's **Game settings** choose two teams or everyone together (for one to three people, or anyone who'd rather cooperate), 4 or 2 rounds, normal / relaxed / double answer time, and which questions to use.
+- **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound.
+- **"That should count!"** At the end of a round, a team can pick one of its rejected answers and say which answer it meant. The other team votes, and more than half must agree. It waits until the round ends because it would otherwise reveal hidden answers. It doesn't cover Fast Money or sudden death.
+- **Reactions and voice:** six emoji while you wait, and an optional reading voice on each phone (in the menu).
+- **Family page** (`/familia`, optional): your own questions, a survey link for relatives, answers that were rejected, game history and best Fast Money scores.
+
 ## Add your own questions
 
-Everything is in one text file: [`data/questions.txt`](data/questions.txt). You can edit it on github.com, even from a phone; saving to the deployed branch republishes the game.
+The family page is the easy way: write a question with its answers, or leave the answers empty and let the survey fill them in. Those questions are private to your family. To change the built-in pack, edit the file below.
+
+The built-in pack is one text file: [`data/questions.txt`](data/questions.txt). You can edit it on github.com, even from a phone; saving to the deployed branch republishes the game.
 
 ```
 ## main cocina
@@ -50,7 +60,7 @@ This repository is public, so a curious player could read the answers here. Make
 
 If something is off, the build stops, says which line to fix, and the live game stays as it was. To check it yourself: `npm run questions`.
 
-The pack has 64 main questions and 30 Fast Money questions, about a third of each on Mexican culture. All of them, and their point values, were written for this game. No survey was actually taken.
+The pack has 91 main questions and 60 Fast Money questions, about a third of each on Mexican culture. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
 
 ## How it works
 
@@ -65,19 +75,22 @@ iPhone (Next.js page)  ──POST action──▶  API function ──▶ rulebo
 | `lib/engine.ts` | All the rules, as a pure state machine, and `viewFor`, which decides what each phone may see |
 | `lib/match.ts` | Answer judging |
 | `lib/store.ts` | Redis storage (in-memory when run locally without Redis) |
+| `lib/family.ts`, `lib/family-store.ts`, `lib/survey.ts` | Family page, survey, history, and turning votes into points |
 | `lib/hub.ts` | Applies actions, runs the clocks, pushes updates to connected phones |
 | `app/api/[...path]/route.ts` | HTTP endpoints |
-| `components/`, `lib/client.ts`, `lib/i18n.ts`, `lib/sound.ts` | Screens, connection handling, every UI string in both languages, synthesized sounds |
+| `components/`, `lib/client.ts`, `lib/i18n.ts`, `lib/sound.ts`, `lib/voice.ts` | Screens, connection handling, every UI string in both languages, synthesized sounds, reading voice |
 
 **Why Vercel + Redis instead of Supabase, PartyKit or Ably.** Those mainly relay messages between phones, and something still has to own the rules. Here the server owns them and Redis holds the only copy of each room. Every change is a compare-and-swap on the room's version number, so when two phones buzz at once, or two servers see a clock expire, exactly one wins and the other sees the result. Any server can serve any phone, so a restart or a reconnect elsewhere loses nothing. It also needs only the Vercel account and its Upstash add-on, rather than one more service. The closest alternative, Cloudflare Durable Objects (PartyKit), would work well but needs a separate account.
 
 **Clocks** are deadlines stored in the room. Any server with a connected phone advances an expired clock, so a player who drops out never stalls the game. If every phone disconnects, the game waits.
 
-**Live updates** use a streaming HTTP response that is renewed every 4.5 minutes, with automatic reconnection and a plain-request fallback. Phones on the acting player's server update at once, the rest within about 0.4 s.
+**Live updates** use a streaming HTTP response that is renewed every 4.5 minutes, with automatic reconnection and a plain-request fallback. Every change is announced on a Redis channel, so servers fetch a room when it changes instead of asking all the time. If an announcement goes missing, the server goes back to checking about twice a second.
 
 **Secrets.** Unrevealed answers, points and synonyms never leave the server. Fast Money questions are visible only to Player 1 until that turn ends.
 
-**Privacy.** A room holds display names and game state and is deleted after 6 hours without activity. Each phone remembers its own name, language, mute setting, seat, and which question ids it has seen.
+**Privacy.** A room holds display names and game state and is deleted after 6 hours without activity. Each phone remembers its own name, language, sound settings, seat, and which question ids it has seen.
+
+The family page is the exception, and only if someone creates one: it keeps your questions, survey answers, rejected answers (without names), and the results of games linked to it (with display names) until 400 days pass without use, or until you press **Delete everything**. Its link works like a password: anyone who has it can read and change the page. The survey link is separate and shows only questions.
 
 ### How answers are judged
 
@@ -85,6 +98,10 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 
 ## Decisions where the spec was open
 
+- **Time to read:** the buzzers stay locked for 3 seconds after a question appears. The server enforces it.
+- **Fast Money** lasts 40 seconds for the first player and 45 for the second (the spec said 20 and 25, which proved too short).
+- **After buzzing in** a player has 45 seconds to answer (the spec said 15). Turns and steals stay at 30.
+- **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.
 - **Face-off:** if both miss, the same two players alternate. After three misses each, the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.
 - **Turn order** starts with the teammate after the face-off player.
@@ -94,9 +111,15 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 - **Nothing waits forever:** pass-or-play defaults to Play after 15 s, the next round starts after 30 s, and Fast Money picks its own players after 60 s if nobody confirms.
 - **Creator offline:** the longest-seated connected player gets the start, next and rematch buttons.
 - **Lost seat:** rejoining a started game with the same name as an offline player takes back that seat, for example when the link is reopened in another browser.
+- **Everyone together** has no face-off or steal: three strikes end the round and the points stay.
+- **Voting** lasts 25 seconds. If nobody on the other team is connected, the answer is accepted. If a rejected steal is accepted, the whole round's points move.
 - **One-person teams** work; that person plays both Fast Money turns.
 - **Fresh questions:** a room doesn't repeat questions until the pack runs out, and the creator's phone remembers recent ones for new rooms.
 - **Look:** generic game-show staging (spotlights, bulb-lit board, boxed X's) with papel picado and an original wordmark. No name, logo, lettering, music or set design from any TV show is used.
+
+## Phones
+
+Safari on iOS 14.5 or later, so an iPhone 12 works even if it was never updated. The layout is tested at iPhone SE, 12, 16 and 16 Pro Max sizes.
 
 ## Development
 
@@ -105,11 +128,14 @@ npm install
 npm run dev                  # http://localhost:3000, rooms kept in memory
 npm test                     # rules, judging and question pack
 npm run build && npm run test:e2e              # everything below, side by side (about 90 s)
-npm run test:e2e -- mobile   # just one: fullGame, reconnect, secrets, mobile, fastMoney
+npm run test:e2e -- mobile   # just one: fullGame, reconnect, secrets, mobile, fastMoney, extras
+xvfb-run -a node tests/e2e/webkit.mjs   # a round in WebKit, Safari's engine (needs webkit2gtk-driver)
 ```
+
+`E2E_PUSH=off` or `E2E_PUSH=silent` runs the same tests with Redis announcements missing or lost.
 
 The end-to-end tests need `redis-server` and Playwright with Chromium. They start two app servers that share one Redis, spread the phones across both, and save screenshots in `test-results/`.
 
 ## Free-plan limits
 
-A game uses roughly 15,000 Redis commands an hour per active server, and Upstash's free plan has a monthly allowance (check your plan; 500,000 would be about 15 to 30 hours of play a month). If it runs out, the game stops working until the next month or a paid plan.
+Upstash's free plan has a monthly command allowance, so check the usage graph in Upstash after a game night. If the allowance runs out, the game stops working until the next month or a paid plan. A game uses commands for every action, a heartbeat every few seconds per phone, and a slow background check; announcements replaced most of the constant checking that version 1 did.

@@ -9,7 +9,7 @@ export async function reconnect() {
   await Promise.all([eva, fer, gus].map((p) => p.connect()));
   await eva.act({ type: 'start' });
   await eva.until((v) => v.phase === 'buzz', 'buzz');
-  await eva.act({ type: 'buzz', turnId: eva.view.turnId });
+  await eva.buzz();
   await eva.answer(answersFor(eva.view.round.question)[0].es);
   await eva.act({ type: 'choose', turnId: eva.view.turnId, choice: 'play' });
   await fer.until((v) => v.phase === 'play' && v.turn === fer.seat.pid, "Fer's turn");
@@ -51,7 +51,7 @@ export async function reconnect() {
   await eva.act({ type: 'next' });
   await hugo.until((v) => v.phase === 'buzz' && v.round.n === 2, 'round 2');
   check(hugo.view.round.rosters[1].includes(hugo.seat.pid) && hugo.view.round.reps[1] === hugo.seat.pid, 'late joiner plays the next round (and is in the face-off)');
-  const buzz = await hugo.act({ type: 'buzz', turnId: hugo.view.turnId });
+  const buzz = await hugo.buzz();
   check(buzz.ok, 'late joiner can buzz in');
 
   const thief = await fetch(`${eva.base}/api/rooms/${code}/act`, {

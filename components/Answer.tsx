@@ -9,7 +9,7 @@ import type { Lang, View } from '@/lib/types';
  * The answer field. For face-off players it is already on the page (invisibly) while the buzzer shows:
  * iPhones only open the keyboard from inside a tap, so lifting the finger off the buzzer focuses it.
  */
-export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act: Act; t: T; lang: Lang; remaining: number | null }) {
+export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: View; act: Act; t: T; lang: Lang; remaining: number | null; locked: number }) {
   const input = useRef<HTMLInputElement>(null);
   // Tied to its turn, so a new turn always starts with an empty field.
   const [draft, setDraft] = useState({ turnId: -1, text: '' });
@@ -45,14 +45,15 @@ export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act:
   }, [out, myTurn]);
 
   const buzz = () => {
-    if (buzzed === turnId) return;
+    if (locked || buzzed === turnId) return;
     setBuzzed(turnId);
     unlockAudio();
     play('buzz');
-    void act({ type: 'buzz', turnId }).then((r) => r.error === 'network' && setBuzzed(null));
+    void act({ type: 'buzz', turnId }).then((r) => (r.error === 'network' || r.error === 'early') && setBuzzed(null));
   };
 
   const press = (button: HTMLButtonElement) => {
+    if (locked) return;
     // Listens on the button itself: the server may answer, and remove the button, before the finger lifts.
     button.addEventListener('touchend', (e) => {
       e.preventDefault(); // no late click that would take the focus away again
@@ -69,12 +70,12 @@ export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act:
       {canBuzz && (
         <>
           <button
-            className="buzzer" aria-disabled={buzzed === turnId} onPointerDown={(e) => press(e.currentTarget)}
-            onClick={() => { buzz(); input.current?.focus({ preventScroll: true }); }}
+            className="buzzer" data-locked={locked ? 1 : undefined} aria-disabled={!!locked || buzzed === turnId} onPointerDown={(e) => press(e.currentTarget)}
+            onClick={() => { if (locked) return; buzz(); input.current?.focus({ preventScroll: true }); }}
           >
-            {t('buzz')}
+            {locked || t('buzz')}
           </button>
-          <p className="hint">{t('buzzHint', { name: rival?.name ?? '' })}</p>
+          <p className="hint">{locked ? t('readFirst') : t('buzzHint', { name: rival?.name ?? '' })}</p>
         </>
       )}
       <form className={canBuzz ? 'answer-form parked' : 'answer-form'} aria-hidden={canBuzz} onSubmit={(e) => { e.preventDefault(); void submit(); }}>

@@ -3,6 +3,25 @@ export type Lang = 'es' | 'en';
 export type Team = 0 | 1;
 export type Text = { es: string; en: string };
 
+export interface Settings {
+  mode: 'teams' | 'together'; // together: everyone on one side, for small groups
+  length: 'normal' | 'short';
+  pace: 'normal' | 'relaxed' | 'slow';
+  topics: 'mix' | 'mx' | 'universal' | 'family';
+}
+export const SETTING_OPTIONS: { [K in keyof Settings]: Settings[K][] } = {
+  mode: ['teams', 'together'],
+  length: ['normal', 'short'],
+  pace: ['normal', 'relaxed', 'slow'],
+  topics: ['mix', 'mx', 'universal', 'family'],
+};
+export const CHEERS = ['👏', '😂', '🔥', '😱', '❤️', '🌶️'];
+export interface Cheer {
+  pid: string;
+  k: number;
+  at: number;
+}
+
 export type Phase =
   | 'lobby'
   | 'intro' // round title card
@@ -23,7 +42,7 @@ export interface GameEvent {
   n: number;
   t:
     | 'start' | 'intro' | 'buzz' | 'correct' | 'strike' | 'miss' | 'control' | 'choice' | 'steal' | 'stolen'
-    | 'defended' | 'reveal' | 'roundEnd' | 'win' | 'fmStart' | 'fmReveal' | 'jackpot' | 'fmLost';
+    | 'defended' | 'reveal' | 'roundEnd' | 'win' | 'fmStart' | 'fmReveal' | 'jackpot' | 'fmLost' | 'appeal' | 'appealYes' | 'appealNo';
   pid?: string;
   team?: Team;
   text?: string;
@@ -54,6 +73,25 @@ export interface RoundView {
   reps: [string | null, string | null];
   rosters: [string[], string[]];
   award: { team: Team; points: number; stolen: boolean } | null;
+  last: boolean; // nothing left to play after this round
+  wrong: string[]; // guesses that weren't on the board, newest first, each once
+  rejects: Reject[]; // only filled in at the end of the round
+  paid: number[]; // tiles already granted by a vote
+  appeal: Appeal | null;
+}
+export interface Reject {
+  pid: string;
+  team: Team;
+  text: string;
+  how: 'face' | 'play' | 'steal';
+  done: boolean;
+}
+export interface Appeal {
+  i: number; // which rejected answer
+  slot: number; // the tile it should have matched
+  by: string;
+  yes: string[];
+  no: string[];
 }
 
 export interface FastCell {
@@ -65,6 +103,7 @@ export interface FastView {
   volunteers: string[];
   players: string[];
   turn: 0 | 1;
+  seconds: number;
   questions: Text[] | null;
   mine: (string | null)[] | null; // what the active player has answered so far
   answered: number;
@@ -88,6 +127,7 @@ export interface View {
   turnTeam: Team | null;
   startedAt: number;
   deadline: number | null;
+  buzzAt: number | null; // when the buzzers unlock; null outside the face-off race
   teamNames: [string, string];
   scores: [number, number];
   players: PublicPlayer[];
@@ -95,6 +135,10 @@ export interface View {
   fast: FastView | null;
   winner: Team | null;
   events: GameEvent[];
+  settings: Settings;
+  family: string | null; // the linked family's name
+  tv: boolean; // a big screen is showing this game
+  cheers: Cheer[];
   seen: string[]; // question ids used in this room, so the creator's phone can avoid them next time
 }
 
@@ -108,6 +152,9 @@ export type Action =
   | { type: 'fmConfirm' }
   | { type: 'teamName'; team: Team; name: string }
   | { type: 'setTeam'; team: Team }
+  | { type: 'settings'; patch: Partial<Settings> }
+  | { type: 'appeal'; i: number; slot: number }
+  | { type: 'vote'; yes: boolean }
   | { type: 'leave' }
   | { type: 'remove'; pid: string };
 
@@ -115,4 +162,50 @@ export interface ActionResult {
   ok: boolean;
   error?: string;
   duplicate?: boolean; // Fast Money "try again"
+}
+
+// ------------------------------------------------ what a family keeps (opt-in)
+
+export interface FamilyAnswer {
+  es: string;
+  en: string;
+  points: number;
+  syn: string[];
+}
+export interface FamilyQuestion {
+  id: string;
+  kind: 'main' | 'fast';
+  q: Text;
+  answers: FamilyAnswer[]; // empty while the survey is collecting them
+}
+export interface GameRecord {
+  at: number;
+  together: boolean;
+  teamNames: [string, string];
+  players: [string[], string[]];
+  scores: [number, number];
+  winner: Team;
+  fast: number;
+  fastPlayers: string[];
+  jackpot: boolean;
+}
+export interface FamilyPage {
+  name: string;
+  survey: string;
+  people: number;
+  questions: (FamilyQuestion & { ready: boolean; replies: number; groups: { label: string; n: number; also: string[] }[] })[];
+  missed: { qid: string; q: Text; text: string; n: number }[];
+  games: GameRecord[];
+}
+export type FamilyAction =
+  | { type: 'rename'; name: string }
+  | { type: 'question'; question: Partial<FamilyQuestion> }
+  | { type: 'removeQuestion'; id: string }
+  | { type: 'accept'; qid: string; text: string; answer: string }
+  | { type: 'dismiss'; qid: string; text: string }
+  | { type: 'delete' };
+export interface SurveyPage {
+  name: string;
+  answered: number;
+  questions: { id: string; q: Text }[];
 }

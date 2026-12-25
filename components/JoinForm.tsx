@@ -12,6 +12,7 @@ export function JoinForm(props: {
   teams: { name: string; players: string[] }[];
   submitLabel: string;
   error: string | null;
+  noTeams?: boolean;
   onSubmit: (name: string, team: Team) => Promise<void>;
 }) {
   const { t, teams } = props;
@@ -47,7 +48,7 @@ export function JoinForm(props: {
           onChange={(e) => { setTyped(e.target.value); setMissing(false); }}
         />
       </div>
-      <fieldset className="field">
+      {!props.noTeams && <fieldset className="field">
         <legend className="label">{t('yourTeam')}</legend>
         <div className="team-pick">
           {teams.map((x, i) => (
@@ -57,7 +58,7 @@ export function JoinForm(props: {
             </button>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn primary big" disabled={busy}>{busy ? t('loading') : props.submitLabel}</button>
     </form>

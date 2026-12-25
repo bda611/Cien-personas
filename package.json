@@ -1,6 +1,6 @@
 {
   "name": "cien-personas-dijeron",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "engines": {
     "node": ">=20"
@@ -31,5 +31,12 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
-  "type": "module"
+  "type": "module",
+  "browserslist": [
+    "ios_saf >= 14.5",
+    "safari >= 14.1",
+    "chrome >= 90",
+    "edge >= 90",
+    "firefox >= 90"
+  ]
 }

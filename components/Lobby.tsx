@@ -1,14 +1,16 @@
 'use client';
 import { useEffect, useState } from 'react';
-import type { Act } from '@/lib/client';
+import { savedFamily, shareLink, type Act } from '@/lib/client';
 import { teamName, type T } from '@/lib/i18n';
-import type { Lang, Team, View } from '@/lib/types';
-import { HowTo, LangPicker, Logo, PapelPicado, QR, TwoTap } from './bits';
+import { SETTING_OPTIONS, type Lang, type Settings, type Team, type View } from '@/lib/types';
+import { Choice, HowTo, LangPicker, Logo, PapelPicado, QR, TwoTap } from './bits';
 import { unlockAudio } from '@/lib/sound';
 
 export interface Shared {
   view: View;
   act: Act;
+  cheer: (k: number) => void;
+  linkFamily: (family: string | null) => Promise<unknown>;
   serverNow: () => number;
   t: T;
   lang: Lang;
@@ -19,17 +21,9 @@ export function Invite({ view, t }: { view: View; t: T }) {
   const [copied, setCopied] = useState(false);
   const url = `${location.origin}/j/${view.code}`;
   const share = async () => {
-    const text = t('shareText', { code: view.code });
-    try {
-      if (navigator.share) return await navigator.share({ title: 'Cien Personas Dijeron', text, url });
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    if (!(await shareLink(t('shareText', { code: view.code }), url))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
   return (
     <section className="card invite">
@@ -66,13 +60,14 @@ function NameInput({ view, act, t, team }: { view: View; act: Act; t: T; team: T
 export function Rosters({ view, act, t, editable }: { view: View; act: Act; t: T; editable: boolean }) {
   const me = view.players.find((p) => p.id === view.you);
   const creator = view.you === view.creator;
+  const together = view.settings.mode === 'together';
   return (
-    <div className="rosters">
-      {([0, 1] as Team[]).map((team) => {
+    <div className={together ? 'rosters one' : 'rosters'}>
+      {((together ? [0] : [0, 1]) as Team[]).map((team) => {
         const list = view.players.filter((p) => p.team === team);
         return (
           <section key={team} className={`roster t${team}`}>
-            {creator && editable ? <NameInput view={view} act={act} t={t} team={team} /> : <h3>{teamName(t, view.teamNames, team)}</h3>}
+            {together ? <h3>{t('everyone')}</h3> : creator && editable ? <NameInput view={view} act={act} t={t} team={team} /> : <h3>{teamName(t, view.teamNames, team)}</h3>}
             <ul>
               {list.map((p) => (
                 <li key={p.id} className={p.online ? '' : 'off'}>
@@ -98,8 +93,38 @@ export function Rosters({ view, act, t, editable }: { view: View; act: Act; t: T
   );
 }
 
-export function Lobby({ view, act, t, lang, setLang }: Shared) {
-  const ready = [0, 1].every((team) => view.players.some((p) => p.team === team));
+function SettingsCard({ view, act, t, linkFamily }: Shared) {
+  const s = view.settings;
+  const pick = <K extends keyof Settings>(key: K) => (value: Settings[K]) => void act({ type: 'settings', patch: { [key]: value } });
+  const row = <K extends keyof Settings>(key: K, label: string, options: Settings[K][] = SETTING_OPTIONS[key]) => (
+    <Choice<Settings[K]>
+      label={label} value={s[key]} onPick={pick(key)}
+      options={options.map((value) => ({ value, label: t(`${key}_${value}` as Parameters<T>[0]) }))}
+    />
+  );
+  const mine = savedFamily();
+  const creator = view.you === view.creator;
+  return (
+    <details className="card settings">
+      <summary>
+        <b>{t('settings')}</b>
+        <small>{[t(`mode_${s.mode}`), t(`length_${s.length}`), t(`topics_${s.topics}`)].join(' · ')}</small>
+      </summary>
+      {row('mode', t('setMode'))}
+      {s.mode === 'together' && <p>{t('togetherHelp')}</p>}
+      {row('length', t('setLength'))}
+      {row('pace', t('setPace'))}
+      {row('topics', t('setTopics'), SETTING_OPTIONS.topics.filter((x) => x !== 'family' || view.family !== null))}
+      {creator && view.family !== null && <button className="btn small" onClick={() => linkFamily(null)}>{t('familyUnlink')}</button>}
+      {creator && view.family === null && mine && <button className="btn small teal" onClick={() => linkFamily(mine)}>{t('familyLink')}</button>}
+    </details>
+  );
+}
+
+export function Lobby(props: Shared) {
+  const { view, act, t, lang, setLang } = props;
+  const together = view.settings.mode === 'together';
+  const ready = together ? view.players.length > 0 : [0, 1].every((team) => view.players.some((p) => p.team === team));
   const host = view.players.find((p) => p.id === view.creator);
   return (
     <main className="page lobby" onClick={unlockAudio}>
@@ -107,13 +132,16 @@ export function Lobby({ view, act, t, lang, setLang }: Shared) {
       <Logo small />
       <Invite view={view} t={t} />
       <Rosters view={view} act={act} t={t} editable />
+      {view.family !== null && <p className="card family-note"><b>{t('familyLinked', { name: view.family })}</b> {t('familyLinkedHelp')}</p>}
+      {view.isHost && <SettingsCard {...props} />}
       <LangPicker lang={lang} setLang={setLang} label={t('language')} />
       <HowTo t={t} />
+      <p className="hint">{t('tvAddress', { url: `${location.host}/tv` })}</p>
       <TwoTap label={t('leave')} sure={t('leaveSure')} onConfirm={() => act({ type: 'leave' }).then(() => location.assign('/'))} />
       <div className="dock">
         {view.isHost ? (
           <>
-            {!ready && <p>{t('needTeams')}</p>}
+            {!ready && <p>{t(together ? 'needOne' : 'needTeams')}</p>}
             <button className="btn primary big" disabled={!ready} onClick={() => act({ type: 'start' })}>{t('startGame')}</button>
           </>
         ) : (

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRemaining } from '@/lib/client';
 import { teamName } from '@/lib/i18n';
+import { finish } from './Game';
 import { unlockAudio } from '@/lib/sound';
 import type { FastCell } from '@/lib/types';
 import { Confetti, CountUp, TwoTap } from './bits';
@@ -12,14 +13,13 @@ const nameOf = (view: Shared['view'], id: string | undefined | null) => view.pla
 export function FastPick({ view, act, t }: Shared) {
   const f = view.fast!;
   const me = view.players.find((p) => p.id === view.you);
-  const winners = teamName(t, view.teamNames, view.winner!);
   const isIn = f.volunteers.includes(view.you);
   const full = f.volunteers.length >= 2;
   return (
     <div className="panel center">
       <Confetti pieces={90} />
-      <h2 className="huge">{t('teamWins', { team: winners })}</h2>
-      <p className="lead"><b>{t('fastMoney')}.</b> {t('fmPickHelp')}</p>
+      <h2 className="huge">{finish(view, t)}</h2>
+      <p className="lead"><b>{t('fastMoney')}.</b> {t(view.settings.mode === 'together' ? 'fmPickTogether' : 'fmPickHelp')}</p>
       <div className="spots">
         {[0, 1].map((i) => (
           <div key={i} className={f.volunteers[i] ? `spot t${view.winner}` : 'spot open'}>
@@ -46,14 +46,13 @@ export function FastPick({ view, act, t }: Shared) {
 export function FastReady({ view, act, t }: Shared) {
   const f = view.fast!;
   const mine = view.turn === view.you;
-  const seconds = f.turn === 0 ? 20 : 25;
   const focusTrap = useRef<HTMLInputElement>(null);
   return (
     <div className="panel center">
       <h2 className="huge">{t('fastMoney')}</h2>
       {mine ? (
         <>
-          <p className="lead">{t('fmReadyYou', { n: seconds })}</p>
+          <p className="lead">{t('fmReadyYou', { n: f.seconds })}</p>
           {f.turn === 1 && <p>{t('fmReadySecond')}</p>}
           <button
             className="btn primary big"
@@ -168,17 +167,18 @@ function Cell({ cell, lang, t }: { cell: FastCell | null; lang: 'es' | 'en'; t: 
   );
 }
 
-export function FastBoard({ view, act, t, lang }: Shared) {
+export function FastBoard({ view, act, t, lang, watching }: Shared & { watching?: boolean }) {
   const f = view.fast!;
   const over = view.phase === 'over';
-  const team = teamName(t, view.teamNames, view.winner!);
+  const together = view.settings.mode === 'together';
+  const team = together ? t('everyone') : teamName(t, view.teamNames, view.winner!);
   return (
     <div className="panel fast-board">
       {over && f.jackpot && <Confetti pieces={220} />}
       {over ? (
         <div className={f.jackpot ? 'verdict win' : 'verdict'} role="status">
           <h2 className="huge">{f.jackpot ? t('jackpot') : t('almost', { n: f.total })}</h2>
-          <p>{f.jackpot ? t('jackpotSub', { team, n: f.total }) : t('almostSub', { team })}</p>
+          <p>{f.jackpot ? t('jackpotSub', { team, n: f.total }) : together ? t('almostTogether') : t('almostSub', { team })}</p>
         </div>
       ) : (
         <h2 className="huge">{t('fastMoney')}</h2>
@@ -197,7 +197,7 @@ export function FastBoard({ view, act, t, lang }: Shared) {
         ))}
       </ol>
       <p className="fast-total">{t('total')} <b><CountUp to={f.total} /></b> <small>{t('ofTarget')}</small></p>
-      {over && (
+      {over && !watching && (
         <div className="over-actions">
           {view.isHost ? (
             <>
