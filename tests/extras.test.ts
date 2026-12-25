@@ -3,6 +3,7 @@ import { act, createGame, GRACE, hydrate, join, questionOf, tick, TV, viewFor, t
 import { matchAnswer } from '../lib/match';
 import { questions, type Question } from '../lib/questions';
 import { countVotes, groupAnswers, toPoints, tunedAnswers } from '../lib/survey';
+import { bothLanguages } from '../lib/words';
 import type { Action, Settings } from '../lib/types';
 
 const own = (id: string, kind: 'main' | 'fast' = 'main'): Question => ({
@@ -231,12 +232,30 @@ describe('wrong guesses', () => {
     r.say(r.answers[0].en);
     r.say('zzqa');
     r.say('Zzqb');
-    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong).toEqual(['Zzqb', 'zzqa']);
+    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong.map((w) => w.en)).toEqual(['Zzqb', 'zzqa']);
     r.g.round!.strikes = 0;
     r.say('ZZQA');
-    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong).toEqual(['ZZQA', 'Zzqb']);
+    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong.map((w) => w.en)).toEqual(['ZZQA', 'Zzqb']);
     r.until('intro');
-    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong).toEqual([]);
+    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong.map((w) => w.en)).toEqual([]);
+  });
+});
+
+describe('guesses in both languages', () => {
+  it.each([
+    ['perros', 'perros', 'dog'], ['Dog', 'perro', 'Dog'], ['el lapiz', 'el lapiz', 'pencil'], ['my grandma', 'abuela', 'my grandma'],
+    ['ver la tele', 'ver la tele', 'watch tv'], ['go to the beach', 'ir a la playa', 'go to the beach'],
+    ['perros y gatos', 'perros y gatos', 'dog and cat'], ['soap, towels', 'jabón y toalla', 'soap, towels'],
+    ['pizza', 'pizza', 'pizza'], ['zzqxj', 'zzqxj', 'zzqxj'], ['perro zzqxj', 'perro zzqxj', 'perro zzqxj'],
+    ['papá', 'papá', 'dad'], ['papa', 'papa', 'papa'], ['jamon', 'jamon', 'ham'],
+    ['pie', 'pie', 'pie'], // a foot in Spanish, a dessert in English: left alone
+  ])('%s', (typed, es, en) => expect(bothLanguages(typed)).toEqual({ es, en }));
+  it('the same guess in two languages is listed once', () => {
+    const r = new Room([1, 1], { mode: 'together' });
+    r.act('a1', { type: 'start' });
+    r.until('play');
+    r.g.round!.rejects = ['Perro', 'zzqa', 'dogs'].map((text) => ({ pid: 'a1', team: 0, text, how: 'play', done: false }));
+    expect(viewFor(r.g, 'b1', r.online, r.now).round!.wrong).toEqual([{ es: 'perro', en: 'dogs' }, { es: 'zzqa', en: 'zzqa' }]);
   });
 });
 

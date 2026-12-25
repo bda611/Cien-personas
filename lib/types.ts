@@ -74,7 +74,7 @@ export interface RoundView {
   rosters: [string[], string[]];
   award: { team: Team; points: number; stolen: boolean } | null;
   last: boolean; // nothing left to play after this round
-  wrong: string[]; // guesses that weren't on the board, newest first, each once
+  wrong: { es: string; en: string }[]; // guesses that weren't on the board, newest first, each once
   rejects: Reject[]; // only filled in at the end of the round
   paid: number[]; // tiles already granted by a vote
   appeal: Appeal | null;

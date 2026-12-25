@@ -1,6 +1,7 @@
 // SERVER ONLY. The whole rulebook as a deterministic state machine: no I/O, no timers.
 // Hosts call `tick` when a deadline has passed and `act` when a player does something.
 import { matchAnswer, normalize, sameText } from './match';
+import { bothLanguages } from './words';
 import { getQuestion, isQuestionId, questions, type Question } from './questions';
 import { tunedAnswers } from './survey';
 import {
@@ -718,11 +719,12 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
 /** Stands in for a player id when a TV is watching: it never has a turn, so it never gets a secret. */
 export const TV = 'tv';
 
-function wrongGuesses(r: Round): string[] {
-  const seen = new Map<string, string>();
+function wrongGuesses(r: Round) {
+  const seen = new Map<string, { es: string; en: string }>();
   for (const x of [...r.rejects].reverse()) {
-    const key = normalize(x.text);
-    if (!seen.has(key)) seen.set(key, x.text);
+    const both = bothLanguages(x.text);
+    const key = normalize(both.es); // "dog" and "perro" are one guess
+    if (!seen.has(key)) seen.set(key, both);
   }
   return [...seen.values()];
 }

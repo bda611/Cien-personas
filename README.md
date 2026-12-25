@@ -53,6 +53,7 @@ EN: Name something you find in a kitchen.
 - `## main <id>` is a main-round question, `## fast <id>` a Fast Money question. The id must be unique. Add `mx` after it for Mexican culture and family life.
 - Each answer is `points | Spanish | English | Spanish synonyms | English synonyms`.
 - 5 to 8 answers, most points first, adding up to exactly 100, with at least one synonym in each language.
+- A synonym must *be* the answer: another name for it or a kind of it ("salsa verde" for Salsa), never something merely related. Cucumber is not cantaloupe.
 - Don't list accents, capitals, articles, plurals or misspellings; the game handles those. Do list different **words** for the same idea.
 - The same word can't belong to two answers of one question.
 
@@ -94,7 +95,7 @@ The family page is the exception, and only if someone creates one: it keeps your
 
 ### How answers are judged
 
-In order, stopping at the first match: the same words ignoring accents, capitals, punctuation, articles and plurals; the same words in another order; the same after dropping filler ("ir a la playa" = "playa"); a longer phrase containing a whole multi-word answer; Spanish sound-alikes ("baca" = "vaca"); then typos: one edit for 4–7 letters, two for 8 or more. Real words from the question pack or a list of common words are never treated as typos, so "gato" isn't accepted for "pato".
+In order, stopping at the first match: the same words ignoring accents, capitals, punctuation, articles and plurals; the same words in another order; the same after dropping filler ("ir a la playa" = "playa"); a longer phrase containing a whole multi-word answer; Spanish sound-alikes ("baca" = "vaca"); then typos: one edit for 4–7 letters, two for 8 or more. Real words (the question pack, `data/words.txt` and the 19,000 common English and Spanish words in `data/common-words.txt`) are never treated as typos, so "gato" isn't accepted for "pato".
 
 ## Decisions where the spec was open
 
@@ -102,7 +103,7 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 - **Fast Money** lasts 40 seconds for the first player and 45 for the second (the spec said 20 and 25, which proved too short).
 - **After buzzing in** a player has 45 seconds to answer (the spec said 15). Turns and steals stay at 30.
 - **Pause:** anyone can pause during a game and anyone can resume. All clocks stop, and the question is covered so nobody gets extra time to think.
-- **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV.
+- **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV, each in its own language. The translation is a word list, `data/words.txt` (over 700 lines of everyday words, plus every answer in the pack), so nothing players type goes to an outside service. A guess it doesn't know is shown as typed; add a line to teach it.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.
 - **Face-off:** if both miss, the same two players alternate. After three misses each, the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.
 - **Turn order** starts with the teammate after the face-off player.

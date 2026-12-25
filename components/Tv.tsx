@@ -143,7 +143,7 @@ function TvGame({ shared }: { shared: Shared }) {
           <>
             {round.question && <h2 className="question">{round.question[lang]}</h2>}
             <Board round={round} lang={lang} t={t} both={ended} />
-            {!ended && <Guesses round={round} t={t} />}
+            {!ended && <Guesses round={round} lang={lang} t={t} />}
             <RoundStatus round={round} t={t} />
             {round.appeal && <AppealPanel {...shared} />}
           </>

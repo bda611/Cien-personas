@@ -6,6 +6,34 @@ import { getQuestion } from '../lib/questions';
 type Case = [string, string, string | null];
 
 const groups: Record<string, Case[]> = {
+  'related things are not the answer': [
+    ['sabores-agua', 'cucumber', null],
+    ['sabores-agua', 'pepino', null],
+    ['sabores-agua', 'mango', null],
+    ['sabores-agua', 'melon', 'Cantaloupe'],
+    ['zoologico', 'leopard', null],
+    ['zoologico', 'foca', null],
+    ['fast:color-carro', 'amarillo', null],
+    ['fast:ciudad-mexico', 'Oaxaca', null],
+    ['fast:mes-favorito', 'abril', null],
+    ['helado', 'coffee', null],
+    ['pozole', 'cabbage', null],
+    ['cosas-perdidas', 'scissors', null],
+    ['antes-dormir', 'ir al baño', null],
+  ],
+  'real words are not typos': [
+    ['tianguis', 'flood', null],
+    ['tianguis', 'roca', null],
+    ['quinceanera', 'bank', null],
+    ['rosca-reyes', 'cabello', null],
+    ['ofrenda', 'cereza', null],
+    ['grito', 'hate', null],
+    ['animal-granja', 'mar', null],
+    ['fast:cosa-fria', 'té helado', null],
+    ['fast:con-hielo', 'helado', null],
+    ['fast:con-hielo', 'te helado', 'Iced tea'],
+    ['fast:abrir', 'tape', null],
+  ],
   'accents and capitals': [
     ['tarde-trabajo', 'camion', 'Missed the bus'],
     ['tarde-trabajo', 'CAMIÓN', 'Missed the bus'],
@@ -29,8 +57,8 @@ const groups: Record<string, Case[]> = {
   ],
   plurals: [
     ['cocina', 'estufas', 'Stove'],
-    ['escuela-mochila', 'lapiz', 'Pencils'],
-    ['escuela-mochila', 'lapices', 'Pencils'],
+    ['escuela-mochila', 'lapiz', 'Pencils and pens'],
+    ['escuela-mochila', 'lapices', 'Pencils and pens'],
     ['olvidar', 'llave', 'Keys'],
     ['picnic', 'ant', 'Ants'],
     ['picnic', 'hormiga', 'Ants'],

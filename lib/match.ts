@@ -12,7 +12,7 @@ const ARTICLES = new Set(['el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', '
 // Words that never change which answer somebody means ("ir a la playa" = "beach").
 const FILLER = new Set(
   ('mi mis tu tus su sus my your his her their our some algo alguna alguno muy very really mucho mucha muchos muchas much ' +
-    'many lot lots more mas poco big grande small chico nuevo new old good bueno buena go going ir to en in on at with con por ' +
+    'many lot lots more mas poco big grande small chico nuevo new good bueno buena go going ir to en in on at with con por ' +
     'for para de del of y and e que se me te al get getting have having tener hacer make making do doing dar give it is es son ' +
     'one ones pues este like como un una its im i they he she we tomar beber comer eat drink use usar using wear wearing ' +
     'poner ponerse ponerme put putting').split(' '),
@@ -26,6 +26,8 @@ const NUMBERS: Record<string, string> = {
 const IRREGULAR: Record<string, string> = {
   children: 'child', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse', people: 'person',
   knives: 'knife', leaves: 'leaf', wives: 'wife', shelves: 'shelf', loaves: 'loaf', geese: 'goose',
+  // Would otherwise lose the final e and turn into hat, tap and call.
+  hate: 'odio', tape: 'cinta', calle: 'street',
 };
 
 // Everyday words that must never be "typo-corrected" into a board answer.
@@ -129,7 +131,8 @@ function toForm(text: string): Form {
   return {
     joined,
     sorted: [...tokens].sort().join(' '),
-    core: (coreTokens.length ? [...coreTokens].sort() : []).join(' '),
+    // "te" is a filler word but "té" is tea: "helado" must not match "té helado".
+    core: (coreTokens.length && !/(^|\s)té(\s|$)/i.test(text.normalize('NFC')) ? [...coreTokens].sort() : []).join(' '),
     sound: phonetic(joined),
     tokens,
     length: words.join('').length,

@@ -283,12 +283,12 @@ export function Intro({ view, t }: { view: View; t: T }) {
 }
 
 /** Wrong guesses so far, so nobody repeats one. Right ones are on the board. */
-export function Guesses({ round, t }: { round: RoundView; t: T }) {
+export function Guesses({ round, lang, t }: { round: RoundView; lang: Lang; t: T }) {
   if (!round.wrong.length) return null;
   return (
     <div className="guesses">
       <b id="guesses">{t('alreadySaid')}</b>
-      <ul aria-labelledby="guesses">{round.wrong.map((text) => <li key={text}>{text}</li>)}</ul>
+      <ul aria-labelledby="guesses">{round.wrong.map((guess) => <li key={guess.es}>{guess[lang]}</li>)}</ul>
     </div>
   );
 }
@@ -407,7 +407,7 @@ export function Game(props: Shared) {
           <>
             {round.question && <h2 className="question">{round.question[lang]}</h2>}
             <Board round={round} lang={lang} t={t} both={ended} />
-            {!ended && <Guesses round={round} t={t} />}
+            {!ended && <Guesses round={round} lang={lang} t={t} />}
             <RoundStatus round={round} t={t} />
           </>
         )}

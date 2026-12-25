@@ -254,7 +254,7 @@ async function playThrough(browser, size, errors, pages) {
 
   await withKeyboard(es, true);
   for (let i = 1; i < answers.length; i++) {
-    await es.locator('#answer').fill(i === 2 ? 'zzqxj' : answers[i].es);
+    await es.locator('#answer').fill(i === 2 ? 'rinoceronte' : answers[i].es);
     await es.locator('#answer').press('Enter');
     if (i === 2) {
       await es.locator('.xs').waitFor();
@@ -266,7 +266,7 @@ async function playThrough(browser, size, errors, pages) {
     await es.waitForFunction((n) => document.querySelectorAll('.tile.open').length === n, i + 1);
   }
   await es.waitForTimeout(1900);
-  for (const page of [es, en]) check((await page.locator('.guesses li').allTextContents()).join() === 'zzqxj', `${size.name}: the wrong guess stays listed (${page === es ? 'while typing' : 'while waiting'})`);
+  for (const [page, word] of [[es, 'rinoceronte'], [en, 'rhino']]) check((await page.locator('.guesses li').allTextContents()).join() === word, `${size.name}: the wrong guess stays listed, in this phone's language (${word})`);
   await snap(es, '10-keyboard-answers');
   const [clockBox, strike, pause] = await Promise.all(['.clock', '.strikes i.on', '.banner .pause'].map((s) => box(es, s)));
   check(strike.x + strike.width <= clockBox.x && clockBox.x + clockBox.width <= pause.x + 1, `${size.name}: strikes, clock and pause button don't overlap while typing`);
