@@ -366,7 +366,7 @@ export function Game(props: Shared) {
   useEffect(() => setMuted(muted), [muted]);
   const mine = view.turn === you;
   useEffect(() => {
-    if (mine && phase !== 'face') play('yourTurn');
+    if (mine && !(phase === 'face' && view.events[view.events.length - 1]?.t === 'buzz')) play('yourTurn'); // whoever just buzzed knows
   }, [mine, view.turnId, phase]);
 
   const fast = phase.startsWith('fm') || phase === 'over';

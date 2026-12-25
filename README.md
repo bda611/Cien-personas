@@ -106,7 +106,7 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 - **Pause:** anyone can pause during a game and anyone can resume. All clocks stop, and the question is covered so nobody gets extra time to think.
 - **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV, each in its own language. The translation is a word list, `data/words.txt` (over 700 lines of everyday words, plus every answer in the pack), so nothing players type goes to an outside service. A guess it doesn't know is shown as typed; add a line to teach it.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.
-- **Face-off:** if both miss, the same two players alternate. After three misses each, the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.
+- **Face-off:** if both miss, the next player on each team tries the same question, and so on until someone finds an answer on the board. Each team always gets one turn per pair, unless the #1 answer settles it. Offline players are passed over, and after six turns in a row without a word the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.
 - **Turn order** starts with the teammate after the face-off player.
 - **Steal:** the stolen answer's points count toward the round.
 - **Ties** play a sudden-death face-off that decides the winner without adding points.

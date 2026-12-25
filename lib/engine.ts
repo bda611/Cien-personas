@@ -36,7 +36,7 @@ export const JACKPOT = 200;
 export const MAX_PLAYERS = 24;
 const MULTIPLIERS = { normal: [1, 1, 2, 3], short: [1, 2] };
 export const DEFAULT_SETTINGS: Settings = { mode: 'teams', length: 'normal', pace: 'normal', topics: 'mix' };
-const FACE_TRIES = 3; // attempts per face-off player before the buzz winner takes control
+const FACE_SILENT = 6; // this many face-off turns in a row without a word, and the buzz winner takes control
 const FAST_QUESTIONS = 5;
 
 export interface Player {
@@ -48,7 +48,7 @@ export interface Player {
 
 interface FaceTry {
   team: Team;
-  idx: number;
+  idx: number; // -1: wrong, -2: said nothing
 }
 
 interface Round {
@@ -232,11 +232,13 @@ function newGame(g: Game, ctx: Ctx) {
   startRound(g, ctx, 1, false);
 }
 
+const nextRep = (g: Game, rosters: [string[], string[]], t: Team) => rosters[t][g.repIdx[t]++ % rosters[t].length];
+
 function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
   const rosters: [string[], string[]] = [teamIds(g, 0), teamIds(g, 1)];
   const solo = together(g);
   if (!rosters[0].length || (!solo && !rosters[1].length)) return enter(g, ctx, 'lobby', null);
-  const reps = solo ? ([null, null] as [null, null]) : ([0, 1] as Team[]).map((t) => rosters[t][g.repIdx[t]++ % rosters[t].length]) as [string, string];
+  const reps: [string | null, string | null] = solo ? [null, null] : [nextRep(g, rosters, 0), nextRep(g, rosters, 1)];
   const qid = pickQuestion(g, ctx, 'main', n - 1);
   g.round = {
     n, sudden, qid, rosters, reps,
@@ -276,18 +278,24 @@ function faceAnswer(g: Game, ctx: Ctx, team: Team, text: string | null) {
   const pid = r.reps[team] ?? undefined;
   const res = text === null ? null : judge(g, text, r.reps[team], 'face');
   if (!res?.hit) emit(g, { t: 'miss', pid, text: text ?? undefined, why: res ? res.why : 'time' });
-  const idx = res?.hit ? res.idx : -1;
-  const first = r.tries[0];
+  const idx = res?.hit ? res.idx : text === null ? -2 : -1;
+  // Turns come in pairs, one per team, so both always get a go at the same question.
+  const first = r.tries.length % 2 ? r.tries[r.tries.length - 1] : null;
   r.tries.push({ team, idx });
 
   if (idx === 0) return takeControl(g, ctx, team);
   if (!first) return faceTurn(g, ctx, other(team)); // the opponent gets a chance to beat it
-  if (r.tries.length === 2 && first.idx >= 0) {
-    return takeControl(g, ctx, idx >= 0 && idx < first.idx ? team : first.team);
-  }
+  if (first.idx >= 0) return takeControl(g, ctx, idx >= 0 && idx < first.idx ? team : first.team);
   if (idx >= 0) return takeControl(g, ctx, team);
-  if (r.tries.length >= FACE_TRIES * 2) return takeControl(g, ctx, first.team);
-  faceTurn(g, ctx, other(team));
+  if (r.tries.length >= FACE_SILENT && r.tries.slice(-FACE_SILENT).every((x) => x.idx === -2)) return takeControl(g, ctx, first.team);
+  // Both missed: the next player of each team tries the same question, passing over anyone who is offline.
+  for (const t of [0, 1] as Team[]) {
+    for (let i = 0; i < r.rosters[t].length; i++) {
+      r.reps[t] = nextRep(g, r.rosters, t);
+      if (ctx.online.has(r.reps[t]!)) break;
+    }
+  }
+  faceTurn(g, ctx, first.team);
 }
 
 function takeControl(g: Game, ctx: Ctx, team: Team) {

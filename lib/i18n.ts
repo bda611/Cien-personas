@@ -58,7 +58,7 @@ const S = {
   leaveLater: { es: 'Puedes salir entre rondas.', en: 'You can leave between rounds.' },
   howTo: { es: 'Cómo se juega', en: 'How to play' },
   how1: { es: 'Cien personas contestaron cada pregunta. Adivina las respuestas más populares.', en: 'A hundred people answered each question. Guess their most popular answers.' },
-  how2: { es: 'Duelo: el primero en tocar el botón contesta. La mejor respuesta gana el control.', en: 'Face-off: the first to hit the button answers. The better answer wins control.' },
+  how2: { es: 'Duelo: el primero en tocar el botón contesta. La mejor respuesta gana el control. Si los dos fallan, siguen los siguientes de cada equipo.', en: 'Face-off: the first to hit the button answers. The better answer wins control. If both miss, the next player on each team tries.' },
   how3: { es: 'Tu equipo contesta por turnos. Con tres strikes, el otro equipo puede robar los puntos.', en: 'Your team takes turns answering. After three strikes, the other team can steal the points.' },
   how4: { es: 'Gana el primero en llegar a 300 puntos o quien tenga más después de cuatro rondas, y juega Dinero Rápido.', en: 'The first team to 300 points, or the leader after four rounds, wins and plays Fast Money.' },
   how5: { es: 'Puedes contestar en español o en inglés. Los errores de dedo no importan.', en: 'You can answer in Spanish or English. Small typos are fine.' },

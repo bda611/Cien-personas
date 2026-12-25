@@ -28,7 +28,7 @@ export async function fullGame() {
   };
   const board = () => answersFor(ana.view.round.question);
   const word = (i, who = by(ana.view.turn)) => (who.lang === 'es' ? board()[i].en : board()[i].es); // the *other* language
-  const faceoff = async (winner) => {
+  const faceoff = async (winner, missFirst = false) => {
     await all((v) => v.phase === 'buzz', 'buzz');
     const [r0, r1] = ana.view.round.reps.map(by);
     const turnId = ana.view.turnId;
@@ -36,6 +36,15 @@ export async function fullGame() {
     const [x, y] = await Promise.all([r0, r1].map((p) => p.buzz()));
     if (Number(x.ok) + Number(y.ok) !== 1) throw new Error('simultaneous buzz must have exactly one winner');
     await agree(phones, stats);
+    if (missFirst) {
+      const before = ana.view.round;
+      await say(WRONG);
+      await say(WRONG);
+      const now = ana.view.round;
+      check(ana.view.phase === 'face' && [0, 1].every((t) => now.reps[t] !== before.reps[t]) && now.question.es === before.question.es,
+        'both miss: the next two players get the same question');
+      await agree(phones, stats);
+    }
     // Make the wanted team win control whichever phone was faster.
     if (by(ana.view.turn).team === winner) await say(word(0));
     else {
@@ -69,7 +78,7 @@ export async function fullGame() {
   await endRound();
 
   // Round 2: pass, duplicate strike, failed steal.
-  await faceoff(1);
+  await faceoff(1, true);
   await choose('pass');
   check(ana.view.round.control === 0, 'pass gives control to the other team');
   const got = ana.view.round.board.findIndex(Boolean);

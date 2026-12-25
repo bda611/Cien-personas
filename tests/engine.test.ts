@@ -101,16 +101,64 @@ describe('face-off', () => {
       expect(s.g.round!.control).toBe(winner);
     }
   });
-  it('alternates while both miss, then the first hit wins', () => {
-    const s = new Sim([2, 2]);
+  it('when both miss, the next player of each team tries the same question', () => {
+    const s = new Sim([3, 2]);
+    s.start();
+    const { qid } = s.g.round!;
+    s.buzz(1);
+    const order = [];
+    for (let i = 0; i < 8; i++) {
+      order.push(s.g.turn);
+      s.say(WRONG);
+    }
+    expect(order).toEqual(['b1', 'a1', 'b2', 'a2', 'b1', 'a3', 'b2', 'a1']);
+    expect(s.g.round!.qid).toBe(qid);
+    s.say(WRONG); // b1
+    s.answer(4); // a2: both teams have had their turn
+    expect(s.g.round!.control).toBe(0);
+    expect(s.g.phase).toBe('choose');
+    expect(s.g.turn).toBe('a2');
+    s.act('a2', { type: 'choose', turnId: s.g.turnId, choice: 'play' });
+    expect(s.g.turn).toBe('a3');
+  });
+  it('a later pair still lets the other team beat the answer', () => {
+    for (const [reply, control] of [[1, 1], [4, 0], [-1, 0]]) {
+      const s = new Sim([2, 2]);
+      s.start();
+      s.buzz(0);
+      s.say(WRONG);
+      s.say(WRONG);
+      s.answer(3);
+      expect(s.g.turn).toBe('b2');
+      if (reply < 0) s.say(WRONG);
+      else s.answer(reply);
+      expect(s.g.round!.control).toBe(control);
+    }
+  });
+  it('passes over offline players, and the next round goes on from there', () => {
+    const s = new Sim([3, 1]);
     s.start();
     s.buzz(0);
+    s.online.delete('a2');
     s.say(WRONG);
     s.say(WRONG);
-    expect(s.g.turn).toBe('a1');
+    expect(s.g.round!.reps).toEqual(['a3', 'b1']);
+    s.answer(0);
+    s.skipTo('roundEnd');
+    s.g.scores = [0, 0];
+    s.act('a1', { type: 'next' });
+    expect(s.g.round!.reps).toEqual(['a1', 'b1']);
+  });
+  it('never waits forever for silent players', () => {
+    const s = new Sim([2, 2]);
+    s.start();
+    s.buzz(1);
     s.say(WRONG);
-    expect(s.g.turn).toBe('b1');
-    s.answer(4);
+    for (let i = 0; i < 6; i++) {
+      expect(s.g.phase).toBe('face');
+      s.expire();
+    }
+    s.skipTo('choose');
     expect(s.g.round!.control).toBe(1);
   });
   it('rotates face-off players each round', () => {
@@ -118,6 +166,9 @@ describe('face-off', () => {
     s.start();
     const seen = [[...s.g.round!.reps]];
     for (let i = 0; i < 2; i++) {
+      s.skipTo('buzz');
+      s.buzz(0);
+      s.answer(0);
       s.skipTo('roundEnd');
       s.g.scores = [0, 0];
       s.act('a1', { type: 'next' });
