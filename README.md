@@ -62,7 +62,7 @@ This repository is public, so a curious player could read the answers here. Make
 
 If something is off, the build stops, says which line to fix, and the live game stays as it was. To check it yourself: `npm run questions`.
 
-The pack has 164 main questions and 143 Fast Money questions: about 30% on Mexican culture, 17% on American culture and the rest general. The "Everything" setting draws from all three in every full game, and "General" leaves out only the Mexican ones. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
+The pack has 182 main questions and 161 Fast Money questions: about 30% on Mexican culture, 15% on American culture and the rest general. Memes, social media and pop culture are spread across all three. The "Everything" setting draws from all three in every full game, and "General" leaves out only the Mexican ones. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
 
 ## How it works
 

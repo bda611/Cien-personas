@@ -2425,7 +2425,7 @@ ES: Menciona algo que siempre sale en las películas de high school americanas.
 EN: Name something you always see in American high school movies.
 26 | Porristas | Cheerleaders | porrista, animadoras | cheerleader
 22 | Lockers | Lockers | casilleros, locker, casillero | locker, hallway lockers
-18 | Jugadores de fútbol americano | Football players | futbolista, atletas, deportistas, partido de fútbol americano | jocks, football game, athletes, quarterback
+18 | Jugadores de americano | Football players | jugadores de fútbol americano, futbolista, atletas, deportistas, partido de fútbol americano | jocks, football game, athletes, quarterback
 14 | El baile de graduación | Prom | baile, baile de graduación, prom | school dance, the dance
 11 | El bully | A bully | bully, los populares, niña mala | mean girls, popular kids, bullies
 9 | Un nerd | A nerd | nerd, ñoño, matado | nerds, geek
@@ -3192,3 +3192,372 @@ EN: Name a planet.
 14 | Saturno | Saturn | saturno con anillos | saturn with rings
 9 | Venus | Venus | planeta venus | planet venus
 7 | Neptuno | Neptune | neptuno azul | planet neptune
+
+# ============================================================= MEMES, REDES Y CULTURA POP / MEMES, SOCIAL MEDIA, POP CULTURE
+# ---------------------------------------------------------------- MAIN · MÉXICO
+
+## main memes-mexicanos mx
+ES: Menciona algo de lo que los mexicanos siempre hacen memes.
+EN: Name something Mexicans always make memes about.
+28 | La Selección | The national soccer team | selección mexicana, el tri, fútbol, cuando pierde méxico | mexican national team, soccer, el tri
+22 | Los lunes | Mondays | lunes, el lunes, ir a trabajar | monday, going to work
+17 | Las mamás | Moms | mamás mexicanas, mamá, la chancla | mexican moms, mom, la chancla
+14 | La quincena | Payday | quincena, no tener dinero, día de pago | being broke, no money, paycheck
+11 | El calor o el frío | The weather | calor, frío, clima | hot weather, cold weather, heat
+8 | Los políticos | Politicians | político, el presidente, política | politics, the president
+
+## main fiesta-viral mx
+ES: Menciona algo que se vuelve viral de una fiesta mexicana.
+EN: Name something from a Mexican party that ends up going viral.
+27 | Alguien se cae | Someone falls down | caída, caerse, se cae la quinceañera | fall, falling, the quinceañera falls
+22 | El tío bailando | An uncle dancing | tío bailando, baile, alguien bailando | dancing, someone dancing, uncle's dance moves
+18 | Le embarran el pastel | Cake in the face | pastel, mordida, pastel en la cara | cake, mordida, face in the cake
+14 | Un caballo bailando | A dancing horse | caballo, caballo bailador | horse, horse dancing
+11 | Un borracho | Someone drunk | borracho, tío borracho | drunk uncle, drunk person
+8 | El vals sorpresa | The surprise dance | vals, baile sorpresa | waltz, quinceañera waltz
+
+## main rosa-guadalupe mx
+ES: Menciona algo que siempre sale en "La rosa de Guadalupe".
+EN: Name something you always see on the Mexican TV show "La rosa de Guadalupe."
+35 | La rosa blanca | The white rose | rosa, rosa blanca, flor | rose, white rose, flower
+23 | El airecito en la cara | The breeze on their face | aire, viento, airecito, soplo | wind, breeze, magic wind
+16 | Alguien llorando | Someone crying | llorar, llanto, mamá llorando | crying, cry, crying mom
+12 | Alguien rezando | Someone praying | rezar, oración, pedirle a la virgen | praying, prayer
+8 | Un milagro | A miracle | milagro, final feliz | miracle, happy ending
+6 | Jóvenes en problemas | Teens in trouble | adolescentes, jóvenes rebeldes | teenagers, bad kids, rebellious teens
+
+## main mama-facebook mx
+ES: Menciona algo que hace una mamá mexicana en Facebook.
+EN: Name something a Mexican mom does on Facebook.
+26 | Subir fotos de sus hijos | Post pictures of her kids | fotos, fotos de la familia, subir fotos | photos, post photos, family pictures
+21 | Comentar todo | Comment on everything | comentar, comentarios, escribir comentarios | comment, comments, leave comments
+18 | Compartir oraciones | Share prayers | oraciones, bendiciones, compartir cadenas | prayers, blessings, share chain posts
+14 | Felicitar cumpleaños | Say happy birthday | cumpleaños, feliz cumpleaños | birthdays, birthday wishes, happy birthday
+12 | Ver recetas | Look at recipes | recetas, videos de cocina | recipes, cooking videos
+9 | Enterarse de chismes | Catch up on gossip | chisme, chismes, ver chismes | gossip, snoop on people
+
+## main pelicula-coco mx
+ES: Menciona algo que recuerdas de la película "Coco".
+EN: Name something you remember from the movie "Coco."
+27 | La guitarra | The guitar | guitarra, tocar la guitarra | guitar, playing guitar
+23 | Los esqueletos | The skeletons | esqueletos, calaveras, calacas, muertos | skeletons, skulls, dead people
+18 | La canción "Recuérdame" | The song "Remember Me" | recuérdame, la canción, la música | remember me, song, music
+14 | Mamá Coco | Mama Coco | la bisabuela, coco | great grandma, coco
+10 | El perro Dante | Dante the dog | dante, el perro, xolo | dog, dante
+8 | El puente de flores | The flower bridge | puente, flores, cempasúchil | bridge, flowers, marigolds
+
+# ---------------------------------------------------------------- MAIN · GENERAL
+
+## main video-viral
+ES: Menciona algo que hace que un video se vuelva viral.
+EN: Name something that makes a video go viral.
+31 | Es chistoso | It's funny | chistoso, da risa, gracioso | funny, it makes you laugh, humor
+20 | Sale un animal | A cute animal | animal, animales, gatos, perros, mascotas | animals, cats, dogs, pets
+17 | Alguien se cae | Someone falls | caída, caerse, accidente | fall, fail, accident
+13 | Un buen baile | A good dance | baile, bailar | dance, dancing
+11 | Sale un famoso | A celebrity | famoso, artista | famous person, celebrities
+8 | Un bebé o un niño | A baby or kid | bebé, niño, niños | baby, kid, cute kid
+
+## main buena-selfie
+ES: Menciona algo que hace la gente para salir bien en una selfie.
+EN: Name something people do to look good in a selfie.
+28 | Sonreír | Smile | sonrisa, reírse | smiling
+23 | Usar un filtro | Use a filter | filtro, filtros, editar la foto | filter, filters, edit the photo
+16 | Peinarse | Fix their hair | cabello, pelo, arreglarse el pelo | hair, comb their hair
+13 | Buscar buena luz | Find good lighting | luz, buena luz | light, lighting, good light
+11 | Hacer trompita | Make a duck face | boca de pato, trompa, parar la trompa | duck lips, kissy face, pout
+9 | Sumir la panza | Suck in their stomach | meter la panza, panza | suck in their gut, hold their breath
+
+## main subir-instagram
+ES: Menciona algo que la gente siempre sube a Instagram.
+EN: Name something people always post on Instagram.
+26 | Su comida | Their food | comida, platillos, café | food, meals, coffee
+23 | Selfies | Selfies | selfie, fotos de ellos mismos | selfie, pictures of themselves
+19 | Sus vacaciones | Their vacation | vacaciones, viajes, la playa | vacation, travel, trips, the beach
+14 | Sus mascotas | Their pets | mascota, perro, gato | pets, dog, cat
+10 | Sus hijos | Their kids | hijos, bebés, familia | kids, babies, family
+8 | Que van al gimnasio | Their workout | gimnasio, ejercicio | gym, workouts, exercise
+
+## main dice-youtuber
+ES: Menciona algo que siempre dice un youtuber.
+EN: Name something a YouTuber always says.
+39 | Suscríbete | Subscribe | suscríbanse, suscríbete a mi canal | subscribe to my channel, hit subscribe
+22 | Dale like | Hit the like button | like, denle like, me gusta, manita arriba | like, like this video, thumbs up
+14 | ¿Qué onda, chicos? | What's up, guys? | hola a todos, hola chicos, hola amigos | hey guys, hello everyone, hi guys
+11 | Deja tu comentario | Leave a comment | comenta, comentarios | comment, comment below
+8 | Activa la campanita | Hit the bell | campana, campanita, notificaciones | bell, notifications
+6 | Link en la descripción | Link in the description | link, descripción, enlace | link, link below, link in bio
+
+## main hace-influencer
+ES: Menciona algo que hace un influencer todo el día.
+EN: Name something an influencer does all day.
+30 | Grabar videos | Make videos | videos, grabarse, grabar | videos, film, filming, record
+23 | Tomarse fotos | Take pictures | fotos, selfies | photos, selfies
+17 | Anunciar productos | Promote products | anuncios, vender, promocionar | ads, sell things, sponsors
+12 | Leer comentarios | Read comments | comentarios, contestar mensajes | comments, answer messages
+10 | Maquillarse | Do their makeup | maquillaje, arreglarse | makeup, get ready
+8 | Viajar | Travel | viajes, hoteles | traveling, trips
+
+## main molesta-redes
+ES: Menciona algo que molesta de las redes sociales.
+EN: Name something annoying about social media.
+31 | Los anuncios | Ads | anuncio, comerciales, publicidad | ad, commercials, advertisements
+20 | La gente que presume | People who brag | presumidos, presumir | bragging, show-offs
+17 | Las noticias falsas | Fake news | mentiras, noticias | lies, misinformation
+14 | Los comentarios groseros | Rude comments | groserías, comentarios, gente grosera, trolls | mean comments, mean people, trolls
+10 | Que te quita el tiempo | It wastes your time | perder el tiempo, tiempo | wasting time, addictive, time
+8 | Los spoilers | Spoilers | spoiler, te cuentan el final | spoiler, spoiling the ending
+
+## main adultos-no-entienden
+ES: Menciona algo de los jóvenes que los adultos no entienden.
+EN: Name something about young people that grown-ups don't get.
+28 | Cómo hablan | The way they talk | sus palabras, vocabulario, cómo hablan | slang, their words, language
+22 | Su música | Their music | música, canciones | music, songs
+18 | Su ropa | Their clothes | ropa, cómo se visten, moda | clothes, the way they dress, fashion
+13 | TikTok | TikTok | tik tok, redes sociales, bailes de tiktok | tik tok, social media, tiktok dances
+11 | Sus memes | Their memes | memes, chistes, humor | memes, jokes, sense of humor
+8 | Los videojuegos | Video games | videojuegos, juegos | gaming, games
+
+## main reto-viral
+ES: Menciona un reto que se hizo famoso en internet.
+EN: Name a challenge that got famous on the internet.
+33 | El balde de agua helada | The ice bucket challenge | agua helada, ice bucket, cubeta de hielo | ice bucket, ice water
+21 | Un baile | A dance | baile, bailes, bailar | dance challenge, dances
+17 | Comer algo muy picante | Eating something spicy | picante, comer chile, papitas picantes | hot chip, one chip challenge, hot pepper, spicy food
+12 | Voltear la botella | The bottle flip | botella, bottle flip | bottle flip, water bottle
+10 | No reírse | Try not to laugh | intenta no reírte, aguantar la risa | don't laugh
+7 | El maniquí | The mannequin challenge | mannequin challenge, quedarse congelado | mannequin, freeze
+
+## main sin-internet
+ES: Menciona algo que haces cuando se va el internet.
+EN: Name something you do when the internet goes out.
+35 | Reiniciar el módem | Restart the router | modem, desconectar el módem, reiniciar | reset the router, unplug it, modem, wifi box
+18 | Salir de la casa | Go outside | salir, ir afuera | outside, leave the house
+15 | Usar los datos | Use your phone's data | datos, datos del celular | data, mobile data, hotspot
+12 | Leer | Read | leer un libro, libro | read a book, book
+11 | Enojarse | Get mad | gritar, quejarse, desesperarse | complain, yell, freak out
+9 | Dormir | Sleep | dormirse, siesta | nap, take a nap, go to bed
+
+## main alfombra-roja
+ES: Menciona algo que ves en una entrega de premios.
+EN: Name something you see at an awards show.
+28 | Vestidos elegantes | Fancy dresses | vestidos, vestido, trajes | dresses, gowns, tuxedos
+23 | Famosos | Celebrities | artistas, actores, cantantes | famous people, stars, actors, singers
+17 | La alfombra roja | The red carpet | alfombra, alfombra roja | red carpet, carpet
+14 | Trofeos | Trophies | premios, trofeo, estatuillas | awards, trophy, oscars
+10 | Discursos largos | Long speeches | discurso, discursos, dar las gracias | speech, speeches, thank you speech
+8 | Fotógrafos | Photographers | cámaras, fotos, paparazzi | cameras, paparazzi, photos
+
+## main fans-concierto
+ES: Menciona algo que hacen los fans en un concierto.
+EN: Name something fans do at a concert.
+30 | Cantar | Sing | cantar las canciones, canto | sing along, singing
+22 | Grabar con el celular | Record on their phones | celular, grabar, tomar fotos | record, film it, take pictures, phones
+18 | Gritar | Scream | gritos | yell, shout, screaming
+14 | Bailar | Dance | brincar, saltar | jump, dancing
+9 | Comprar una playera | Buy a T-shirt | playera, camiseta, souvenirs | t-shirt, shirt, merch
+7 | Llorar | Cry | llorar de emoción | crying, cry happy tears
+
+## main harry-potter
+ES: Menciona algo que relacionas con Harry Potter.
+EN: Name something you connect with Harry Potter.
+29 | La varita | A wand | varita mágica, varita | magic wand, wands
+22 | Los lentes | Glasses | lentes redondos, anteojos | round glasses
+17 | La magia | Magic | hechizos, magos, mago | spells, wizards, wizard
+14 | La cicatriz | The scar | cicatriz, rayo en la frente | scar, lightning bolt
+10 | La escoba | A broomstick | escoba, quidditch | broom, quidditch
+8 | Hogwarts | Hogwarts | castillo, la escuela | castle, school
+
+## main star-wars us
+ES: Menciona algo que ves en "Star Wars".
+EN: Name something you see in "Star Wars."
+30 | Sables de luz | Lightsabers | sable, espada láser, espadas | lightsaber, laser sword
+24 | Darth Vader | Darth Vader | darth vader, vader | vader
+15 | Yoda | Yoda | baby yoda, grogu | baby yoda, grogu
+13 | Naves espaciales | Spaceships | nave, naves, halcón milenario | spaceship, millennium falcon, death star
+10 | Robots | Droids | robot, r2d2, arturito | robots, r2d2, c3po
+8 | Chewbacca | Chewbacca | chubaca, el peludo | chewy, wookiee
+
+# ------------------------------------------------------- FAST MONEY · MÉXICO
+
+## fast personaje-chavo mx
+ES: Menciona un personaje de "El Chavo del 8".
+EN: Name a character from "El Chavo del 8."
+35 | El Chavo | El Chavo | chavo, chavo del ocho | chavo
+19 | Quico | Quico | kiko | kiko
+16 | Don Ramón | Don Ramón | ron damón, monchito | don ramon
+13 | La Chilindrina | La Chilindrina | chilindrina | chilindrina
+9 | Señor Barriga | Señor Barriga | el señor barriga | mr barriga
+8 | Doña Florinda | Doña Florinda | florinda | florinda
+
+## fast cantante-mexicano mx
+ES: Menciona un cantante o una cantante de México.
+EN: Name a singer from Mexico.
+29 | Vicente Fernández | Vicente Fernández | chente, vicente | chente, vicente
+23 | Luis Miguel | Luis Miguel | luismi, el sol | luismi
+19 | Juan Gabriel | Juan Gabriel | juanga, el divo | juanga
+12 | Pedro Infante | Pedro Infante | infante | infante
+9 | Peso Pluma | Peso Pluma | el peso pluma | pesopluma
+8 | Thalía | Thalía | talia | thalia
+
+## fast deportista-mexicano mx
+ES: Menciona un deportista mexicano famoso.
+EN: Name a famous Mexican athlete.
+30 | Canelo Álvarez | Canelo Álvarez | canelo, saúl álvarez | canelo
+21 | Chicharito | Chicharito | javier hernández | javier hernandez
+16 | Checo Pérez | Checo Pérez | checo, sergio pérez | sergio perez, checo
+13 | Julio César Chávez | Julio César Chávez | chávez, césar chávez | chavez
+11 | Hugo Sánchez | Hugo Sánchez | hugo | hugo sanchez
+9 | Memo Ochoa | Memo Ochoa | ochoa, guillermo ochoa | ochoa, guillermo ochoa
+
+## fast emoji-mama mx
+ES: Menciona un emoji que usa mucho una mamá mexicana.
+EN: Name an emoji a Mexican mom uses a lot.
+32 | Manos rezando | Praying hands | manitas, rezando, amén | prayer hands, prayer
+23 | Corazón | Heart | corazón rojo, corazones | red heart, hearts
+16 | Beso | Kiss | besito, carita con beso | kissy face, blowing a kiss
+12 | Angelito | Angel | ángel, carita de ángel | angel face, halo
+10 | Rosa o flor | Rose or flower | flor, flores, rosa | flower, flowers, rose
+7 | Pulgar arriba | Thumbs up | dedo arriba, manita arriba | thumb, like
+
+## fast luchador-famoso mx
+ES: Menciona un luchador famoso.
+EN: Name a famous Mexican wrestler.
+45 | El Santo | El Santo | santo, el enmascarado de plata | santo
+20 | Rey Mysterio | Rey Mysterio | rey misterio | rey misterio
+15 | Blue Demon | Blue Demon | demonio azul | blue demon jr
+12 | Místico | Místico | mistico | mistico
+8 | Mil Máscaras | Mil Máscaras | mil mascaras | thousand masks
+
+# ------------------------------------------------------- FAST MONEY · GENERAL
+
+## fast red-social
+ES: Menciona una red social.
+EN: Name a social media app.
+28 | Facebook | Facebook | feis, face | fb
+23 | Instagram | Instagram | insta | insta, ig
+20 | TikTok | TikTok | tik tok | tik tok
+10 | WhatsApp | WhatsApp | whats, wasap, guasap | whats app
+8 | YouTube | YouTube | yutub | you tube
+6 | X o Twitter | X or Twitter | twitter, equis | twitter, x
+5 | Snapchat | Snapchat | snap | snap
+
+## fast emoji-popular
+ES: Menciona un emoji que usa mucha gente.
+EN: Name an emoji lots of people use.
+35 | Carita llorando de risa | Crying laughing | risa, carita de risa, jaja | laughing, laughing face, lol
+25 | Corazón | Heart | corazones, corazón rojo | red heart, hearts
+14 | Pulgar arriba | Thumbs up | dedo arriba, manita arriba | thumb, like
+10 | Carita feliz | Smiley face | sonrisa, feliz | happy face, smile
+9 | Fuego | Fire | llama, lumbre | flame
+7 | Popó | Poop | caca, popo | poo
+
+## fast animal-meme
+ES: Menciona un animal que sale mucho en los memes.
+EN: Name an animal you see in a lot of memes.
+40 | Gato | Cat | gatos, gatito | cats, kitten, grumpy cat
+27 | Perro | Dog | perros, perrito | dogs, doge, puppy
+11 | Rana | Frog | la rana rené | kermit, frogs
+9 | Mono | Monkey | chango, changuito | monkeys, chimp
+7 | Capibara | Capybara | carpincho | capybaras
+6 | Mapache | Raccoon | mapaches | raccoons
+
+## fast pelicula-disney
+ES: Menciona una película animada de Disney o Pixar.
+EN: Name an animated Disney or Pixar movie.
+27 | El rey león | The Lion King | rey león, simba | lion king, simba
+23 | Frozen | Frozen | elsa, una aventura congelada | elsa
+18 | Toy Story | Toy Story | juguetes, buzz y woody | toy story 2, toystory
+13 | Coco | Coco | la de coco | coco movie
+11 | Buscando a Nemo | Finding Nemo | nemo | nemo, finding dory
+8 | La sirenita | The Little Mermaid | sirenita, ariel | little mermaid, ariel
+
+## fast princesa-disney
+ES: Menciona una princesa de cuento o de Disney.
+EN: Name a fairy-tale or Disney princess.
+32 | Cenicienta | Cinderella | la cenicienta | cinderela
+23 | Blancanieves | Snow White | blanca nieves | snowwhite
+15 | Ariel | Ariel | la sirenita | the little mermaid
+12 | Bella | Belle | la bella y la bestia | beauty and the beast, beauty
+10 | Elsa | Elsa | frozen | frozen
+8 | Jasmín | Jasmine | yasmín, aladdín | aladdin
+
+## fast videojuego-famoso
+ES: Menciona un videojuego famoso.
+EN: Name a famous video game.
+30 | Mario Bros. | Super Mario | mario, súper mario, mario kart | mario, mario kart, mario cart, mario brothers
+22 | Minecraft | Minecraft | maincra, maincraft | mine craft
+17 | Fortnite | Fortnite | fornai, fortnait | fortnight
+12 | Pac-Man | Pac-Man | pacman, comecocos | pacman
+10 | Roblox | Roblox | robloks | roblocks
+9 | FIFA | FIFA | fifa, juego de fútbol | ea fc, fifa soccer
+
+## fast cantante-pop
+ES: Menciona un artista de música muy famoso en todo el mundo.
+EN: Name a music star the whole world knows.
+27 | Michael Jackson | Michael Jackson | maicol jackson, michael | michael, mj
+23 | Taylor Swift | Taylor Swift | taylor | taylor
+18 | Bad Bunny | Bad Bunny | benito, el conejo malo | benito
+14 | Shakira | Shakira | shaki | shak
+10 | Beyoncé | Beyoncé | beyonce | queen bey
+8 | Elvis Presley | Elvis Presley | elvis, el rey del rock | elvis
+
+## fast bob-esponja
+ES: Menciona un personaje de "Bob Esponja".
+EN: Name a character from "SpongeBob SquarePants."
+37 | Bob Esponja | SpongeBob | bob | sponge bob, spongebob squarepants
+27 | Patricio | Patrick | patricio estrella | patrick star
+13 | Calamardo | Squidward | calamardo tentáculos | squidward tentacles
+9 | Don Cangrejo | Mr. Krabs | cangrejo, señor cangrejo | krabs, mr crabs
+8 | Arenita | Sandy | arenita mejillas, la ardilla | sandy cheeks, the squirrel
+6 | Gary | Gary | el caracol | the snail
+
+## fast ver-series
+ES: Menciona dónde ve la gente películas y series en internet.
+EN: Name a place to stream movies and shows.
+47 | Netflix | Netflix | netflis | net flix
+17 | Disney+ | Disney+ | disney, disney plus | disney plus, disney
+12 | YouTube | YouTube | yutub | you tube
+10 | Prime Video | Prime Video | amazon, amazon prime | amazon, amazon prime
+8 | HBO Max | HBO Max | hbo, max | hbo, max
+6 | Hulu | Hulu | julu | hulu plus
+
+## fast toy-story
+ES: Menciona un personaje de "Toy Story".
+EN: Name a character from "Toy Story."
+37 | Woody | Woody | el vaquero | the cowboy, sheriff woody
+32 | Buzz Lightyear | Buzz Lightyear | buzz | buzz
+12 | Jessie | Jessie | la vaquerita, yesi | jesse, the cowgirl
+8 | Rex | Rex | el dinosaurio | the dinosaur
+6 | Señor Cara de Papa | Mr. Potato Head | cara de papa | potato head
+5 | Slinky | Slinky | el perro resorte | slinky dog
+
+## fast los-simpson us
+ES: Menciona un personaje de "Los Simpson".
+EN: Name a character from "The Simpsons."
+38 | Homero | Homer | homero simpson | homer simpson
+27 | Bart | Bart | bart simpson | bart simpson
+13 | Lisa | Lisa | lisa simpson | lisa simpson
+10 | Marge | Marge | marge simpson | marge simpson
+7 | Maggie | Maggie | maggie simpson, la bebé | maggie simpson, the baby
+5 | Señor Burns | Mr. Burns | burns, el señor burns | burns
+
+## fast baile-famoso
+ES: Menciona un baile que todos conocen.
+EN: Name a dance everybody knows.
+33 | La Macarena | The Macarena | macarena | macarena
+19 | Payaso de rodeo | Payaso de Rodeo | caballo dorado, no rompas más | caballo dorado, line dance, achy breaky heart
+16 | Gangnam Style | Gangnam Style | gangnam, baile del caballo | gangnam, the horse dance
+13 | Moonwalk | The moonwalk | caminata lunar, paso de michael jackson | moon walk
+11 | La gallinita | The Chicken Dance | baile de los pajaritos, pajaritos a volar | chicken dance
+8 | El floss | The floss | floss, baile de fortnite | floss, flossing, fortnite dance
+
+## fast personaje-mario
+ES: Menciona un personaje de los juegos de Mario.
+EN: Name a character from the Mario games.
+38 | Mario | Mario | mario bros, súper mario | super mario
+24 | Luigi | Luigi | el hermano de mario | marios brother
+14 | La princesa Peach | Princess Peach | peach, princesa | peach, princess
+10 | Bowser | Bowser | king koopa | king koopa
+8 | Yoshi | Yoshi | el dinosaurio verde | the green dinosaur
+6 | Toad | Toad | el honguito, hongo | mushroom guy, mushroom
