@@ -16,7 +16,8 @@ export interface Store {
   read(code: string, knownVersion?: number): Promise<Snapshot | null>;
   /** Saves only if the stored version is still `expected` (0 = must not exist yet). */
   save(game: Game, expected: number): Promise<boolean>;
-  beat(code: string, pids: string[], instance: string): Promise<void>;
+  /** `alive` pairs each player with the time their phone last spoke to us. */
+  beat(code: string, alive: [string, number][], instance: string): Promise<void>;
   drop(code: string, pid: string, instance: string): Promise<void>;
 }
 
@@ -51,10 +52,10 @@ class MemoryStore implements Store {
     });
     return true;
   }
-  async beat(code: string, pids: string[], instance: string) {
+  async beat(code: string, alive: [string, number][], instance: string) {
     const r = this.room(code);
     if (!r) return;
-    for (const p of pids) r.seen.set(p, `${Date.now()}:${instance}`);
+    for (const [p, at] of alive) r.seen.set(p, `${at}:${instance}`);
     r.expires = Date.now() + ROOM_TTL_SECONDS * 1000;
   }
   async drop(code: string, pid: string, instance: string) {
@@ -74,7 +75,7 @@ redis.call('HSET',KEYS[1],'v',ARGV[2],'d',ARGV[3])
 redis.call('EXPIRE',KEYS[1],ARGV[4])
 return 1`;
 const BEAT = `if redis.call('EXPIRE',KEYS[1],ARGV[1])==0 then return 0 end
-for i=3,#ARGV do redis.call('HSET',KEYS[2],ARGV[i],ARGV[2]) end
+for i=2,#ARGV,2 do redis.call('HSET',KEYS[2],ARGV[i],ARGV[i+1]) end
 redis.call('EXPIRE',KEYS[2],ARGV[1])
 return 1`;
 const DROP = `local s=redis.call('HGET',KEYS[1],ARGV[1])
@@ -112,10 +113,10 @@ class RedisStore implements Store {
     const args = ['EVAL', SAVE, 1, room, String(expected), String(game.v), JSON.stringify(game), ROOM_TTL_SECONDS];
     return (await this.command(args)) === 1;
   }
-  async beat(code: string, pids: string[], instance: string) {
-    if (pids.length) {
-      await this.command(['EVAL', BEAT, 2, ...this.keys(code), ROOM_TTL_SECONDS, `${Date.now()}:${instance}`, ...pids]);
-    }
+  async beat(code: string, alive: [string, number][], instance: string) {
+    if (!alive.length) return;
+    const pairs = alive.flatMap(([pid, at]) => [pid, `${at}:${instance}`]);
+    await this.command(['EVAL', BEAT, 2, ...this.keys(code), ROOM_TTL_SECONDS, ...pairs]);
   }
   async drop(code: string, pid: string, instance: string) {
     await this.command(['EVAL', DROP, 1, this.keys(code)[1], pid, `:${instance}`]);

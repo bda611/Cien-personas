@@ -78,7 +78,7 @@ async function step(code: string, w: Watch) {
     const now = Date.now();
     if (now - w.lastBeat > BEAT_EVERY_MS) {
       w.lastBeat = now;
-      const here = [...w.alive].filter(([, t]) => now - t < CLIENT_SILENT_MS).map(([pid]) => pid);
+      const here = [...w.alive].filter(([, t]) => now - t < CLIENT_SILENT_MS);
       await store().beat(code, here, INSTANCE);
     }
     const snap = await store().read(code, w.game?.v ?? -1);
@@ -95,7 +95,7 @@ async function step(code: string, w: Watch) {
     return;
   }
   const g = w.game;
-  const pace = g && !QUIET.includes(g.phase) ? 350 : 900;
+  const pace = g && !QUIET.includes(g.phase) ? 400 : 1000;
   const due = g?.deadline ? g.deadline - Date.now() : Infinity;
   w.timer = setTimeout(() => step(code, w), Math.max(40, Math.min(pace, due > 0 ? due + 5 : pace)));
 }
@@ -116,7 +116,7 @@ export function watch(code: string, pid: string, listener: Listener): () => void
 export async function heartbeat(code: string, pid: string) {
   const w = watches.get(code);
   if (w?.alive.has(pid)) w.alive.set(pid, Date.now());
-  else await store().beat(code, [pid], INSTANCE);
+  else await store().beat(code, [[pid, Date.now()]], INSTANCE);
 }
 
 export async function goodbye(code: string, pid: string) {

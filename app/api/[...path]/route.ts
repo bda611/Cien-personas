@@ -80,7 +80,7 @@ export async function GET(req: Request, { params }: Params) {
 }
 
 async function stream(req: Request, code: string, pid: string, token: string) {
-  await store().beat(code, [pid], INSTANCE);
+  await store().beat(code, [[pid, Date.now()]], INSTANCE);
   const encoder = new TextEncoder();
   let stop = () => {};
   const body = new ReadableStream<Uint8Array>({
