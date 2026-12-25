@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRemaining } from '@/lib/client';
 import { teamName } from '@/lib/i18n';
+import { AppealPanel } from './Appeal';
 import { finish } from './Game';
 import { unlockAudio } from '@/lib/sound';
 import type { FastCell } from '@/lib/types';
@@ -168,8 +169,10 @@ function Cell({ cell, lang, t }: { cell: FastCell | null; lang: 'es' | 'en'; t: 
   );
 }
 
-export function FastBoard({ view, act, t, lang, watching }: Shared & { watching?: boolean }) {
+export function FastBoard({ watching, ...props }: Shared & { watching?: boolean }) {
+  const { view, act, t, lang } = props;
   const f = view.fast!;
+  const left = Math.ceil((useRemaining(view.deadline, props.serverNow) ?? 0) / 1000);
   const over = view.phase === 'over';
   const together = view.settings.mode === 'together';
   const team = together ? t('everyone') : teamName(t, view.teamNames, view.winner!);
@@ -198,6 +201,14 @@ export function FastBoard({ view, act, t, lang, watching }: Shared & { watching?
         ))}
       </ol>
       <p className="fast-total">{t('total')} <b><CountUp to={f.total} /></b> <small>{t('ofTarget')}</small></p>
+      {f.review && !watching && (
+        <div className="fast-review">
+          <AppealPanel {...props} />
+          <span className="hint">{t('nextAuto', { n: left })}</span>
+          {view.isHost && !f.review.appeal && <button className="btn primary" onClick={() => act({ type: 'next' })}>{t('continue')}</button>}
+        </div>
+      )}
+      {f.review?.appeal && watching && <AppealPanel {...props} />}
       {over && !watching && (
         <div className="over-actions">
           {view.isHost ? (

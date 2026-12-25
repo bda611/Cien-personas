@@ -239,6 +239,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
 .verdict { text-align: center; }
 .verdict.win .huge { font-size: clamp(44px, 13vw, 72px); animation: pop .5s; }
 .over-actions { position: sticky; bottom: 0; z-index: 16; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 10px 0 6px; background: linear-gradient(transparent, var(--stage-deep) 18%); }
+.fast-review { position: sticky; bottom: 0; z-index: 16; display: grid; gap: 6px; padding: 10px 0 6px; text-align: center; background: linear-gradient(transparent, var(--stage-deep) 18%); }
 .over-actions > .btn:not(.ghost) { flex: 1; min-height: 60px; }
 .over-actions > .ghost { min-height: 44px; }
 

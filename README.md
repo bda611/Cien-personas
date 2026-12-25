@@ -31,7 +31,8 @@ Connecting the database sets these; you don't type them in.
 
 - **Play:** create a game, share the link or QR code, and start. The lobby's **Game settings** choose two teams or everyone together (for one to three people, or anyone who'd rather cooperate), 4 or 2 rounds, normal / relaxed / double answer time, and which questions to use.
 - **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound.
-- **"That should count!"** At the end of a round, a team can pick one of its rejected answers and say which answer it meant. The other team votes, and more than half must agree. It waits until the round ends because it would otherwise reveal hidden answers. It doesn't cover Fast Money or sudden death.
+- **"That should count!"** At the end of a round, a team can pick one of its rejected answers and say which answer it meant. The other team votes, and more than half must agree. It waits until the round ends because it would otherwise reveal hidden answers. It doesn't cover sudden death.
+- **Fast Money review:** if the total is under 200 and an answer was rejected, the winning team gets 30 seconds to defend it the same way before the verdict. The other team votes. Each answer gets one try, and two players can't both be paid for the same answer.
 - **Reactions and voice:** six emoji while you wait, and an optional reading voice on each phone (in the menu).
 - **Family page** (`/familia`, optional): your own questions, a survey link for relatives, answers that were rejected, game history and best Fast Money scores.
 
@@ -61,7 +62,7 @@ This repository is public, so a curious player could read the answers here. Make
 
 If something is off, the build stops, says which line to fix, and the live game stays as it was. To check it yourself: `npm run questions`.
 
-The pack has 91 main questions and 60 Fast Money questions, about a third of each on Mexican culture. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
+The pack has 120 main questions and 99 Fast Money questions, about a third of each on Mexican culture. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
 
 ## How it works
 
@@ -101,7 +102,7 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 
 - **Time to read:** the buzzers stay locked for 5 seconds after a question appears. The server enforces it.
 - **Fast Money** lasts 40 seconds for the first player and 45 for the second (the spec said 20 and 25, which proved too short).
-- **After buzzing in** a player has 45 seconds to answer (the spec said 15). Turns and steals stay at 30.
+- **After buzzing in** a player has 45 seconds to answer (the spec said 15). Turns and steals also have 45 (the spec said 30).
 - **Pause:** anyone can pause during a game and anyone can resume. All clocks stop, and the question is covered so nobody gets extra time to think.
 - **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV, each in its own language. The translation is a word list, `data/words.txt` (over 700 lines of everyday words, plus every answer in the pack), so nothing players type goes to an outside service. A guess it doesn't know is shown as typed; add a line to teach it.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.

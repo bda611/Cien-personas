@@ -169,6 +169,15 @@ export async function extras() {
       await Promise.all([ana, bob].map((x) => x.until((v) => v.v >= me.view.v, 'same version')));
     }
     await tv.locator('.fast-board').waitFor();
+    await ana.until((v) => v.phase === 'fmReview', 'the Fast Money review');
+    await ana.act({ type: 'appeal', i: ana.view.fast.review.rejects[0].cell, slot: 2 });
+    await tv.locator('.appeal').waitFor();
+    await snap(tv, 'tv-3-review');
+    await ana.until((v) => v.fast.review?.appeal, 'the vote');
+    const voter = ana.view.fast.review.rejects[0].pid === ana.seat.pid ? bob : ana;
+    await voter.act({ type: 'vote', yes: false });
+    await ana.until((v) => v.phase === 'fmReview' && !v.fast.review.appeal, 'the result');
+    await ana.act({ type: 'next' });
     await ana.until((v) => v.phase === 'over', 'the end');
     await sleep(500);
     await snap(tv, 'tv-3-fast');

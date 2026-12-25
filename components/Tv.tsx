@@ -151,7 +151,7 @@ function TvGame({ shared }: { shared: Shared }) {
         {phase === 'fmPick' && <FastPick {...shared} />}
         {phase === 'fmReady' && <FastReady {...shared} />}
         {phase === 'fmPlay' && <FastPlay {...shared} />}
-        {(phase === 'fmReveal' || phase === 'over') && <FastBoard {...shared} watching />}
+        {(phase === 'fmReveal' || phase === 'fmReview' || phase === 'over') && <FastBoard {...shared} watching />}
       </div>
       {phase === 'roundEnd' && <Confetti key={round?.n} pieces={80} />}
       <FlashOverlay flash={flash} />

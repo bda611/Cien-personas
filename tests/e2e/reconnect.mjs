@@ -46,7 +46,7 @@ export async function reconnect() {
   fer.vanish(); // and this time stays away
   await eva.until((v) => v.players.find((p) => p.id === fer.seat.pid).online === false, 'Fer to show as offline', 27000);
   check(eva.view.turn === fer.seat.pid, 'the others see Fer offline while the clock runs');
-  await eva.until((v) => v.turnId !== turnId, 'the turn to expire', 32000);
+  await eva.until((v) => v.turnId !== turnId, 'the turn to expire', 47000);
   const late = Date.now() - newDeadline;
   check(eva.view.round.strikes === 1 && eva.view.events.at(-1).why === 'time', 'timeout counts as a strike');
   check(late >= 700 && late < 1800, `play moved on ${late} ms after zero (700 ms is network grace)`);
@@ -55,7 +55,7 @@ export async function reconnect() {
   await eva.answer('zzqxj');
   // Fer is away, so finish the round by bringing Fer back for the last strike.
   await fer.connect();
-  await fer.until((v) => v.turn === fer.seat.pid, "Fer's turn again");
+  await fer.until((v) => v.turnId > turnId && v.turn === fer.seat.pid, "Fer's turn again");
   await fer.answer('zzqxj');
   await gus.until((v) => v.phase === 'steal', 'steal');
   await gus.answer('zzqxj');

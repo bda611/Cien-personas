@@ -108,10 +108,11 @@ export async function recordProgress(before: { phase: Game['phase']; extra: Game
     const fields = r.rejects.map((x) => missedField(r.qid, x.text));
     if (fields.length) jobs.push(families().addMissed(id, fields));
   }
-  if (r && g.phase === 'roundEnd' && g.extra !== before.extra) {
-    const now = Object.hasOwn(g.extra, r.qid) ? g.extra[r.qid] : [];
-    const had = Object.hasOwn(before.extra, r.qid) ? before.extra[r.qid].length : 0;
-    for (const [answer, phrase] of now.slice(had)) jobs.push(acceptWord(id, r.qid, phrase, answer));
+  if ((g.phase === 'roundEnd' || g.phase === 'fmReview') && g.extra !== before.extra) {
+    for (const [qid, now] of Object.entries(g.extra)) {
+      const had = Object.hasOwn(before.extra, qid) ? before.extra[qid].length : 0;
+      for (const [answer, phrase] of now.slice(had)) jobs.push(acceptWord(id, qid, phrase, answer));
+    }
   }
   if (before.phase !== 'over' && g.phase === 'over' && g.fast) {
     const f = g.fast;

@@ -36,6 +36,7 @@ export type Phase =
   | 'fmReady'
   | 'fmPlay'
   | 'fmReveal'
+  | 'fmReview' // a last chance to defend rejected Fast Money answers
   | 'over';
 
 export interface GameEvent {
@@ -112,6 +113,12 @@ export interface FastView {
   total: number;
   top: { es: string; en: string; points: number }[] | null;
   jackpot: boolean | null;
+  review: FastReview | null; // only while answers can be defended
+}
+export interface FastReview {
+  rejects: { cell: number; pid: string; text: string; done: boolean }[]; // cell: 0-4 Player 1, 5-9 Player 2
+  boards: (Slot[] | null)[]; // the answers to each question that has something to defend
+  appeal: Appeal | null; // here `i` is the cell
 }
 
 export interface View {

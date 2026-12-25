@@ -183,6 +183,70 @@ describe('"that should count"', () => {
   });
 });
 
+describe('that should count, in Fast Money', () => {
+  /** Player 1 misses questions 0 and 1; everything else is left blank. */
+  const review = (settings: Partial<Settings> = {}, size: [number, number] = [2, 1]) => {
+    const r = new Room(size, settings);
+    r.act('a1', { type: 'start' });
+    r.until('fmPick');
+    r.g.winner = 0;
+    r.act('a1', { type: 'fmConfirm' });
+    r.act('a1', { type: 'fmGo' });
+    for (const index of [0, 1]) r.act('a1', { type: 'fmAnswer', turnId: r.g.turnId, index, text: `zzq${'ab'[index]}` });
+    r.expire();
+    r.act('a2', { type: 'fmGo' });
+    const second = questionOf(r.g, r.g.fast!.qids[0]).answers[0].en;
+    r.act(r.g.turn!, { type: 'fmAnswer', turnId: r.g.turnId, index: 0, text: second });
+    expect(viewFor(r.g, 'a1', r.online, r.now).fast!.review).toBeNull();
+    r.until('fmReview');
+    return r;
+  };
+  it('the other team decides, the points count, and the word is remembered', () => {
+    const r = review();
+    const before = viewFor(r.g, 'a1', r.online, r.now).fast!;
+    expect(before.review!.rejects.map((x) => x.cell)).toEqual([0, 1]);
+    expect(before.review!.boards.map(Boolean)).toEqual([true, true, false, false, false]);
+    expect(r.act('b1', { type: 'appeal', i: 0, slot: 1 }).ok).toBe(false);
+    expect(r.act('a1', { type: 'appeal', i: 2, slot: 0 }).ok).toBe(false); // left blank
+    expect(r.act('a1', { type: 'appeal', i: 0, slot: 0 }).error).toBe('counted'); // Player 2 has it
+    expect(r.act('a2', { type: 'appeal', i: 0, slot: 1 }).ok).toBe(true);
+    expect(r.act('a2', { type: 'vote', yes: true }).ok).toBe(false);
+    expect(r.act('a1', { type: 'next' }).ok).toBe(false);
+    expect(r.act('b1', { type: 'vote', yes: true }).ok).toBe(true);
+    const [qid] = r.g.fast!.qids;
+    const answers = questionOf(r.g, qid).answers;
+    expect(viewFor(r.g, 'b1', r.online, r.now).fast!.total).toBe(before.total + answers[1].points);
+    expect(matchAnswer('zzqa', answers)).toBe(1);
+    r.act('a1', { type: 'appeal', i: 1, slot: 0 });
+    r.act('b1', { type: 'vote', yes: false });
+    expect(r.act('a1', { type: 'appeal', i: 1, slot: 1 }).ok).toBe(false); // one try each
+    r.expire();
+    expect(r.g.phase).toBe('over');
+    expect(r.g.fast!.jackpot).toBe(false);
+  });
+  it('can win the jackpot, and silence means no', () => {
+    const r = review();
+    const { total } = viewFor(r.g, 'a1', r.online, r.now).fast!;
+    r.act('a1', { type: 'appeal', i: 0, slot: 1 });
+    r.expire();
+    expect(r.g.fast!.appeal).toBeNull();
+    expect(viewFor(r.g, 'a1', r.online, r.now).fast!.total).toBe(total);
+    const s = review();
+    s.g.fast!.answers[1][4] = { text: 'x', idx: 0, points: 199 - viewFor(s.g, 'a1', s.online, s.now).fast!.total };
+    s.act('a1', { type: 'appeal', i: 0, slot: 1 });
+    s.act('b1', { type: 'vote', yes: true });
+    s.expire();
+    expect(s.g.fast!.jackpot).toBe(true);
+  });
+  it('playing together, everyone else votes', () => {
+    const r = review({ mode: 'together' }, [2, 0]);
+    r.act('a1', { type: 'appeal', i: 0, slot: 1 });
+    expect(r.act('a1', { type: 'vote', yes: true }).ok).toBe(false);
+    expect(r.act('a2', { type: 'vote', yes: true }).ok).toBe(true);
+    expect(r.g.fast!.answers[0][0]!.idx).toBe(1);
+  });
+});
+
 describe('pause', () => {
   it('stops every clock for as long as it lasts, and anyone can resume', () => {
     const r = new Room([2, 1]);

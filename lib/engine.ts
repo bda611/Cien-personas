@@ -15,8 +15,8 @@ export const TIMES = {
   read: 5000, // buzzers stay locked this long after a question first appears
   face: 45000,
   choose: 15000,
-  turn: 30000,
-  steal: 30000,
+  turn: 45000,
+  steal: 45000,
   revealStep: 1000,
   revealFirst: 2200,
   roundEnd: 30000,
@@ -24,6 +24,7 @@ export const TIMES = {
   fmReady: 20000,
   fm: [40000, 45000],
   fmRevealStep: 2300,
+  fmReview: 30000,
   vote: 25000,
   afterVote: 12000,
 };
@@ -75,6 +76,7 @@ interface FastAnswer {
   text: string;
   idx: number;
   points: number;
+  done?: boolean; // already defended once
 }
 
 interface Fast {
@@ -85,6 +87,7 @@ interface Fast {
   answers: [(FastAnswer | null)[], (FastAnswer | null)[]];
   step: number;
   jackpot: boolean | null;
+  appeal?: Appeal | null; // missing in rooms saved before Fast Money had votes
 }
 
 export interface Game {
@@ -364,7 +367,7 @@ function afterRound(g: Game, ctx: Ctx) {
 // ----------------------------------------------------- "that should count" votes
 
 /** Who decides: the other team, or everyone else when playing together. */
-function voters(g: Game, ctx: Ctx, rej: Reject): string[] {
+function voters(g: Game, ctx: Ctx, rej: { pid: string; team: Team }): string[] {
   return g.players.filter((p) => ctx.online.has(p.id) && (together(g) ? p.id !== rej.pid : sideOf(g, p) !== rej.team)).map((p) => p.id);
 }
 
@@ -372,13 +375,26 @@ function voters(g: Game, ctx: Ctx, rej: Reject): string[] {
 const claimable = (r: Round, rej: Reject, slot: number) =>
   !r.paid.includes(slot) && !(r.slots[slot] === 1 && r.award!.team === rej.team);
 
+/** True or false once it is decided, null while votes are still needed. */
+function verdict(g: Game, ctx: Ctx, rej: { pid: string; team: Team }, { yes, no }: Appeal, force: boolean): boolean | null {
+  if (force) return false;
+  const seats = new Set([...voters(g, ctx, rej), ...yes, ...no]).size;
+  if (yes.length * 2 > seats - (seats ? 0 : 1)) return true;
+  return no.length * 2 < seats ? null : false;
+}
+
+/** Remembers a word this family decided should count. */
+function learn(g: Game, qid: string, answer: string, text: string) {
+  // A new object, not a change in place: that is how the hub notices there is a word to remember.
+  g.extra = { ...g.extra, [qid]: [...(Object.hasOwn(g.extra, qid) ? g.extra[qid] : []), [answer, text]] };
+}
+
 function settleAppeal(g: Game, ctx: Ctx, force = false) {
   const r = g.round!;
-  const { i, slot, yes, no } = r.appeal!;
+  const { i, slot } = r.appeal!;
   const rej = r.rejects[i];
-  const seats = new Set([...voters(g, ctx, rej), ...yes, ...no]).size;
-  const granted = !force && yes.length * 2 > seats - (seats ? 0 : 1);
-  if (!granted && !force && no.length * 2 < seats) return; // still voting
+  const granted = verdict(g, ctx, rej, r.appeal!, force);
+  if (granted === null) return; // still voting
   r.appeal = null;
   if (granted) {
     const answer = questionOf(g, r.qid).answers[slot];
@@ -394,8 +410,7 @@ function settleAppeal(g: Game, ctx: Ctx, force = false) {
     g.scores[rej.team] += gain;
     r.slots[slot] = 1;
     r.paid.push(slot);
-    // A new object, not a change in place: that is how the hub notices there is a word to remember.
-    g.extra = { ...g.extra, [r.qid]: [...(Object.hasOwn(g.extra, r.qid) ? g.extra[r.qid] : []), [answer.en, rej.text]] };
+    learn(g, r.qid, answer.en, rej.text);
     emit(g, { t: 'appealYes', pid: rej.pid, team: rej.team, text: rej.text, points: gain });
   } else emit(g, { t: 'appealNo', pid: rej.pid, team: rej.team, text: rej.text });
   enter(g, ctx, 'roundEnd', TIMES.afterVote);
@@ -469,9 +484,42 @@ function fastRevealStep(g: Game, ctx: Ctx) {
     emit(g, { t: 'fmReveal', points: cell?.points ?? 0 });
     return enter(g, ctx, 'fmReveal', TIMES.fmRevealStep);
   }
+  if (fastTotal(f) < JACKPOT && fastRejects(f).length) return enter(g, ctx, 'fmReview', TIMES.fmReview);
+  finishFast(g, ctx);
+}
+
+function finishFast(g: Game, ctx: Ctx) {
+  const f = g.fast!;
   f.jackpot = fastTotal(f) >= JACKPOT;
   emit(g, { t: f.jackpot ? 'jackpot' : 'fmLost', team: g.winner! });
   enter(g, ctx, 'over', null);
+}
+
+const fastCell = (f: Fast, cell: number) => f.answers[cell < FAST_QUESTIONS ? 0 : 1][cell % FAST_QUESTIONS];
+/** Answers that were typed but scored nothing. */
+const fastRejects = (f: Fast) => Array.from({ length: FAST_QUESTIONS * 2 }, (_, i) => i).filter((i) => (fastCell(f, i)?.idx ?? 0) < 0);
+/** The two players can't both be paid for the same answer. */
+const fastTaken = (f: Fast, cell: number, slot: number) => fastCell(f, (cell + FAST_QUESTIONS) % (FAST_QUESTIONS * 2))?.idx === slot;
+const fastOwner = (g: Game, cell: number) => ({ pid: g.fast!.players[cell < FAST_QUESTIONS ? 0 : 1], team: g.winner! });
+
+function settleFast(g: Game, ctx: Ctx, force = false) {
+  const f = g.fast!;
+  const { i, slot } = f.appeal!;
+  const who = fastOwner(g, i);
+  const granted = verdict(g, ctx, who, f.appeal!, force);
+  if (granted === null) return;
+  f.appeal = null;
+  const cell = fastCell(f, i)!;
+  if (granted) {
+    const qid = f.qids[i % FAST_QUESTIONS];
+    const answer = questionOf(g, qid).answers[slot];
+    cell.idx = slot;
+    cell.points = answer.points;
+    learn(g, qid, answer.en, cell.text);
+    emit(g, { t: 'appealYes', ...who, text: cell.text, points: answer.points });
+  } else emit(g, { t: 'appealNo', ...who, text: cell.text });
+  const more = fastTotal(f) < JACKPOT && fastRejects(f).some((c) => !fastCell(f, c)!.done);
+  enter(g, ctx, 'fmReview', more ? TIMES.afterVote * 1.5 : TIMES.fmRevealStep * 1.5);
 }
 
 // -------------------------------------------------------------- public API
@@ -537,6 +585,10 @@ export function tick(g: Game, ctx: Ctx): boolean {
     case 'fmReveal':
       fastRevealStep(g, ctx);
       break;
+    case 'fmReview':
+      if (g.fast!.appeal) settleFast(g, ctx, true);
+      else finishFast(g, ctx);
+      break;
   }
   return true;
 }
@@ -599,6 +651,10 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       newGame(g, ctx);
       return ok;
     case 'next':
+      if (isHost && g.phase === 'fmReview' && !g.fast!.appeal) {
+        finishFast(g, ctx);
+        return ok;
+      }
       if (!isHost || g.phase !== 'roundEnd' || r!.appeal) return no('stale');
       afterRound(g, ctx);
       return ok;
@@ -674,6 +730,19 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       return ok;
     }
     case 'appeal': {
+      if (g.phase === 'fmReview') {
+        const f = g.fast!;
+        if (f.appeal || sideOf(g, me) !== g.winner || fastTotal(f) >= JACKPOT) return no('stale');
+        if (!fastRejects(f).includes(a.i) || fastCell(f, a.i)!.done) return no('stale');
+        const { answers } = questionOf(g, f.qids[a.i % FAST_QUESTIONS]);
+        if (!Number.isInteger(a.slot) || a.slot < 0 || a.slot >= answers.length || fastTaken(f, a.i, a.slot)) return no('counted');
+        fastCell(f, a.i)!.done = true;
+        f.appeal = { i: a.i, slot: a.slot, by: pid, yes: [], no: [] };
+        emit(g, { t: 'appeal', ...fastOwner(g, a.i), text: fastCell(f, a.i)!.text });
+        enter(g, ctx, 'fmReview', TIMES.vote);
+        settleFast(g, ctx);
+        return ok;
+      }
       if (g.phase !== 'roundEnd' || r!.sudden || r!.appeal) return no('stale');
       const rej = Number.isInteger(a.i) ? r!.rejects[a.i] : undefined;
       if (!rej || rej.done || sideOf(g, me) !== rej.team) return no('stale');
@@ -686,10 +755,12 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       return ok;
     }
     case 'vote': {
-      const ap = g.phase === 'roundEnd' ? r!.appeal : null;
-      if (!ap || !voters(g, ctx, r!.rejects[ap.i]).includes(pid) || ap.yes.includes(pid) || ap.no.includes(pid)) return no('stale');
+      const fast = g.phase === 'fmReview';
+      const ap = g.phase === 'roundEnd' ? r!.appeal : fast ? g.fast!.appeal : null;
+      if (!ap || !voters(g, ctx, fast ? fastOwner(g, ap.i) : r!.rejects[ap.i]).includes(pid) || ap.yes.includes(pid) || ap.no.includes(pid)) return no('stale');
       (a.yes === true ? ap.yes : ap.no).push(pid);
-      settleAppeal(g, ctx);
+      if (fast) settleFast(g, ctx);
+      else settleAppeal(g, ctx);
       return ok;
     }
     case 'teamName':
@@ -764,7 +835,8 @@ export function viewFor(g: Game, pid: string, online: Set<string>, now: number, 
 
 function fastView(g: Game, f: Fast, pid: string): NonNullable<View['fast']> {
   const active = g.phase === 'fmPlay' && g.turn === pid;
-  const revealing = g.phase === 'fmReveal' || g.phase === 'over';
+  const review = g.phase === 'fmReview';
+  const revealing = g.phase === 'fmReveal' || review || g.phase === 'over';
   // Until Player 1 is done, only Player 1 may read the questions.
   const showQuestions = active || revealing || (g.phase === 'fmPlay' && f.turn === 1);
   const cells = ([0, 1] as const).map((t) =>
@@ -780,6 +852,18 @@ function fastView(g: Game, f: Fast, pid: string): NonNullable<View['fast']> {
     mine: active ? f.answers[f.turn].map((a) => a?.text ?? null) : null,
     answered: f.answers[f.turn].filter(Boolean).length,
     total: revealing ? fastTotal(f, f.step) : 0,
+    review: review
+      ? {
+          rejects: fastRejects(f).map((cell) => ({ cell, pid: fastOwner(g, cell).pid, text: fastCell(f, cell)!.text, done: !!fastCell(f, cell)!.done })),
+          boards: f.qids.map((id, i) =>
+            // Only what is needed to choose from; a tile the other player already has counts as taken.
+            fastRejects(f).some((c) => c % FAST_QUESTIONS === i)
+              ? questionOf(g, id).answers.map((a, slot) => ({ es: a.es, en: a.en, points: a.points, guessed: f.answers.some((side) => side[i]?.idx === slot) }))
+              : null,
+          ),
+          appeal: f.appeal ?? null,
+        }
+      : null,
     top:
       g.phase === 'over'
         ? f.qids.map((id) => {

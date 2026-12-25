@@ -1612,3 +1612,685 @@ EN: Name something embarrassing that happens in public.
 11 | Olvidar un nombre | Forgetting a name | olvidar el nombre, confundir a alguien | forget someone's name, wrong name
 9 | Que te regañen | Getting yelled at | regaño, te grita tu mamá | mom yelling at you, being scolded
 6 | Tirar la comida | Spilling food | mancharte, tirar algo, derramar algo | spill something, stain, spilling a drink
+
+# ============================================================= TERCER PAQUETE
+# ---------------------------------------------------------------- MAIN · MÉXICO
+
+## main cocina-abuela mx
+ES: Menciona algo que hay en la cocina de una abuela mexicana.
+EN: Name something in a Mexican grandma's kitchen.
+31 | Comal | Comal | comalito, comal de barro | tortilla griddle, griddle
+23 | Molcajete | Molcajete | molcajete de piedra | mortar and pestle, mortar
+17 | Tortillero | Tortilla warmer | canasta de tortillas, chiquihuite | tortilla basket, tortilla holder
+12 | Ollas | Pots | olla, cazuelas, cazuela de barro, olla de barro, vaporera | pot, clay pot, steamer pot
+9 | Botes de crema reusados | Reused butter tubs | bote de crema, botes, topper, recipientes, bote de mantequilla | butter tub, tupperware, containers, old containers
+8 | Licuadora | Blender | licuadoras | blenders
+
+## main viaje-mexico mx
+ES: Menciona algo que la gente trae cuando regresa de México.
+EN: Name something people bring back from a trip to Mexico.
+30 | Dulces | Candy | dulces mexicanos, mazapanes, dulces de leche | mexican candy, sweets, candies
+21 | Tequila | Tequila | botella de tequila | bottle of tequila
+16 | Artesanías | Handmade crafts | recuerdos, barro, alebrijes, manualidades | crafts, souvenirs, pottery, folk art
+13 | Queso | Cheese | queso oaxaca, queso fresco | mexican cheese
+11 | Ropa típica | Traditional clothes | rebozo, huaraches, blusas bordadas, ropa | embroidered blouse, clothes, huaraches, shawl
+9 | Medicinas | Medicine | medicina, pastillas, pomada | pills, medicines, ointment
+
+## main ninez-mexicana mx
+ES: Menciona un juego que jugaban los niños mexicanos en la calle.
+EN: Name a game Mexican kids used to play in the street.
+27 | Escondidas | Hide and seek | las escondidas, escondidillas, jugar a esconderse | hide-and-seek, hiding
+23 | Fútbol | Soccer | jugar fútbol, cascarita, echarse una cascarita | street soccer, football
+17 | Canicas | Marbles | jugar canicas | playing marbles
+14 | Trompo | Spinning top | trompos | spinning tops, top
+11 | La roña | Tag | las traes, encantados, tú las traes | freeze tag, playing tag
+8 | Avioncito | Hopscotch | bebeleche, rayuela | hop scotch
+
+## main tias-platica mx
+ES: Menciona algo de lo que platican las tías en una fiesta.
+EN: Name something the aunts talk about at a party.
+33 | Chismes | Gossip | chisme, la vida de los demás, chismear, hablar de otros | gossiping, other people, everyone's business
+20 | Los hijos | Their kids | hijos, sus hijos, los nietos, niños | children, their children, grandkids
+15 | Quién se casa | Who's getting married | bodas, novios, quién tiene novio, casamientos | weddings, marriage, who is dating who, boyfriends
+13 | Enfermedades | Health problems | dolores, achaques, el doctor, la salud | aches and pains, being sick, their health, doctor visits
+11 | Recetas | Recipes | comida, cocina, cómo cocinar | cooking, food
+8 | Telenovelas | Soap operas | novelas, la novela | telenovelas, novelas
+
+## main relleno-gordita mx
+ES: Menciona algo con lo que rellenas una gordita.
+EN: Name something you stuff a gordita with.
+28 | Chicharrón | Pork rinds | chicharrón prensado, chicharrón en salsa verde | chicharron, pressed pork
+22 | Frijoles | Beans | frijoles con queso, frijolitos, frijoles refritos | refried beans, bean
+18 | Queso | Cheese | quesito, rajas con queso | cheese and peppers
+14 | Carne deshebrada | Shredded beef | deshebrada, carne, res | meat, beef
+10 | Papas con chorizo | Potatoes with chorizo | papas, chorizo, papa con chorizo | potato, chorizo, chorizo and potato
+8 | Nopales | Cactus | nopalitos | nopales, nopalitos
+
+## main dichos-papa mx
+ES: Menciona algo que dice un papá mexicano.
+EN: Name something a Mexican dad says.
+29 | Pregúntale a tu mamá | Ask your mom | dile a tu mamá, lo que diga tu mamá | go ask your mother, whatever your mom says
+22 | Apaga la luz | Turn off the light | apaguen las luces, apaga las luces, la luz cuesta | turn off the lights, lights cost money
+17 | Échale ganas | Work hard | échale ganas mijo, trabaja duro, ponte a trabajar | try hard, do your best, get to work
+13 | Cuando yo tenía tu edad | When I was your age | a tu edad, en mis tiempos | back in my day, in my day
+11 | Pásame la herramienta | Hand me that tool | pásame el martillo, la herramienta, detén la lámpara, alúmbrame bien | hold the flashlight, get me the hammer, bring me my tools
+8 | Ya vámonos | Let's go | vámonos, apúrense, súbanse al carro | hurry up, get in the car, were leaving
+
+## main semana-santa mx
+ES: Menciona algo que hace la gente en Semana Santa.
+EN: Name something people do during Holy Week.
+34 | Ir a la playa | Go to the beach | playa, vacacionar en la playa, viajar | beach, travel, vacation
+25 | Ir a misa | Go to church | misa, iglesia, rezar | church, mass, pray
+15 | Comer capirotada | Eat bread pudding | capirotada | capirotada, bread pudding
+11 | No comer carne | Give up meat | comer pescado, pescado, no carne | eat fish, no meat, fish
+8 | Echarse agua | Throw water | mojarse, guerra de agua, aventar agua | water fight, get wet, splash each other
+7 | Ver el viacrucis | Watch the Passion play | viacrucis, procesión, ver la procesión | procession, stations of the cross
+
+## main patio-casa mx
+ES: Menciona algo que hay en el patio de una casa mexicana.
+EN: Name something in the yard of a Mexican home.
+27 | Plantas en macetas | Potted plants | macetas, plantas, flores, matas | plants, flowers, flower pots
+23 | Un perro | A dog | perro, perros | dog, dogs
+17 | El tendedero | A clothesline | tendedero, ropa tendida, ropa colgada | clothes line, hanging laundry, clothes drying
+14 | El asador | A grill | asador, parrilla | grill, bbq, barbecue
+10 | El lavadero | A washboard sink | lavadero, pileta | wash sink, laundry sink, concrete sink
+9 | Gallinas | Chickens | pollos | hens
+
+## main marisqueria mx
+ES: Menciona un marisco que pides en una marisquería.
+EN: Name something you order at a Mexican seafood place.
+34 | Camarones | Shrimp | camarón, camarones a la diabla, camarones al mojo de ajo, coctel de camarón | shrimp cocktail, spicy shrimp
+24 | Ceviche | Ceviche | tostadas de ceviche, tostada de ceviche | ceviche tostada
+17 | Pescado frito | Fried fish | mojarra, pescado, mojarra frita, filete de pescado | fish, whole fried fish
+11 | Aguachile | Aguachile | aguachiles | green aguachile
+8 | Pulpo | Octopus | pulpos | grilled octopus
+6 | Ostiones | Oysters | ostras, ostión | oyster
+
+## main vaquero mx
+ES: Menciona algo que lleva un vaquero mexicano.
+EN: Name something a Mexican cowboy wears or carries.
+33 | Sombrero | Cowboy hat | tejana, sombrero vaquero | hat, sombrero
+25 | Botas | Boots | botas vaqueras, botas picudas | cowboy boots, pointy boots
+17 | Cinto con hebilla | Belt with a big buckle | cinto, hebilla, cinturón, cinto piteado | belt, belt buckle, buckle
+11 | Camisa a cuadros | Plaid shirt | camisa vaquera, camisa | western shirt, shirt
+8 | Pantalón de mezclilla | Jeans | mezclilla, pantalones, vaqueros | pants, wranglers, denim
+6 | Una reata | A rope | reata, lazo, soga | lasso, rope
+
+# ---------------------------------------------------------- MAIN · UNIVERSAL
+
+## main desayuno
+ES: Menciona algo que come la gente en el desayuno.
+EN: Name something people eat for breakfast.
+31 | Huevos | Eggs | huevo, huevos revueltos, huevos estrellados | egg, scrambled eggs, fried eggs
+23 | Cereal | Cereal | cereales, zucaritas, hojuelas de maíz | corn flakes, bowl of cereal
+18 | Hot cakes | Pancakes | panqueques, hotcakes | pancake, hotcakes
+11 | Pan tostado | Toast | pan, tostada con mantequilla | bread, toast and butter
+10 | Tocino | Bacon | tocinos, tiras de tocino | strips of bacon
+7 | Avena | Oatmeal | avenita | porridge, oats
+
+## main se-derrite
+ES: Menciona algo que se derrite.
+EN: Name something that melts.
+34 | Helado | Ice cream | nieve de sabor, paleta helada, paleta | popsicle, ice pop
+26 | Hielo | Ice | hielos, cubos de hielo | ice cubes, ice cube
+14 | Chocolate | Chocolate | chocolates, barra de chocolate | chocolate bar
+10 | Mantequilla | Butter | margarina | margarine
+9 | Una vela | A candle | vela, velas, cera | candles, wax
+7 | Queso | Cheese | quesillo | melted cheese
+
+## main examen
+ES: Menciona algo que hace un estudiante cuando no sabe la respuesta.
+EN: Name something a student does when they don't know the answer.
+35 | Adivinar | Guess | tin marín, contestar lo que sea, al azar | guessing, pick any answer, make something up
+26 | Copiar | Copy someone | copiarle a otro, hacer trampa, ver el examen del otro | cheat, look at someone else's paper, copy
+15 | Dejarla en blanco | Leave it blank | no contestar, en blanco, saltársela | skip it, blank, dont answer
+10 | Preguntarle al maestro | Ask the teacher | preguntar, levantar la mano, pedir ayuda | ask for help, raise their hand, ask
+8 | Buscarla en el celular | Look it up | google, buscar en internet, usar el teléfono | google it, search online, use their phone
+6 | Llorar | Cry | ponerse a llorar | crying
+
+## main vecino-molesto
+ES: Menciona algo que hace un vecino molesto.
+EN: Name something an annoying neighbor does.
+36 | Poner música fuerte | Play loud music | música, música a todo volumen, hacer ruido, fiestas | loud music, make noise, music, throw parties
+18 | Estacionarse en tu lugar | Park in your spot | estacionarse mal, tapar la cochera, estacionarse | block your driveway, take your parking spot, parking
+15 | Meterse en tu vida | Get in your business | chismear, ser metiche, espiarte, chismoso | be nosy, gossip, spy on you, snoop
+13 | No cuidar a su perro | Let their dog bother you | perro que ladra, su perro ladra, popó de perro | barking dog, dog barks, dog poops in your yard
+10 | Pedir cosas prestadas | Borrow things | pedir prestado, no devolver las cosas | borrow stuff, never return things
+8 | Quejarse | Complain | quejarse de todo, reclamar | complaining, call the police
+
+## main antes-invitados
+ES: Menciona algo que haces antes de que lleguen las visitas.
+EN: Name something you do before guests arrive.
+41 | Limpiar la casa | Clean the house | limpiar, barrer, recoger, trapear, aspirar | clean, tidy up, vacuum, sweep
+22 | Cocinar | Cook | hacer comida, preparar la comida | make food, prepare food, cooking
+13 | Bañarte y arreglarte | Get yourself ready | bañarse, arreglarse, cambiarse, vestirse | shower, get dressed, change clothes, do your hair
+10 | Esconder el tiradero | Hide the mess | esconder cosas, aventar todo al cuarto, esconder la ropa sucia | hide stuff, shove things in the closet, stuff things in a closet
+8 | Ir a la tienda | Go to the store | comprar comida, comprar refrescos, ir de compras | buy food, go shopping, buy drinks
+6 | Poner la mesa | Set the table | poner los platos, sacar los platos | put out plates, get the plates out
+
+## main mal-regalo
+ES: Menciona un regalo que a los niños no les gusta recibir.
+EN: Name a gift kids don't like to get.
+44 | Ropa | Clothes | suéter, ropa interior, calzones, pijama | sweater, underwear, pajamas, clothing
+23 | Calcetines | Socks | calcetas, calcetín | sock, pair of socks
+13 | Libros | Books | libro, diccionario | book, dictionary
+9 | Útiles escolares | School supplies | lápices, cuadernos, mochila | pencils, notebooks, backpack
+6 | Jabón | Soap | jabones | bath set
+5 | Verduras | Vegetables | brócoli, verdura | broccoli, veggies
+
+## main halloween
+ES: Menciona algo que ves en Halloween.
+EN: Name something you see on Halloween.
+29 | Disfraces | Costumes | disfraz, niños disfrazados, máscaras | costume, kids in costumes, masks
+25 | Calabazas | Pumpkins | calabaza | jack-o-lanterns, pumpkin
+18 | Dulces | Candy | dulce, bolsa de dulces | candies, bag of candy, sweets
+11 | Brujas | Witches | bruja | witch
+9 | Esqueletos | Skeletons | calaveras, esqueleto, huesos | skeleton, skulls, bones
+8 | Telarañas | Spider webs | telaraña | cobwebs, spider web
+
+## main doctor-consulta
+ES: Menciona algo que te hace el doctor en una consulta.
+EN: Name something a doctor does at a checkup.
+29 | Escuchar el corazón | Listen to your heart | oír el corazón, corazón, estetoscopio, checar el pulso | heart, use a stethoscope, check your pulse, heartbeat
+22 | Tomar la presión | Check your blood pressure | presión, presión arterial, checar la presión | blood pressure
+17 | Ponerte una inyección | Give you a shot | inyección, vacuna, vacunarte, inyectarte | shot, vaccine, vaccinate you, needle
+13 | Pesarte | Weigh you | peso, subirte a la báscula | weight, put you on the scale
+11 | Revisarte la garganta | Look in your throat | garganta, abrir la boca, di ah | throat, say ah, open your mouth
+8 | Darte una receta | Write a prescription | receta, medicina, recetarte medicina | prescription, give you medicine
+
+## main restaurante-queja
+ES: Menciona una queja común en un restaurante.
+EN: Name a common complaint at a restaurant.
+32 | La comida está fría | The food is cold | comida fría, fría, está fría | cold food, cold
+25 | Se tardan mucho | Slow service | tardado, servicio lento, tardaron mucho, mucha espera | too slow, long wait, takes too long, waiting
+14 | Está muy caro | Too expensive | caro, precios altos, la cuenta | expensive, high prices, the bill is wrong
+12 | Mesero grosero | Rude waiter | mal servicio, mala atención, mesero | bad service, rude service, rude staff
+10 | Hay un pelo en la comida | Hair in the food | pelo, cabello, un cabello en la sopa, una mosca en la sopa | hair, fly in the soup, bug in the food
+7 | Me trajeron otra cosa | Wrong order | orden equivocada, no pedí esto, se equivocaron | wrong food, i didnt order this, they got it wrong
+
+## main tarde-lluvia-ninos
+ES: Menciona algo que hacen los niños cuando no pueden salir a jugar.
+EN: Name something kids do when they can't play outside.
+33 | Jugar videojuegos | Play video games | videojuegos, nintendo, jugar en la tableta | video games, nintendo, play on the ipad
+27 | Ver la tele | Watch TV | tele, ver películas, caricaturas, ver caricaturas | tv, watch movies, watch cartoons, movies
+14 | Dibujar | Draw | colorear, pintar | color, coloring, paint
+11 | Juegos de mesa | Board games | lotería, jugar cartas, juego de mesa | play cards, board game, puzzles
+9 | Jugar con juguetes | Play with toys | juguetes, legos, muñecas | toys, legos, dolls
+6 | Pelearse | Fight | pelear, pelear con los hermanos | fight with siblings, argue
+
+## main gimnasio
+ES: Menciona algo que se hace en un gimnasio.
+EN: Name something people do at the gym.
+31 | Levantar pesas | Lift weights | pesas, cargar pesas | weights, weight lifting, lifting
+26 | Correr en la caminadora | Run on the treadmill | caminadora, correr, caminar | treadmill, run, walk
+15 | Tomarse selfies | Take selfies | selfies, fotos, verse en el espejo | selfie, pictures, look in the mirror
+11 | Sudar | Sweat | sudor | sweating
+10 | Abdominales | Sit-ups | hacer abdominales | crunches
+7 | Estirarse | Stretch | estirar, estiramientos | stretching
+
+## main lavar-ropa
+ES: Menciona algo que puede salir mal cuando lavas ropa.
+EN: Name something that can go wrong when you do laundry.
+33 | Se encoge la ropa | Clothes shrink | encoger, encogerse, ropa encogida | shrinking, shrink, shrunk clothes
+28 | Se destiñe la ropa | Colors run | despintarse, se pinta la ropa, todo sale rosa, desteñir | colors bleed, everything turns pink, fading
+15 | Se pierde un calcetín | You lose a sock | calcetín perdido, perder calcetines | missing sock, lost socks
+11 | Se queda algo en la bolsa | Something left in a pocket | papel en la bolsa, pluma en la bolsa, dinero en la bolsa, lavar el celular | tissue in the pocket, pen in the pocket, washed your phone
+8 | Se descompone la lavadora | The washer breaks | lavadora descompuesta, se tira el agua | broken washer, machine breaks, it floods
+5 | Se acaba el jabón | You run out of soap | no hay jabón, falta detergente | no detergent, out of detergent
+
+## main perder-escuela
+ES: Menciona algo que los niños siempre pierden en la escuela.
+EN: Name something kids always lose at school.
+30 | El suéter | A sweater | suéter, chamarra, sudadera | jacket, sweatshirt, hoodie, coat
+25 | Lápices y plumas | Pencils and pens | lápices, lápiz, plumas, colores | pencils, pencil, pens, crayons
+15 | La lonchera | A lunch box | lonchera, tóper | lunchbox, lunch bag
+12 | Botella de agua | Water bottle | termo, botella | thermos, bottle
+11 | La tarea | Homework | tarea, trabajos | assignments
+7 | Los libros | Books | libro, libros de la biblioteca | library books, book
+
+## main hermanos-pelean
+ES: Menciona algo por lo que se pelean los hermanos.
+EN: Name something siblings fight over.
+33 | Los juguetes | Toys | juguete, prestar juguetes | sharing toys, toy
+24 | El control de la tele | The TV remote | control, control remoto, la tele, qué ver en la tele | remote, what to watch, tv
+14 | El asiento de adelante | The front seat | asiento, irse adelante, la ventana del carro | shotgun, who sits in front, window seat
+11 | La ropa | Clothes | agarrar su ropa, prestar ropa | borrowing clothes, taking clothes
+10 | La comida | Food | el último pedazo, el pedazo más grande, dulces | last slice, the biggest piece, last cookie, candy
+8 | El baño | The bathroom | quién se baña primero, tardarse en el baño | who showers first, bathroom time, taking too long in the bathroom
+
+## main con-botones
+ES: Menciona algo que tiene botones.
+EN: Name something with buttons.
+32 | Camisa | Shirt | blusa, camisas, suéter, ropa | blouse, clothes, coat, sweater
+26 | Control remoto | Remote control | control de la tele, control | remote, tv remote, clicker
+14 | Elevador | Elevator | ascensor | lift
+11 | Teléfono | Phone | celular, teléfonos | cell phone, telephone
+9 | Calculadora | Calculator | calculadoras | calculators
+8 | Control de videojuego | Game controller | videojuego, control de xbox | controller, video game, xbox controller
+
+## main semaforo-rojo
+ES: Menciona algo que la gente hace en un semáforo en rojo.
+EN: Name something people do at a red light.
+38 | Ver el celular | Check their phone | celular, mandar mensajes, usar el teléfono | phone, text, look at their phone
+17 | Cambiar la música | Change the music | radio, cambiarle al radio, buscar una canción | radio, change the station, pick a song
+14 | Maquillarse | Put on makeup | maquillaje, pintarse, peinarse, verse en el espejo | makeup, fix their hair, look in the mirror
+12 | Mirar a los demás | Look at other drivers | ver al de al lado, ver otros carros | look around, look at other cars, people watch
+11 | Picarse la nariz | Pick their nose | nariz, sacarse los mocos | pick nose, nose picking
+8 | Comer | Eat | comer algo, tomar café | eat a snack, drink coffee
+
+## main pelicula-terror
+ES: Menciona algo que asusta en una película de terror.
+EN: Name something scary in a horror movie.
+27 | Fantasmas | Ghosts | fantasma, espíritus, espíritu | ghost, spirits
+22 | Una muñeca | A creepy doll | muñeca, muñeco, chucky, annabelle | doll, dolls, chucky
+17 | La oscuridad | The dark | oscuridad, oscuro, se va la luz | darkness, dark, lights go out
+14 | Payasos | Clowns | payaso | clown
+12 | Gritos | Screaming | grito, ruidos, puerta que rechina | screams, strange noises, creaky door
+8 | Zombis | Zombies | zombi, muertos vivientes | zombie, the living dead
+
+## main guantera
+ES: Menciona algo que encuentras en una guantera.
+EN: Name something in a car's glove box.
+33 | Papeles del carro | Car papers | registro, aseguranza, papeles, seguro, manual | registration, insurance, papers, manual
+21 | Servilletas | Napkins | kleenex, pañuelos | tissues
+14 | Plumas | Pens | pluma | pen
+12 | Lentes de sol | Sunglasses | lentes, gafas | glasses, shades
+11 | Dinero | Money | monedas, cambio, feria | coins, change, cash
+9 | Guantes | Gloves | guante | glove
+
+## main equipo-pierde
+ES: Menciona algo que hace la gente cuando pierde su equipo.
+EN: Name something fans do when their team loses.
+30 | Enojarse | Get mad | enojo, hacer coraje, aventar cosas | angry, throw things, be upset
+25 | Gritar | Yell | gritarle a la tele, decir groserías | scream, yell at the tv, curse
+16 | Llorar | Cry | ponerse triste, tristeza | be sad, crying
+13 | Culpar al árbitro | Blame the referee | árbitro, culpar al entrenador, quejarse | blame the ref, blame the coach, complain
+10 | Apagar la tele | Turn off the TV | dejar de ver el partido, irse, salirse | stop watching, leave, leave early
+6 | Decir que ya mero ganaban | Say "next time" | para la próxima, el próximo año, a la otra | next year, well get them next time
+
+# ------------------------------------------------------- FAST MONEY · MÉXICO
+
+## fast sabor-paleta mx
+ES: Menciona un sabor de paleta de hielo mexicana.
+EN: Name a flavor of Mexican ice pop.
+28 | Limón | Lime | limones | lemon
+23 | Fresa | Strawberry | fresas, fresas con crema | strawberries, strawberries and cream
+19 | Mango | Mango | mango con chile | mango with chile
+13 | Coco | Coconut | coco rallado | coconuts
+10 | Sandía | Watermelon | sandías | watermelons
+7 | Tamarindo | Tamarind | tamarindo con chile | tamarindo
+
+## fast dia-muertos mx
+ES: Menciona algo que relacionas con el Día de Muertos.
+EN: Name something you connect with Day of the Dead.
+29 | Calaveras | Skulls | calaca, calaveritas, esqueletos, cráneos | skull, skeletons, sugar skulls
+24 | Altares | Altars | altar, ofrenda, ofrendas | altar, offering, ofrenda
+17 | Flores de cempasúchil | Marigolds | flores, cempasúchil | flowers, marigold
+13 | Pan de muerto | Bread of the dead | pan | bread, pan de muerto
+10 | Velas | Candles | veladoras, vela | candle
+7 | Panteón | Cemetery | cementerio, tumbas | graveyard, graves
+
+## fast verdura-caldo mx
+ES: Menciona una verdura que lleva el caldo de res.
+EN: Name a vegetable in Mexican beef soup.
+27 | Zanahoria | Carrot | zanahorias | carrots
+23 | Papa | Potato | papas | potatoes
+19 | Elote | Corn | elotes, maíz | corn on the cob
+14 | Calabacita | Zucchini | calabaza, calabacitas | squash, zucchinis
+11 | Repollo | Cabbage | col | cabbages
+6 | Chayote | Chayote | chayotes | chayote squash
+
+## fast nombre-mexicano mx
+ES: Menciona un nombre muy común de mujer en México.
+EN: Name a very common woman's name in Mexico.
+43 | María | Maria | mari, maría elena, maría josé, mary | mary, maria elena
+22 | Guadalupe | Guadalupe | lupe, lupita | lupe, lupita
+13 | Rosa | Rosa | rosita, rosa maría | rose, rosie
+9 | Ana | Ana | anita, ana maría | anna, anne
+7 | Juana | Juana | juanita | juanita
+6 | Carmen | Carmen | carmelita, maría del carmen | carmelita
+
+## fast quinceanera-regalo mx
+ES: Menciona algo que le regalan a una quinceañera.
+EN: Name a gift for a quinceañera.
+35 | Dinero | Money | billetes, sobre con dinero | cash, envelope of money
+26 | Joyería | Jewelry | aretes, collar, anillo, pulsera, joyas | earrings, necklace, ring, bracelet
+14 | Ropa | Clothes | vestido, blusa | dress, outfit
+11 | Perfume | Perfume | perfumes | fragrance
+8 | Un viaje | A trip | viaje, vacaciones | vacation, travel
+6 | Un carro | A car | carro, coche | car
+
+## fast tamal-tomar mx
+ES: Menciona algo que tomas con un tamal.
+EN: Name something you drink with a tamal.
+41 | Atole | Atole | atolito, champurrado | champurrado
+23 | Café | Coffee | cafecito, café de olla | cafe de olla
+17 | Refresco | Soda | coca, coca cola | coke, pop
+11 | Chocolate caliente | Hot chocolate | chocolate, chocolatito | hot cocoa, cocoa
+8 | Leche | Milk | vaso de leche | glass of milk
+
+## fast animal-loteria mx
+ES: Menciona un animal que sale en la lotería.
+EN: Name an animal on a lotería card.
+46 | El gallo | The rooster | gallo | rooster
+14 | La rana | The frog | rana | frog
+12 | El venado | The deer | venado | deer
+11 | El alacrán | The scorpion | alacrán, escorpión | scorpion
+9 | El camarón | The shrimp | camarón | shrimp
+8 | El pescado | The fish | pescado, pez | fish
+
+## fast tio-asador mx
+ES: Menciona algo que asas en una carne asada.
+EN: Name something you grill at a carne asada.
+38 | Arrachera | Steak | bistec, carne, res | beef, carne asada, meat, flank steak
+18 | Cebollitas | Green onions | cebolla, cebollitas de cambray | onions, onion, scallions
+15 | Pollo | Chicken | pechuga, alitas | wings, chicken breast
+12 | Chorizo | Chorizo | chorizos, salchichas | sausage, sausages
+9 | Elotes | Corn | elote | corn on the cob
+8 | Nopales | Cactus | nopalitos | nopales
+
+## fast estado-mexico mx
+ES: Menciona un estado de México.
+EN: Name a state in Mexico.
+26 | Jalisco | Jalisco | jalisquillo, tierra del tequila | state of jalisco
+19 | Michoacán | Michoacan | michoacán de ocampo | state of michoacan
+16 | Oaxaca | Oaxaca | estado de Oaxaca | state of oaxaca
+14 | Chihuahua | Chihuahua | estado de Chihuahua | state of chihuahua
+13 | Sinaloa | Sinaloa | estado de Sinaloa | state of sinaloa
+12 | Veracruz | Veracruz | estado de Veracruz | state of veracruz
+
+## fast boda-comida mx
+ES: Menciona algo que sirven de comer en una boda mexicana.
+EN: Name a food served at a Mexican wedding.
+30 | Birria | Birria | birria de res, birria de chivo | beef birria, goat stew
+22 | Pastel | Cake | pastel de bodas | wedding cake
+18 | Mole | Mole | mole con pollo, mole poblano | chicken mole
+13 | Arroz | Rice | arroz rojo, arrocito | mexican rice, red rice
+10 | Barbacoa | Barbacoa | barbacoa de borrego | lamb barbacoa
+7 | Carnitas | Carnitas | carnita | pork carnitas
+
+## fast huele-rico mx
+ES: Menciona algo que huele rico en una casa mexicana.
+EN: Name something that smells good in a Mexican home.
+29 | Tortillas recién hechas | Fresh tortillas | tortillas, tortilla | tortillas, homemade tortillas
+24 | Café | Coffee | café de olla | fresh coffee
+17 | Frijoles | Beans | frijoles de la olla, frijolitos | pot of beans
+14 | Mole | Mole | mole poblano | mole sauce
+9 | Pan dulce | Sweet bread | pan, conchas | bread, pan dulce, conchas
+7 | Suavizante | Fabric softener | suavitel, ropa limpia | clean laundry, clean clothes, suavitel
+
+## fast dolor-panza mx
+ES: Menciona algo que tomas cuando te duele la panza.
+EN: Name something you take for a stomachache.
+39 | Té | Tea | té de manzanilla, manzanilla, té de hierbabuena | chamomile tea, chamomile, mint tea
+22 | Pepto | Pepto-Bismol | pepto bismol, peptobismol | pepto, the pink stuff
+15 | Suero | Electrolytes | electrolit, pedialyte | pedialyte, electrolit
+13 | Refresco de limón | Ginger ale or Sprite | refresco, sprite, siete up, ginger ale | ginger ale, sprite, seven up, soda
+11 | Antiácido | Antacid | sal de uvas, alka seltzer | alka seltzer, tums
+
+## fast lugar-mexico mx
+ES: Menciona un lugar famoso de México.
+EN: Name a famous place in Mexico.
+33 | Pirámides de Teotihuacán | The Teotihuacan pyramids | pirámides, teotihuacán, pirámide del sol | pyramids, pyramid of the sun
+24 | Chichén Itzá | Chichen Itza | chichén, ruinas mayas | mayan ruins, mayan pyramid
+18 | Basílica de Guadalupe | Basilica of Guadalupe | la basílica, la villa | the basilica
+14 | El Zócalo | The Zócalo | zócalo, zócalo de la ciudad de méxico | zocalo, main square
+11 | Xochimilco | Xochimilco | trajineras | floating gardens
+
+## fast dulce-mexicano mx
+ES: Menciona un dulce mexicano.
+EN: Name a Mexican candy.
+30 | Mazapán | Mazapan | mazapanes, de la rosa | marzipan, peanut candy
+23 | Pulparindo | Pulparindo | pulparindos | pulparindos
+19 | Pelón Pelo Rico | Pelon Pelo Rico | pelón | pelon
+13 | Paleta con chile | Chili lollipop | vero mango, paleta de mango, rockaleta, paletas | lollipops, mango lollipop, vero mango
+8 | Obleas | Wafers with caramel | oblea, obleas con cajeta | wafers, caramel wafers
+7 | Cocadas | Coconut candy | cocada, dulce de coco | cocadas
+
+## fast fiesta-siempre mx
+ES: Menciona algo que siempre pasa en una fiesta mexicana.
+EN: Name something that always happens at a Mexican party.
+34 | La gente baila | People dance | bailar, baile | dancing, dance
+20 | Llegan tarde | People show up late | todos llegan tarde, llegar tarde | everyone is late, late
+16 | Alguien se emborracha | Someone gets drunk | borrachos, tío borracho, tomar de más | drunk uncle, drunk people
+13 | Llevarse comida en un plato | Take home a plate | itacate, llevarse comida, para llevar | leftovers, take food home, to-go plate
+10 | Niños dormidos en sillas | Kids asleep on chairs | niños dormidos, dormirse en las sillas | sleeping kids, kids fall asleep
+7 | Despedirse por una hora | An hour of goodbyes | despedidas largas, no se van, despedirse | long goodbyes, nobody leaves
+
+# ---------------------------------------------------- FAST MONEY · UNIVERSAL
+
+## fast cosa-blanca
+ES: Menciona algo blanco.
+EN: Name something white.
+33 | Nieve | Snow | muñeco de nieve | snowman
+23 | Nubes | Clouds | nube | cloud
+16 | Papel | Paper | hojas, hoja de papel | sheet of paper
+13 | Leche | Milk | vaso de leche | glass of milk
+9 | Dientes | Teeth | diente | tooth
+6 | Vestido de novia | Wedding dress | vestido de boda | bridal gown
+
+## fast cosa-roja
+ES: Menciona algo rojo.
+EN: Name something red.
+31 | Manzana | Apple | manzanas | apples
+20 | Sangre | Blood | gota de sangre | drop of blood
+17 | Rosa | Rose | rosas | roses
+13 | Corazón | Heart | corazones | hearts
+11 | Tomate | Tomato | jitomate, tomates | tomatoes
+8 | Camión de bomberos | Fire truck | carro de bomberos, bomberos | fire engine
+
+## fast cosa-dulce
+ES: Menciona algo dulce.
+EN: Name something sweet.
+34 | Dulces | Candy | caramelos, dulce | candies, lollipop
+21 | Azúcar | Sugar | azúcar morena | brown sugar
+17 | Chocolate | Chocolate | chocolates | chocolates
+13 | Miel | Honey | miel de abeja | bee honey
+9 | Pastel | Cake | pastelito | cupcake
+6 | Fruta | Fruit | fresas, mango | strawberries, mango
+
+## fast con-llave
+ES: Menciona algo que cierras con llave.
+EN: Name something you lock.
+47 | Puerta | Door | puerta de la casa, casa | front door, house
+27 | Carro | Car | coche, auto, puertas del carro | car doors, truck
+10 | Celular | Phone | teléfono | cell phone
+9 | Caja fuerte | Safe | cajas fuertes, la caja de seguridad | lock box
+7 | Bicicleta | Bike | bici | bicycle
+
+## fast en-playa
+ES: Menciona algo que ves en la playa.
+EN: Name something you see at the beach.
+33 | Arena | Sand | arenita, castillo de arena | sand castle
+25 | Mar | Ocean | olas, agua, el mar | waves, water, the sea
+15 | Gente | People | personas, bañistas | swimmers, crowds
+11 | Conchas | Seashells | conchitas, caracoles | shells
+9 | Gaviotas | Seagulls | gaviota, pájaros | seagull, birds
+7 | Palmeras | Palm trees | palmera, palmas | palm tree
+
+## fast trabajo-ninos
+ES: Menciona lo que un niño quiere ser de grande.
+EN: Name something a kid wants to be when they grow up.
+25 | Doctor | Doctor | doctora, médico | medical doctor
+21 | Bombero | Firefighter | bombera, bomberos | fireman
+19 | Policía | Police officer | mujer policía | cop, policeman
+14 | Futbolista | Soccer player | jugador de fútbol | soccer star, soccer pro
+12 | Astronauta | Astronaut | astronautas | astronauts
+9 | Youtuber | YouTuber | influencer, famoso | influencer, famous
+
+## fast animal-pequeno
+ES: Menciona un animal muy pequeño.
+EN: Name a very small animal.
+36 | Hormiga | Ant | hormigas, hormiguita | ants
+29 | Ratón | Mouse | ratones, ratoncito | mice
+13 | Hámster | Hamster | hámsters | hamsters
+9 | Mosca | Fly | moscas | flies
+7 | Colibrí | Hummingbird | chuparrosa | hummingbirds
+6 | Pulga | Flea | pulgas | fleas
+
+## fast animal-nada
+ES: Menciona un animal que vive en el mar.
+EN: Name an animal that lives in the ocean.
+27 | Tiburón | Shark | tiburones | sharks
+22 | Ballena | Whale | ballenas | whales
+18 | Pez | Fish | pescado, peces | fishes
+14 | Delfín | Dolphin | delfines | dolphins
+11 | Pulpo | Octopus | pulpos | octopuses
+8 | Tortuga | Sea turtle | tortugas, tortuga marina | turtle, turtles
+
+## fast con-ruido-casa
+ES: Menciona un aparato que hace ruido en la casa.
+EN: Name a noisy appliance.
+33 | Licuadora | Blender | licuadoras | blenders
+28 | Aspiradora | Vacuum | aspiradoras | vacuum cleaner
+19 | Lavadora | Washing machine | lavadoras | washer
+8 | Secadora | Dryer | secadora de ropa | clothes dryer
+7 | Refrigerador | Refrigerator | refri | fridge
+5 | Ventilador | Fan | abanico | ceiling fan
+
+## fast se-cuelga
+ES: Menciona algo que cuelgas en la pared.
+EN: Name something you hang on a wall.
+38 | Cuadros | Pictures | fotos, cuadro, foto, pinturas | picture, photos, paintings
+21 | Reloj | Clock | relojes | clocks
+15 | Espejo | Mirror | espejos | mirrors
+11 | Televisión | TV | tele, pantalla | television
+8 | Calendario | Calendar | calendarios | calendars
+7 | Cruz | Cross | crucifijo | crucifix
+
+## fast en-cama
+ES: Menciona algo que hay en una cama.
+EN: Name something on a bed.
+37 | Almohada | Pillow | almohadas, cojines | pillows, cushions
+28 | Cobija | Blanket | cobijas, edredón, colcha | blankets, comforter
+17 | Sábanas | Sheets | sábana | sheet
+8 | Colchón | Mattress | colchones | mattresses
+6 | Peluche | Stuffed animal | osito, peluches | teddy bear
+4 | Una persona | A person | gente, alguien dormido | someone sleeping, people
+
+## fast regalo-san-valentin
+ES: Menciona un regalo de San Valentín.
+EN: Name a Valentine's Day gift.
+35 | Flores | Flowers | rosas, ramo | roses, bouquet
+30 | Chocolates | Chocolates | caja de chocolates, chocolate | box of chocolates, chocolate
+12 | Peluche | Teddy bear | oso de peluche, osito | stuffed animal
+10 | Joyería | Jewelry | anillo, collar | ring, necklace
+8 | Tarjeta | Card | carta | love letter, valentine
+5 | Cena | Dinner | cena romántica | romantic dinner
+
+## fast pastel-sabor
+ES: Menciona un sabor de pastel.
+EN: Name a flavor of cake.
+39 | Chocolate | Chocolate | chocolate oscuro | dark chocolate
+21 | Vainilla | Vanilla | vainilla francesa | french vanilla
+15 | Tres leches | Tres leches | pastel de tres leches | three milks
+11 | Zanahoria | Carrot | pastel de zanahoria | carrot cake
+8 | Fresa | Strawberry | fresas con crema | strawberry shortcake
+6 | Terciopelo rojo | Red velvet | red velvet | velvet cake
+
+## fast lugar-silencio
+ES: Menciona un lugar donde debes estar callado.
+EN: Name a place where you have to be quiet.
+41 | Biblioteca | Library | bibliotecas | libraries
+26 | Iglesia | Church | misa | mass
+13 | Cine | Movie theater | sala de cine | the movies
+9 | Hospital | Hospital | hospitales | hospitals
+6 | Escuela | School | salón de clases, clase | classroom, class
+5 | Funeral | Funeral | velorio, funeraria | wake, funeral home
+
+## fast hacer-fila
+ES: Menciona un lugar donde tienes que hacer fila.
+EN: Name a place where you wait in line.
+29 | El súper | The grocery store | supermercado, tienda, súper | supermarket, store, walmart
+24 | El banco | The bank | banco | bank
+17 | Parque de diversiones | Amusement park | disneylandia, la feria | disneyland, theme park
+13 | Aeropuerto | Airport | el aeropuerto | the airport
+10 | Oficina de licencias | The DMV | tránsito, sacar la licencia | dmv, drivers license office
+7 | El baño | The bathroom | baño, baño de mujeres | restroom, ladies room
+
+## fast para-escribir
+ES: Menciona algo que usas para escribir o dibujar.
+EN: Name something you write or draw with.
+35 | Lápiz | Pencil | lápices | pencils
+31 | Pluma | Pen | bolígrafo, plumas | pens
+13 | Crayones | Crayons | crayolas, crayón | crayon
+9 | Plumón | Marker | plumones, marcador | markers
+7 | Gis | Chalk | tiza | chalks
+5 | Computadora | Computer | teclado | keyboard
+
+## fast con-cuello
+ES: Menciona algo que tiene cuello, pero no es una persona.
+EN: Name something with a neck that isn't a person.
+36 | Jirafa | Giraffe | jirafas | giraffes
+27 | Botella | Bottle | botellas | bottles, wine bottle
+16 | Camisa | Shirt | playera | turtleneck
+12 | Guitarra | Guitar | guitarras | guitars
+9 | Cisne | Swan | cisnes | swans
+
+## fast con-pilas
+ES: Menciona algo que usa pilas.
+EN: Name something that uses batteries.
+34 | Control remoto | Remote control | control, control de la tele | remote, tv remote
+23 | Juguetes | Toys | juguete | toy
+18 | Linterna | Flashlight | lámpara de mano | torch
+12 | Reloj | Clock | reloj de pared | watch
+7 | Detector de humo | Smoke detector | alarma de humo | smoke alarm
+6 | Carro | Car | coche | car battery
+
+## fast huele-mal
+ES: Menciona algo que huele mal.
+EN: Name something that smells bad.
+30 | Basura | Trash | bote de basura | garbage
+24 | Pies | Feet | calcetines sucios, zapatos | dirty socks, shoes
+17 | Zorrillo | Skunk | zorrillos | skunks
+13 | Pañal sucio | Dirty diaper | pañales, pañal | diaper, diapers
+9 | Baño | Bathroom | inodoro, taza | toilet
+7 | Huevo podrido | Rotten eggs | huevos podridos | rotten egg
+
+## fast farmacia
+ES: Menciona algo que se compra en una farmacia.
+EN: Name something you buy at a pharmacy.
+41 | Medicina | Medicine | pastillas, medicinas, aspirinas, jarabe | pills, aspirin, cough syrup
+18 | Curitas | Band-Aids | vendas, curita | bandages, band aid
+14 | Champú | Shampoo | shampoo | conditioner and shampoo
+11 | Pasta de dientes | Toothpaste | pasta dental | tooth paste
+9 | Pañales | Diapers | pañal | diaper
+7 | Maquillaje | Makeup | lápiz labial | lipstick
+
+## fast con-papas
+ES: Menciona algo que se hace con papas.
+EN: Name something made from potatoes.
+40 | Papas a la francesa | French fries | papas fritas | fries
+24 | Puré de papa | Mashed potatoes | puré | mashed potato
+17 | Papitas de bolsa | Potato chips | papitas, sabritas | chips
+11 | Papa al horno | Baked potato | papa asada, papa rellena | baked potatoes, loaded potato
+8 | Tortitas de papa | Potato pancakes | tortitas | hash browns, latkes
+
+## fast usa-agua
+ES: Menciona algo que haces con agua.
+EN: Name something you do with water.
+33 | Tomarla | Drink it | tomar agua, beber | drink water, drinking
+28 | Bañarte | Take a shower | bañarse, ducharse | shower, bathe, bath
+14 | Lavar | Wash things | lavar los trastes, lavar ropa, limpiar | wash dishes, wash clothes, clean
+11 | Nadar | Swim | natación | swimming
+8 | Regar las plantas | Water the plants | regar, regar el pasto | water the lawn, watering plants
+6 | Cocinar | Cook | hervir, hacer sopa | boil it, cooking
+
+## fast ninos-comida-no
+ES: Menciona una comida que los niños no quieren comer.
+EN: Name a food kids refuse to eat.
+40 | Brócoli | Broccoli | brócolis | brocoli
+18 | Espinacas | Spinach | espinaca | cooked spinach
+13 | Cebolla | Onions | cebollas | onion
+12 | Pescado | Fish | pez | fish sticks
+10 | Hígado | Liver | hígado encebollado | liver and onions
+7 | Coles de Bruselas | Brussels sprouts | colecitas de bruselas | brussel sprouts
+
+## fast se-infla
+ES: Menciona algo que se infla.
+EN: Name something you blow up with air.
+42 | Globo | Balloon | globos | balloons
+22 | Llanta | Tire | llantas | tires, bike tire
+16 | Pelota | Ball | balón, balones | soccer ball, basketball, beach ball
+12 | Colchón inflable | Air mattress | colchón | air bed
+8 | Brincolín | Bounce house | castillo inflable | bouncy castle, jumper

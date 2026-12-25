@@ -414,7 +414,7 @@ export function Game(props: Shared) {
         {phase === 'fmPick' && <FastPick {...props} />}
         {phase === 'fmReady' && <FastReady {...props} />}
         {phase === 'fmPlay' && <FastPlay {...props} />}
-        {(phase === 'fmReveal' || phase === 'over') && <FastBoard {...props} />}
+        {(phase === 'fmReveal' || phase === 'fmReview' || phase === 'over') && <FastBoard {...props} />}
       </div>
 
       {!fast && phase !== 'intro' && (
@@ -436,7 +436,7 @@ export function Game(props: Shared) {
           )}
         </footer>
       )}
-      {!busy && phase !== 'intro' && phase !== 'over' && !round?.appeal && <CheerBar cheer={props.cheer} t={t} />}
+      {!busy && phase !== 'intro' && phase !== 'over' && phase !== 'fmReview' && !round?.appeal && <CheerBar cheer={props.cheer} t={t} />}
       <CheerLayer view={view} />
       {phase === 'roundEnd' && <Confetti key={round?.n} pieces={50} />}
       <FlashOverlay flash={flash} />

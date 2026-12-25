@@ -200,7 +200,7 @@ export class Phone {
     this.abort?.abort();
     this.closed = true;
   }
-  async until(test, what, ms = 40000) {
+  async until(test, what, ms = 55000) {
     const t0 = Date.now();
     while (!(this.view && test(this.view))) {
       if (Date.now() - t0 > ms) throw new Error(`${this.name} waited too long for ${what} (phase ${this.view?.phase})`);

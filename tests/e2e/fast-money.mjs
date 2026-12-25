@@ -78,7 +78,7 @@ export async function fastMoney() {
     for (let i = 0; i < 5; i++) {
       const q = await ana.page.locator('.question').textContent();
       if (i === 0) check(q !== first, 'Fast Money: skip moves on and the skipped question comes back');
-      await ana.page.locator('#fast-answer').fill((await read(q))[0].es);
+      await ana.page.locator('#fast-answer').fill((await read(q))[2].es);
       await ana.page.locator('#fast-answer').press('Enter');
     }
     await bob.page.getByRole('button', { name: 'Ready, start!' }).click();
@@ -86,25 +86,40 @@ export async function fastMoney() {
     const qs = bob.helper.view.fast.questions;
     const boardOf = (text) => answersFor(qs.find((q) => q.en === text));
     const q1 = await bob.page.locator('.question').textContent();
-    await bob.page.locator('#fast-answer').fill(boardOf(q1)[0].es);
+    await bob.page.locator('#fast-answer').fill(boardOf(q1)[2].en);
     await bob.page.locator('#fast-answer').press('Enter');
     await bob.page.getByText('Already taken! Try again').waitFor();
     await snap(bob, '4-try-again');
     check((await bob.page.locator('.question').textContent()) === q1, 'Fast Money: a repeated answer brings the question back with "Try again"');
+    let gave = null;
     for (let i = 0; i < 5; i++) {
       const q = await bob.page.locator('.question').textContent();
-      await bob.page.locator('#fast-answer').fill(boardOf(q)[1].en);
+      gave ??= q; // the first answer is wrong, to be defended afterwards
+      await bob.page.locator('#fast-answer').fill(gave === q ? 'zzqxw' : boardOf(q)[3].en);
       await bob.page.locator('#fast-answer').press('Enter');
     }
     await cy.until((v) => v.phase === 'fmReveal' && v.fast.step >= 7, 'reveal');
     await ana.page.setViewportSize({ width: 393, height: 659 });
     await ana.page.waitForTimeout(1300);
     await snap(ana, '5-reveal');
+    await cy.until((v) => v.phase === 'fmReview' || v.phase === 'over', 'the review');
+    const low = 1;
+    check(cy.view.phase === 'fmReview', 'Fast Money: a rejected answer can be defended before the verdict');
+    {
+      check(cy.view.fast.review.boards.filter(Boolean).length === 1, 'Fast Money: only the disputed question opens its answers');
+      await bob.page.getByRole('button', { name: 'That should count!' }).click();
+      await bob.page.waitForTimeout(300);
+      await snap(bob, '5b-defend');
+      await bob.page.getByRole('button', { name: boardOf(gave)[low].en, exact: true }).click();
+      await cy.until((v) => v.fast.review?.appeal, 'the vote');
+      check((await bob.helper.act({ type: 'vote', yes: true })).ok === false, 'Fast Money: the winners cannot vote for themselves');
+      await cy.act({ type: 'vote', yes: true });
+    }
     await cy.until((v) => v.phase === 'over', 'the end');
     await bob.page.waitForTimeout(900);
     await snap(bob, '6-over');
     const total = Number(await bob.page.locator('.fast-total b').textContent());
-    const expected = qs.reduce((n, q) => n + answersFor(q)[0].points + answersFor(q)[1].points, 0);
+    const expected = qs.reduce((n, q) => n + answersFor(q)[2].points + answersFor(q)[q.en === gave ? low : 3].points, 0);
     check(total === expected, `Fast Money: screen shows ${total}, the right total`);
     check(await bob.page.getByText(total >= 200 ? 'Jackpot!' : 'So close!').isVisible(), 'Fast Money: final verdict shown');
     check((await ana.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, 'Fast Money: no horizontal scroll');
