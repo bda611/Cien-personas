@@ -131,7 +131,7 @@ export const allAnswers = pack.filter((q) => q.kind === 'main').flatMap((q) => q
 export const answersFor = (q) => pack.find((x) => x.q.es === q.es).answers;
 
 /** What every phone must agree on. */
-const shared = (v) => JSON.stringify([v.phase, v.turn, v.turnId, v.deadline, v.scores, v.teamNames, v.round, v.winner, v.events,
+const shared = (v) => JSON.stringify([v.phase, v.paused, v.turn, v.turnId, v.deadline, v.scores, v.teamNames, v.round, v.winner, v.events,
   v.fast && [v.fast.cells, v.fast.total, v.fast.players, v.fast.step, v.fast.jackpot]]);
 
 export class Phone {

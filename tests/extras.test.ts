@@ -46,7 +46,7 @@ class Room {
   /** Team A takes the top answer and plays; returns at round end after three strikes and a missed steal. */
   playRound() {
     this.until('buzz');
-    this.now += 3000;
+    this.now += 5000;
     this.act(this.g.round!.reps[0]!, { type: 'buzz', turnId: this.g.turnId });
     this.say(this.answers[0].en);
     this.act(this.g.turn!, { type: 'choose', turnId: this.g.turnId, choice: 'play' });
@@ -72,7 +72,7 @@ describe('settings', () => {
     expect(r.g.round!.mult).toBe(1);
     r.expire();
     r.until('buzz');
-    r.now += 3000;
+    r.now += 5000;
     r.act('a1', { type: 'buzz', turnId: r.g.turnId });
     expect(r.g.deadline! - r.g.startedAt).toBe(67500);
     expect(r.g.round!.mult).toBe(2);
@@ -179,6 +179,47 @@ describe('"that should count"', () => {
     expect(r.g.scores).toEqual(before);
     r.expire();
     expect(r.g.phase).toBe('intro');
+  });
+});
+
+describe('pause', () => {
+  it('stops every clock for as long as it lasts, and anyone can resume', () => {
+    const r = new Room([2, 1]);
+    r.act('a1', { type: 'start' });
+    r.until('buzz');
+    r.now += 1000;
+    const { deadline, startedAt } = r.g;
+    expect(r.act('b1', { type: 'pause' }).ok).toBe(true);
+    expect(r.act('a2', { type: 'pause' }).error).toBe('paused');
+    r.now += 10 * 60_000;
+    expect(tick(r.g, r.ctx)).toBe(false);
+    expect(r.act('a1', { type: 'buzz', turnId: r.g.turnId }).error).toBe('paused');
+    expect(r.act('a2', { type: 'resume' }).ok).toBe(true);
+    expect([r.g.deadline, r.g.startedAt]).toEqual([deadline! + 600_000, startedAt + 600_000]);
+    expect(r.act('a1', { type: 'buzz', turnId: r.g.turnId }).error).toBe('early'); // 4 s of reading time are still left
+    r.now += 4000;
+    expect(r.act('a1', { type: 'buzz', turnId: r.g.turnId }).ok).toBe(true);
+  });
+  it('works in every phase, cannot rescue a turn that ran out, and ending the game clears it', () => {
+    const r = new Room([1, 1]);
+    expect(r.act('a1', { type: 'pause' }).ok).toBe(false);
+    r.act('a1', { type: 'start' });
+    const seen = new Set<string>();
+    for (let i = 0; r.g.phase !== 'over' && i < 400; i++) {
+      seen.add(r.g.phase);
+      if (r.g.deadline !== null) {
+        expect(r.act('b1', { type: 'pause' }).ok).toBe(true);
+        expect(r.act('b1', { type: 'resume' }).ok).toBe(true);
+      }
+      r.now = r.g.deadline!;
+      expect(r.act('b1', { type: 'pause' }).error).toBe('late');
+      r.expire();
+    }
+    expect(seen.has('fmPlay')).toBe(true);
+    r.act('a1', { type: 'rematch' });
+    r.act('b1', { type: 'pause' });
+    expect(r.act('a1', { type: 'toLobby' }).ok).toBe(true);
+    expect(r.g.paused).toBeNull();
   });
 });
 

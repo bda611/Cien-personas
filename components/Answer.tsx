@@ -16,6 +16,7 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
   const [sent, setSent] = useState<number | null>(null); // turn already answered from this phone
   const [buzzed, setBuzzed] = useState<number | null>(null);
   const { phase, turnId, you, round } = view;
+  const paused = !!view.paused;
   const text = draft.turnId === turnId ? draft.text : '';
 
   const isRep = !!round?.reps.includes(you);
@@ -24,16 +25,17 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
   const waiting = sent === turnId;
 
   useEffect(() => {
-    if (myTurn) input.current?.focus({ preventScroll: true });
+    if (paused) input.current?.blur();
+    else if (myTurn) input.current?.focus({ preventScroll: true });
     else if (!canBuzz) input.current?.blur();
-  }, [turnId, myTurn, canBuzz]);
+  }, [turnId, myTurn, canBuzz, paused]);
 
   const submit = async () => {
     const value = text.trim();
     if (!value || waiting || !myTurn) return;
     setSent(turnId);
     const res = await act({ type: 'answer', turnId, text: value });
-    if (!res.ok && res.error === 'network') setSent(null);
+    if (!res.ok && (res.error === 'network' || res.error === 'paused')) setSent(null);
   };
 
   // Whatever is typed when the clock runs out still counts.
@@ -49,7 +51,7 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
     setBuzzed(turnId);
     unlockAudio();
     play('buzz');
-    void act({ type: 'buzz', turnId }).then((r) => (r.error === 'network' || r.error === 'early') && setBuzzed(null));
+    void act({ type: 'buzz', turnId }).then((r) => (r.error === 'network' || r.error === 'early' || r.error === 'paused') && setBuzzed(null));
   };
 
   const press = (button: HTMLButtonElement) => {

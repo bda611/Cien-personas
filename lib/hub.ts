@@ -152,7 +152,7 @@ async function step(code: string, w: Watch) {
     w.push?.abort();
   }
   const pace = w.pushing ? (w.changedAt && g && g.v > w.heard ? PUSH_LATE_MS + 50 : PACE_PUSH) : g && !QUIET.includes(g.phase) ? PACE_PLAY : PACE_QUIET;
-  const due = g?.deadline ? g.deadline - Date.now() : Infinity;
+  const due = g?.deadline && !g.paused ? g.deadline - Date.now() : Infinity;
   const wait = w.again ? 0 : Math.max(40, Math.min(pace, due > 0 ? due + 5 : PACE_PLAY));
   w.timer = setTimeout(() => step(code, w), wait);
 }

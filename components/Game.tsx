@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useMuted, useRemaining, buzzLock, useVoice } from '@/lib/client';
+import { type Act, useMuted, useRemaining, buzzLock, useVoice } from '@/lib/client';
 import { teamName, type T } from '@/lib/i18n';
 import { play, setMuted, unlockAudio, vibrate, type Sound } from '@/lib/sound';
 import { canSpeak, hush, speak, unlockVoice } from '@/lib/voice';
@@ -167,7 +167,32 @@ export function Scores({ view, t }: { view: View; t: T }) {
   );
 }
 
-export function Banner({ view, t, remaining, locked }: { view: View; t: T; remaining: number | null; locked: number }) {
+function PauseButton({ act, t }: { act: Act; t: T }) {
+  return (
+    <button className="icon pause" aria-label={t('pause')} onClick={() => void act({ type: 'pause' })}>
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" /></svg>
+    </button>
+  );
+}
+
+/** Covers the question, so a pause gives nobody extra time to think. `act` is missing on a TV, which can't resume. */
+export function PauseScreen({ view, act, t }: { view: View; act?: Act; t: T }) {
+  const [ready, setReady] = useState(false); // someone about to hit the buzzer shouldn't resume by accident
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 700);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="paused" role="alertdialog" aria-label={t('paused')}>
+      <h2 className="huge">{t('paused')}</h2>
+      <p className="lead">{t('pausedBy', { name: view.paused!.by })}</p>
+      {act && <button className="btn primary big" disabled={!ready} onClick={() => void act({ type: 'resume' })}>{t('resume')}</button>}
+      <p className="hint">{t('resumeHelp')}</p>
+    </div>
+  );
+}
+
+export function Banner({ view, t, remaining, locked, act }: { view: View; t: T; remaining: number | null; locked: number; act?: Act }) {
   const { phase, round, turn, you } = view;
   const mine = turn === you;
   const name = nameOf(view, turn);
@@ -202,6 +227,7 @@ export function Banner({ view, t, remaining, locked }: { view: View; t: T; remai
       {timed && seconds !== null && (
         <>
           <b className={urgent ? 'clock urgent' : 'clock'} role="timer" aria-label={t('secondsLeft', { n: seconds })}>{seconds}</b>
+          {act && <PauseButton act={act} t={t} />}
           <i className="fuse" style={{ transform: `scaleX(${Math.min(1, remaining! / total)})` }} />
         </>
       )}
@@ -363,6 +389,7 @@ export function Game(props: Shared) {
         <span className="where">
           {fast ? t('fastMoney') : round ? (round.sudden ? t('sudden') : `${t('round', { n: round.n })}${round.mult > 1 ? ` ×${round.mult}` : ''}`) : ''}
         </span>
+        {phase !== 'over' && <PauseButton act={act} t={t} />}
         <button className="icon text" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t('switchLang')}>{lang === 'es' ? 'EN' : 'ES'}</button>
         <button className="icon" aria-pressed={muted} aria-label={t(muted ? 'soundOff' : 'soundOn')} onClick={() => { unlockAudio(); saveMuted(!muted); }}>
           <svg viewBox="0 0 24 24">
@@ -372,7 +399,7 @@ export function Game(props: Shared) {
         </button>
       </header>
       {!fast && <Scores view={view} t={t} />}
-      <Banner view={view} t={t} remaining={remaining} locked={locked} />
+      <Banner view={view} t={t} remaining={remaining} locked={locked} act={act} />
 
       <div className="stage">
         {phase === 'intro' && <Intro view={view} t={t} />}
@@ -413,6 +440,7 @@ export function Game(props: Shared) {
       <CheerLayer view={view} />
       {phase === 'roundEnd' && <Confetti key={round?.n} pieces={50} />}
       <FlashOverlay flash={flash} />
+      {view.paused && <PauseScreen view={view} act={act} t={t} />}
       {menu && <Menu shared={props} onClose={() => setMenu(false)} />}
     </main>
   );

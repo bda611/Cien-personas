@@ -127,6 +127,7 @@ export interface View {
   turnTeam: Team | null;
   startedAt: number;
   deadline: number | null;
+  paused: { by: string; at: number } | null; // every clock stands still at `at`
   buzzAt: number | null; // when the buzzers unlock; null outside the face-off race
   teamNames: [string, string];
   scores: [number, number];
@@ -155,6 +156,8 @@ export type Action =
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'appeal'; i: number; slot: number }
   | { type: 'vote'; yes: boolean }
+  | { type: 'pause' }
+  | { type: 'resume' }
   | { type: 'leave' }
   | { type: 'remove'; pid: string };
 

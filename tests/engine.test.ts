@@ -50,7 +50,7 @@ class Sim {
     return this.say(getQuestion(this.g.round!.qid).answers[i].en);
   }
   buzz(team: Team) {
-    this.now += 3000;
+    this.now += 5000;
     return this.act(this.g.round!.reps[team]!, { type: 'buzz', turnId: this.g.turnId });
   }
   start() {
@@ -72,7 +72,7 @@ describe('face-off', () => {
     const s = new Sim([2, 2]);
     s.start();
     const turnId = s.g.turnId;
-    s.now += 2999;
+    s.now += 4999;
     expect(s.act('a1', { type: 'buzz', turnId })).toEqual({ ok: false, error: 'early' }); // time to read first
     s.now += 1;
     expect(s.act('b1', { type: 'buzz', turnId }).ok).toBe(true);

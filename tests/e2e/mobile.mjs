@@ -70,10 +70,15 @@ function everyAnswer(pairs) {
     if (other) other.textContent = b;
     if (tile.scrollHeight > Math.max(tile.clientHeight, box.height) + 1 || tile.scrollWidth > tile.clientWidth + 1) bad.push(`"${a} / ${b}" does not fit its tile`);
   }
+  // Two lines of question leave the least room; the longest questions take that much.
+  const question = document.querySelector('.question');
+  const asked = question.textContent;
+  question.textContent = 'Menciona algo que la gente siempre olvida al salir de casa.';
   const tiles = [...board.children].map((el) => el.getBoundingClientRect());
   const frame = board.getBoundingClientRect();
   if (tiles.some((a, i) => tiles.some((b, j) => i < j && a.bottom > b.top + 1 && b.bottom > a.top + 1 && a.right > b.left + 1 && b.right > a.left + 1))) bad.push('tiles overlap on an 8-answer board');
   if (tiles.some((r) => r.bottom > frame.bottom)) bad.push('an 8-answer board spills over its frame');
+  question.textContent = asked;
   [main.textContent, , main.className] = was;
   if (other) other.textContent = was[1];
   added.forEach((el) => el.remove());
@@ -199,7 +204,7 @@ async function playThrough(browser, size, errors, pages) {
   });
   await es.locator('.buzzer[data-locked]').tap({ force: true });
   await snap(es, '06a-locked');
-  check(await es.evaluate(() => window.focusedBy.length === 0 && !!document.querySelector('.buzzer')), `${size.name}: tapping the buzzer during the 3-second wait does nothing`);
+  check(await es.evaluate(() => window.focusedBy.length === 0 && !!document.querySelector('.buzzer')), `${size.name}: tapping the buzzer during the 5-second wait does nothing`);
   await es.locator('.buzzer:not([data-locked])').waitFor();
   await snap(es, '06-buzzer');
   // One size holds the button until the server has answered; the others tap quickly.
@@ -227,6 +232,18 @@ async function playThrough(browser, size, errors, pages) {
 
   const question = await es.locator('.question').textContent();
   const answers = answersFor({ es: question });
+  await es.locator('#answer').fill('a medias');
+  const clock = Number(await es.locator('.clock').textContent());
+  await es.locator('.banner .pause').tap();
+  await en.locator('.paused').waitFor();
+  await withKeyboard(es, false);
+  await en.waitForTimeout(2200);
+  await snap(en, '07b-paused');
+  await en.getByRole('button', { name: 'Resume' }).tap();
+  await es.locator('.paused').waitFor({ state: 'detached' });
+  const after = Number(await es.locator('.clock').textContent());
+  check(clock - after <= 1 && (await es.locator('#answer').inputValue()) === 'a medias', `${size.name}: pausing keeps the clock (${clock} s, then ${after} s) and the half-typed answer; the other phone resumed`);
+  await withKeyboard(es, true);
   await es.locator('#answer').fill(answers[0].en);
   await es.locator('#answer').press('Enter');
   await withKeyboard(es, false);
@@ -251,6 +268,8 @@ async function playThrough(browser, size, errors, pages) {
   await es.waitForTimeout(1900);
   for (const page of [es, en]) check((await page.locator('.guesses li').allTextContents()).join() === 'zzqxj', `${size.name}: the wrong guess stays listed (${page === es ? 'while typing' : 'while waiting'})`);
   await snap(es, '10-keyboard-answers');
+  const [clockBox, strike, pause] = await Promise.all(['.clock', '.strikes i.on', '.banner .pause'].map((s) => box(es, s)));
+  check(strike.x + strike.width <= clockBox.x && clockBox.x + clockBox.width <= pause.x + 1, `${size.name}: strikes, clock and pause button don't overlap while typing`);
   layout.push(...(await es.evaluate(everyAnswer, [])).map((x) => `typing: ${x}`));
   const typing = await Promise.all(['.clock', '.question', '.board', '.guesses', '#answer'].map((s) => inside(es, s, size.keyboard)));
   check(typing.every(Boolean), `${size.name}: everything still fits above the keyboard with a wrong guess listed`);
@@ -287,5 +306,5 @@ async function playThrough(browser, size, errors, pages) {
   await es.getByRole('button', { name: 'Menú' }).click();
   await snap(es, '13-menu');
   if (errors.length) throw new Error(`${size.name} browser errors:\n${errors.join('\n')}`);
-  check(true, `${size.name}: no horizontal scroll on 14 screens, no browser errors`);
+  check(true, `${size.name}: no horizontal scroll on 15 screens, no browser errors`);
 }

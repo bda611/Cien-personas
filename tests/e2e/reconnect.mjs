@@ -25,6 +25,18 @@ export async function reconnect() {
   check(fer.view.deadline === deadline && fer.view.turnId === turnId, 'the same clock is still running');
   check(fer.view.round.board.filter(Boolean).length === 1, 'the board is restored');
 
+  // A pause reaches phones on both servers; the clock picks up where it stopped.
+  await gus.act({ type: 'pause' });
+  await Promise.all([eva, fer].map((p) => p.until((v) => v.paused?.by === 'Gus', 'the pause')));
+  const left = deadline - fer.view.paused.at;
+  await sleep(2000);
+  check((await fer.act({ type: 'answer', turnId, text: 'zzqxj' })).error === 'paused', 'nobody can play during a pause');
+  const resumed = Date.now();
+  await eva.act({ type: 'resume' });
+  await Promise.all([fer, gus].map((p) => p.until((v) => !v.paused, 'the game to resume')));
+  check(Math.abs(fer.view.deadline - resumed - left) < 500 && fer.view.turnId === turnId, 'someone else resumes and the same time is left');
+  const newDeadline = fer.view.deadline;
+
   // Joining during a round: watch now, play next round.
   const hugo = new Phone('Hugo', 1, 'en', 0);
   await hugo.join(code);
@@ -35,7 +47,7 @@ export async function reconnect() {
   await eva.until((v) => v.players.find((p) => p.id === fer.seat.pid).online === false, 'Fer to show as offline', 27000);
   check(eva.view.turn === fer.seat.pid, 'the others see Fer offline while the clock runs');
   await eva.until((v) => v.turnId !== turnId, 'the turn to expire', 32000);
-  const late = Date.now() - deadline;
+  const late = Date.now() - newDeadline;
   check(eva.view.round.strikes === 1 && eva.view.events.at(-1).why === 'time', 'timeout counts as a strike');
   check(late >= 700 && late < 1800, `play moved on ${late} ms after zero (700 ms is network grace)`);
   check(eva.view.turn === eva.seat.pid, 'the next teammate is up');

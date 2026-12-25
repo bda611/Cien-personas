@@ -98,9 +98,10 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 
 ## Decisions where the spec was open
 
-- **Time to read:** the buzzers stay locked for 3 seconds after a question appears. The server enforces it.
+- **Time to read:** the buzzers stay locked for 5 seconds after a question appears. The server enforces it.
 - **Fast Money** lasts 40 seconds for the first player and 45 for the second (the spec said 20 and 25, which proved too short).
 - **After buzzing in** a player has 45 seconds to answer (the spec said 15). Turns and steals stay at 30.
+- **Pause:** anyone can pause during a game and anyone can resume. All clocks stop, and the question is covered so nobody gets extra time to think.
 - **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.
 - **Face-off:** if both miss, the same two players alternate. After three misses each, the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.

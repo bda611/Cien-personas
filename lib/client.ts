@@ -135,6 +135,8 @@ export function useRoom(code: string, seat: Seat | 'tv' | null) {
   const [view, setView] = useState<View | null>(null);
   const [status, setStatus] = useState<RoomStatus>('loading');
   const offset = useRef(-Infinity); // server clock minus phone clock
+  const frozen = useRef<number | null>(null);
+  frozen.current = view?.paused?.at ?? null;
 
   const accept = useCallback((next: View) => {
     // Network delay only ever makes the server look late, so the largest reading is the best one.
@@ -268,7 +270,7 @@ export function useRoom(code: string, seat: Seat | 'tv' | null) {
 
   const cheer = useCallback((k: number) => void post(`/api/rooms/${code}/cheer`, { pid, token, k }).catch(() => {}), [code, pid, token]);
   const linkFamily = useCallback((family: string | null) => post(`/api/rooms/${code}/family`, { pid, token, family }), [code, pid, token]);
-  const serverNow = useCallback(() => Date.now() + (Number.isFinite(offset.current) ? offset.current : 0), []);
+  const serverNow = useCallback(() => frozen.current ?? Date.now() + (Number.isFinite(offset.current) ? offset.current : 0), []);
   return { view, status, act, cheer, linkFamily, serverNow };
 }
 export type Act = ReturnType<typeof useRoom>['act'];

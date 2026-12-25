@@ -11,7 +11,7 @@ import {
 export const TIMES = {
   intro: 4500,
   buzz: 20000,
-  read: 3000, // buzzers stay locked this long after a question first appears
+  read: 5000, // buzzers stay locked this long after a question first appears
   face: 45000,
   choose: 15000,
   turn: 30000,
@@ -98,6 +98,7 @@ export interface Game {
   turn: string | null;
   startedAt: number;
   deadline: number | null;
+  paused: { by: string; at: number } | null;
   scores: [number, number];
   repIdx: [number, number];
   round: Round | null;
@@ -116,7 +117,7 @@ export interface Game {
 /** Fills in anything a room saved by an older version of the app doesn't have. */
 export function hydrate(json: string): Game {
   const g = {
-    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {}, ...JSON.parse(json),
+    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {}, paused: null, ...JSON.parse(json),
   } as Game;
   if (g.round) g.round = { ...g.round, rejects: g.round.rejects ?? [], paid: g.round.paid ?? [], appeal: g.round.appeal ?? null };
   return g;
@@ -160,7 +161,7 @@ export function createGame(code: string, avoid: unknown[], now: number): Game {
   return {
     code, v: 0, creator: '', teamNames: ['', ''], players: [],
     used: avoid.filter((id) => isQuestionId(id) || isFamilyId(id)).slice(-250) as string[],
-    phase: 'lobby', turnId: 0, turn: null, startedAt: now, deadline: null,
+    phase: 'lobby', turnId: 0, turn: null, startedAt: now, deadline: null, paused: null,
     scores: [0, 0], repIdx: [0, 0], round: null, fast: null, winner: null, events: [], seq: 0,
     settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {},
   };
@@ -174,6 +175,7 @@ function enter(g: Game, ctx: Ctx, phase: Phase, ms: number | null, turn: string 
   g.phase = phase;
   g.turn = turn;
   g.turnId++;
+  g.paused = null;
   g.startedAt = ctx.now;
   g.deadline = ms === null ? null : ctx.now + ms;
 }
@@ -479,7 +481,7 @@ const buzzAt = (g: Game) => (g.phase !== 'buzz' ? null : g.startedAt + (g.round!
 const ANSWER_PHASES: Phase[] = ['face', 'play', 'steal', 'fmPlay', 'buzz', 'choose'];
 
 export function isDue(g: Game, now: number): boolean {
-  if (g.deadline === null) return false;
+  if (g.deadline === null || g.paused) return false;
   return now >= g.deadline + (ANSWER_PHASES.includes(g.phase) ? GRACE : 0);
 }
 
@@ -574,8 +576,22 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
   const no = (error: string): ActionResult => ({ ok: false, error });
   const isHost = hostId(g, ctx.online) === pid || g.creator === pid;
   const r = g.round;
+  if (g.paused && !['resume', 'toLobby', 'teamName'].includes(a.type)) return no('paused');
 
   switch (a.type) {
+    case 'pause':
+      if (g.phase === 'lobby' || g.phase === 'over') return no('stale');
+      if (g.deadline !== null && ctx.now >= g.deadline) return no('late'); // too late to save this turn
+      g.paused = { by: me.name, at: ctx.now };
+      return ok;
+    case 'resume': {
+      if (!g.paused) return no('stale');
+      const lost = ctx.now - g.paused.at;
+      g.startedAt += lost;
+      if (g.deadline !== null) g.deadline += lost;
+      g.paused = null;
+      return ok;
+    }
     case 'start':
       if (!isHost || g.phase !== 'lobby') return no('stale');
       if (!teamIds(g, 0).length || (!together(g) && !teamIds(g, 1).length)) return no('teams');
@@ -724,7 +740,7 @@ export function viewFor(g: Game, pid: string, online: Set<string>, now: number, 
     v: g.v, now, code: g.code, you: pid, creator: g.creator,
     isHost: hostId(g, online) === pid || g.creator === pid,
     phase: g.phase, turnId: g.turnId, turn: g.turn, turnTeam: teamOf(g, g.turn),
-    startedAt: g.startedAt, deadline: g.deadline, buzzAt: buzzAt(g),
+    startedAt: g.startedAt, deadline: g.deadline, buzzAt: buzzAt(g), paused: g.paused,
     teamNames: g.teamNames, scores: g.scores,
     players: g.players.map((p) => ({ id: p.id, name: p.name, team: sideOf(g, p), online: online.has(p.id) })),
     round: r && {

@@ -104,7 +104,8 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
   const [taken, setTaken] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const current = queue[0];
-  useEffect(() => input.current?.focus({ preventScroll: true }), [current]);
+  const paused = !!view.paused;
+  useEffect(() => (paused ? input.current?.blur() : input.current?.focus({ preventScroll: true })), [current, paused]);
 
   const send = async () => {
     const value = text.trim();
@@ -114,9 +115,9 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
     setTaken(null);
     setQueue((q) => q.filter((i) => i !== index));
     const res = await act({ type: 'fmAnswer', turnId: view.turnId, index, text: value });
-    if (res.duplicate || res.error === 'network') {
+    if (res.duplicate || res.error === 'network' || res.error === 'paused') {
       if (res.duplicate) setTaken(index);
-      setText('');
+      setText(res.error === 'paused' ? value : '');
       setQueue((q) => [index, ...q.filter((i) => i !== index)]);
     }
   };

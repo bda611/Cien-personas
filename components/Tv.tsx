@@ -8,7 +8,7 @@ import { canSpeak, unlockVoice } from '@/lib/voice';
 import type { Lang, View } from '@/lib/types';
 import { CheerLayer, Confetti, LangPicker, Logo, PapelPicado, QR } from './bits';
 import { FastBoard, FastPick, FastPlay, FastReady } from './Fast';
-import { Banner, Board, FlashOverlay, Guesses, Intro, RoundStatus, Scores, useHappenings, useHost } from './Game';
+import { Banner, Board, FlashOverlay, Guesses, Intro, PauseScreen, RoundStatus, Scores, useHappenings, useHost } from './Game';
 import { Rosters, type Shared } from './Lobby';
 import { AppealPanel } from './Appeal';
 
@@ -79,6 +79,7 @@ function Screen({ code }: { code: string }) {
       {room.status === 'reconnecting' && <div className="reconnecting" role="status">{t('reconnecting')}</div>}
       <TvBar view={view} t={t} lang={lang} setLang={setLang} />
       {view.phase === 'lobby' ? <TvLobby shared={shared} /> : <TvGame shared={shared} />}
+      {view.paused && <PauseScreen view={view} t={t} />}
       <CheerLayer view={view} />
       {!loud && (
         <button className="tv-sound" onClick={() => { unlockAudio(); unlockVoice(); setLoud(true); }}>{t('tvStart')}</button>
