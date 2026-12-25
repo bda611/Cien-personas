@@ -396,7 +396,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
 .tv-bar .code-chip { font: 400 34px/1.2 var(--display); }
 .tv-tools { margin-left: auto; display: flex; gap: 10px; }
 .tv-tools .flag { width: 42px; height: 28px; }
-.tv-tools .btn { background: var(--stage-deep); color: var(--crema); }
+.tv-bar .btn { white-space: nowrap; }
+.tv-change { margin-left: -12px; }
+.tv-tools .btn, .tv-change { background: var(--stage-deep); color: var(--crema); }
 .tv-lobby { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 34vw) 1fr; gap: 4vw; align-items: center; }
 .tv-invite { justify-items: center; text-align: center; font-size: 26px; }
 .tv-invite h2 { font-size: 34px; }
@@ -455,6 +457,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
 .tv .xs svg { width: 24vh; }
 .tv .cheer-layer span { font-size: 11vh; }
 .tv .cheer-layer small { font-size: 3vh; }
+@media (max-width: 1100px) { .tv-bar { gap: 14px; } .tv-change { margin-left: -4px; } .tv-bar .btn { padding-inline: 10px; } }
 @media (max-height: 600px) { .tv .fast-rows li > small { display: none; } }
 .tv-sound { flex: none; align-self: center; border: 0; border-radius: 99px; background: var(--sol); color: var(--ink); font: 400 24px/1 var(--display); padding: 10px 30px; box-shadow: 0 6px 0 var(--sol-deep); }
 

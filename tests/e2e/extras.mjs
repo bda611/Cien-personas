@@ -223,6 +223,12 @@ export async function extras() {
     check((await totalShows(tv)) && (await totalShows(small)), 'and at the end');
     await snap(tv, 'tv-3-fast');
     await snap(small, 'tv-3b-small');
+    const next = await ana.post('/api/rooms', { name: 'Ana', team: 0 });
+    await small.getByRole('link', { name: 'Change code' }).click();
+    await small.getByLabel('Code').fill(next.code);
+    await small.getByRole('button', { name: 'Show the board' }).click();
+    await small.locator('.big-code', { hasText: next.code }).waitFor();
+    check(true, 'the TV can switch to a new game');
     await sleep(300);
     const done = await get(`/api/families/${id}`);
     check(done.games.length === 1 && done.games[0].together && done.games[0].players[0].join() === 'Ana,Bob', 'the finished game is in the family history');

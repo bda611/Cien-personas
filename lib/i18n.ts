@@ -196,6 +196,7 @@ const S = {
   tvTitle: { es: 'Ver en la tele', en: 'Show on a TV' },
   tvHelp: { es: 'Abre esta página en la tele o en una compu y escribe el código del juego.', en: 'Open this page on a TV or computer and type the game code.' },
   tvOpen: { es: 'Mostrar el tablero', en: 'Show the board' },
+  tvChange: { es: 'Cambiar código', en: 'Change code' },
   tvStart: { es: 'Toca o haz clic para activar el sonido', en: 'Tap or click to turn on the sound' },
   tvJoin: { es: 'Escanea para jugar', en: 'Scan to play' },
   tvLobby: { es: 'Esperando a la familia', en: 'Waiting for the family' },

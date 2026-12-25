@@ -98,6 +98,7 @@ function TvBar({ view, t, lang, setLang }: { view: View; t: T; lang: Lang; setLa
     <header className="tv-bar">
       <Logo small />
       <span className="code-chip" aria-label={t('code')}>{view.code}</span>
+      <a className="btn small tv-change" href="/tv">{t('tvChange')}</a>
       <span className="tv-tools">
         <button className="btn small" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t('switchLang')}><Flag lang={lang === 'es' ? 'en' : 'es'} /></button>
         {canSpeak() && <button className="btn small" aria-pressed={voice} onClick={() => { unlockVoice(); setVoice(!voice); }}>{t(voice ? 'voiceOn' : 'voiceOff')}</button>}

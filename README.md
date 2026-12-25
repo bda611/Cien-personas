@@ -30,7 +30,7 @@ Connecting the database sets these; you don't type them in.
 ## What you can do with it
 
 - **Play:** create a game, share the link or QR code, and start. The lobby's **Game settings** choose two teams or everyone together (for one to three people, or anyone who'd rather cooperate), 4 or 2 rounds, normal / relaxed / double answer time, and which questions to use.
-- **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board, plays the music and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound.
+- **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board, plays the music and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound. For another game, use **Change code** at the top.
 - **"That should count!"** At the end of a round, a team can pick one of its rejected answers and say which answer it meant. The other team votes, and more than half must agree. It waits until the round ends because it would otherwise reveal hidden answers. It doesn't cover sudden death.
 - **Fast Money review:** if the total is under 200 and an answer was rejected, the winning team gets 30 seconds to defend it the same way before the verdict. The other team votes. Each answer gets one try, and two players can't both be paid for the same answer.
 - **Reactions and voice:** six emoji while you wait, and an optional reading voice on each phone (in the menu).
