@@ -66,9 +66,9 @@ const SOUNDS = {
   correct: () => [1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.07, 0.7, 'sine', 0.5)),
   strike: () => {
     // Two clashing notes, high enough for a phone speaker to carry across a room.
-    hold(233, 0.9, 'sawtooth', 0.5);
-    hold(247, 0.9, 'square', 0.4);
-    hold(117, 0.9, 'sawtooth', 0.4);
+    hold(233, 0.8, 'sawtooth', 0.115);
+    hold(247, 0.8, 'square', 0.083);
+    hold(117, 0.8, 'sawtooth', 0.09);
   },
   buzz: () => {
     tone(620, 0, 0.1, 'square', 0.35);
@@ -83,8 +83,8 @@ const SOUNDS = {
   },
   fastZero: () => {
     for (let i = 0; i < 9; i++) tone(260 + i * 34, i * 0.075, 0.07, 'square', 0.14);
-    hold(233, 0.6, 'sawtooth', 0.45, 0.78);
-    hold(247, 0.6, 'square', 0.36, 0.78);
+    hold(233, 0.6, 'sawtooth', 0.12, 0.78);
+    hold(247, 0.6, 'square', 0.09, 0.78);
   },
   tick: () => tone(1250, 0, 0.05, 'square', 0.16),
   yourTurn: () => [784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle', 0.5)),

@@ -109,7 +109,8 @@ export function useMusicOn(view: View | null, tv = false): [boolean, (on: boolea
   const standard = tv || (!!view && view.you === view.creator);
   return [v === null ? standard : v === '1', useCallback((on: boolean) => set(on ? '1' : '0'), [set])];
 }
-const quieter = () => speaking() || sounding();
+/** How much of the music's volume to keep: little under a voice, more under a game sound. */
+const duck = () => (speaking() ? 0.25 : sounding() ? 0.6 : 1);
 /** Plays the background music that fits this moment of the game. With a TV on, phones leave it to the TV. */
 export function useMusic(view: View | null, tv = false) {
   const [on] = useMusicOn(view, tv);
@@ -121,8 +122,8 @@ export function useMusic(view: View | null, tv = false) {
     return () => document.removeEventListener('visibilitychange', check);
   }, []);
   const mood = view && on && !muted && !hidden && !view.paused && (tv || !view.tv) ? moodFor(view.phase) : null;
-  useEffect(() => setMusic(mood, audioOut, quieter), [mood]);
-  useEffect(() => () => setMusic(null, audioOut, quieter), []);
+  useEffect(() => setMusic(mood, audioOut, duck), [mood]);
+  useEffect(() => () => setMusic(null, audioOut, duck), []);
 }
 export const useSavedName = () => usePref('name');
 

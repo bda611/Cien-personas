@@ -111,7 +111,7 @@ let step = 0;
 let next = 0;
 
 /** What should be playing now (null is silence). `audio` gives the context once a tap has unlocked it. */
-export function setMusic(mood: Mood | null, audio: () => { ctx: AudioContext; out: AudioNode } | null, quieter: () => boolean) {
+export function setMusic(mood: Mood | null, audio: () => { ctx: AudioContext; out: AudioNode } | null, duck: () => number) {
   wanted = mood;
   if (!mood) {
     clearInterval(timer);
@@ -136,7 +136,7 @@ export function setMusic(mood: Mood | null, audio: () => { ctx: AudioContext; ou
       playing = wanted;
       next = 0;
     }
-    bus.gain.setTargetAtTime(quieter() ? LEVEL * 0.25 : LEVEL, ctx.currentTime, 0.15);
+    bus.gain.setTargetAtTime(LEVEL * duck(), ctx.currentTime, 0.15);
     if (next < ctx.currentTime) next = ctx.currentTime + 0.05; // first note, or the phone was asleep
     while (next < ctx.currentTime + 0.3) {
       if (wanted !== playing && step % 4 === 0) { // change on the beat
