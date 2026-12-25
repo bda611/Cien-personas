@@ -11,6 +11,7 @@ export interface Question {
   id: string;
   kind: 'main' | 'fast';
   mx: boolean;
+  us?: boolean;
   q: { es: string; en: string };
   answers: Answer[];
 }

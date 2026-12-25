@@ -15,6 +15,7 @@ describe('question pack', () => {
       const share = set.filter((q) => q.mx).length / set.length;
       expect(share).toBeGreaterThan(0.28);
       expect(share).toBeLessThan(0.42);
+      expect(set.filter((q) => q.us).length).toBeGreaterThanOrEqual(20);
     }
   });
 

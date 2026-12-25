@@ -184,7 +184,10 @@ function enter(g: Game, ctx: Ctx, phase: Phase, ms: number | null, turn: string 
   g.deadline = ms === null ? null : ctx.now + ms;
 }
 
-function pickQuestion(g: Game, ctx: Ctx, kind: 'main' | 'fast'): string {
+const groupOf = (q: Question) => (q.mx ? 'mx' : q.us ? 'us' : 'general');
+
+/** `had`: how many questions of this kind the current game has already drawn. */
+function pickQuestion(g: Game, ctx: Ctx, kind: 'main' | 'fast', had: number): string {
   const take = (id: string) => {
     g.used = [...g.used.filter((x) => x !== id), id];
     return id;
@@ -200,6 +203,13 @@ function pickQuestion(g: Game, ctx: Ctx, kind: 'main' | 'fast'): string {
     const forget = new Set(played.slice(0, Math.ceil(played.length / 2)));
     g.used = g.used.filter((id) => !forget.has(id));
     fresh = pool.filter((q) => forget.has(q.id));
+  }
+  // Every game mixes Mexican, American and general questions: draw first from a group it hasn't had yet.
+  const drawn = g.used.flatMap((id) => questions.filter((q) => q.id === id && q.kind === kind)).slice(had ? -had : Infinity).map(groupOf);
+  const missing = [...new Set(fresh.map(groupOf))].filter((x) => !drawn.includes(x));
+  if (missing.length) {
+    const next = missing[Math.floor(ctx.rng() * missing.length)];
+    fresh = fresh.filter((q) => groupOf(q) === next);
   }
   return take(fresh[Math.floor(ctx.rng() * fresh.length)].id);
 }
@@ -227,7 +237,7 @@ function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
   const solo = together(g);
   if (!rosters[0].length || (!solo && !rosters[1].length)) return enter(g, ctx, 'lobby', null);
   const reps = solo ? ([null, null] as [null, null]) : ([0, 1] as Team[]).map((t) => rosters[t][g.repIdx[t]++ % rosters[t].length]) as [string, string];
-  const qid = pickQuestion(g, ctx, 'main');
+  const qid = pickQuestion(g, ctx, 'main', n - 1);
   g.round = {
     n, sudden, qid, rosters, reps,
     mult: sudden ? 1 : multipliers(g)[n - 1],
@@ -422,7 +432,7 @@ function wonGame(g: Game, ctx: Ctx, team: Team) {
   g.winner = team;
   const blank = () => Array<FastAnswer | null>(FAST_QUESTIONS).fill(null);
   g.fast = {
-    qids: Array.from({ length: FAST_QUESTIONS }, () => pickQuestion(g, ctx, 'fast')),
+    qids: Array.from({ length: FAST_QUESTIONS }, (_, i) => pickQuestion(g, ctx, 'fast', i)),
     volunteers: [], players: [], turn: 0, answers: [blank(), blank()], step: 0, jackpot: null,
   };
   emit(g, { t: 'win', team });

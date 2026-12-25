@@ -87,6 +87,22 @@ describe('settings', () => {
       r.act('a1', { type: 'toLobby' });
     }
   });
+  it('every game mixes Mexican, American and general questions, in the rounds and in Fast Money', () => {
+    const r = new Room([1, 1]);
+    for (let game = 0; game < 10; game++) {
+      r.act('a1', { type: game ? 'rematch' : 'start' });
+      const ids: string[] = [];
+      while (r.g.phase !== 'fmPick') {
+        if (r.g.phase === 'intro') ids.push(r.g.round!.qid);
+        r.expire();
+      }
+      for (const set of [ids.slice(0, 4), r.g.fast!.qids]) {
+        const groups = set.map((id) => questions.find((q) => q.id === id)!).map((q) => (q.mx ? 'mx' : q.us ? 'us' : 'general'));
+        expect(new Set(groups).size).toBe(3);
+      }
+      r.until('over');
+    }
+  });
   it('family questions come first, never repeat within a game, and return in later games', () => {
     const r = new Room([1, 1], { topics: 'family' }, [own('f-aaaa1'), own('f-aaaa2')]);
     for (let game = 0; game < 3; game++) {

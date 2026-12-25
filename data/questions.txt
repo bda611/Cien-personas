@@ -3,6 +3,7 @@
 #
 #  ## main <id> [mx]     main-round question   (id must be unique; "mx" marks
 #  ## fast <id> [mx]     Fast Money question    Mexican culture & family life)
+#                         "us" in its place marks American culture
 #  ES: question in Mexican Spanish
 #  EN: question in English
 #  points | Spanish answer | English answer | sinónimos, en español | english, synonyms
@@ -1778,7 +1779,7 @@ EN: Name a gift kids don't like to get.
 6 | Jabón | Soap | jabones | bath set
 5 | Verduras | Vegetables | brócoli, verdura | broccoli, veggies
 
-## main halloween
+## main halloween us
 ES: Menciona algo que ves en Halloween.
 EN: Name something you see on Halloween.
 29 | Disfraces | Costumes | disfraz, niños disfrazados, máscaras | costume, kids in costumes, masks
@@ -2294,3 +2295,407 @@ EN: Name something you blow up with air.
 16 | Pelota | Ball | balón, balones | soccer ball, basketball, beach ball
 12 | Colchón inflable | Air mattress | colchón | air bed
 8 | Brincolín | Bounce house | castillo inflable | bouncy castle, jumper
+
+# ============================================================= CULTURA AMERICANA / AMERICAN CULTURE
+# ---------------------------------------------------------------- MAIN · USA
+
+## main thanksgiving-cena us
+ES: Menciona algo que se sirve en la cena de Acción de Gracias.
+EN: Name something served at Thanksgiving dinner.
+34 | Pavo | Turkey | guajolote, pavo al horno | roast turkey
+19 | Puré de papa | Mashed potatoes | puré, papas | potatoes, mashed potatoes and gravy
+16 | Relleno | Stuffing | relleno de pavo | dressing, turkey stuffing
+13 | Pay de calabaza | Pumpkin pie | pay | pie
+8 | Salsa de arándano | Cranberry sauce | arándanos | cranberries, cranberry
+6 | Macarrones con queso | Mac and cheese | macarrones | macaroni and cheese, macaroni
+4 | Elote | Corn | maíz, granos de elote | corn on the cob, creamed corn
+
+## main thanksgiving-hacer us
+ES: Menciona algo que hacen las familias el Día de Acción de Gracias, además de comer.
+EN: Besides eating, name something families do on Thanksgiving.
+31 | Ver fútbol americano | Watch football | futbol americano, ver el partido, ver la tele | football, watch the game, watch tv
+20 | Dar gracias | Give thanks | decir por qué dan gracias, agradecer, rezar | say what they're thankful for, be thankful, pray
+17 | Cocinar | Cook | preparar la comida, hornear, meter el pavo | make dinner, bake, cook the turkey
+14 | Dormir la siesta | Take a nap | siesta, dormir, dormirse | nap, sleep, fall asleep
+10 | Ver el desfile | Watch the parade | desfile, desfile de macy's | parade, macys parade
+8 | Irse de compras | Go shopping | compras, viernes negro, comprar ofertas | black friday, shopping, black friday shopping
+
+## main cuatro-julio us
+ES: Menciona algo que hace la gente el 4 de julio.
+EN: Name something people do on the Fourth of July.
+36 | Ver los cohetes | Watch fireworks | cohetes, fuegos artificiales, tronar cuetes, cuetes | fireworks, set off fireworks, light fireworks
+27 | Asar carne | Have a cookout | carne asada, parrillada, hacer hamburguesas, asar | barbecue, bbq, grill, grilling
+13 | Ir a nadar | Go swimming | nadar, alberca, playa, ir a la playa, ir al lago | swim, pool, beach, go to the lake, go to the beach
+10 | Ir a un desfile | Go to a parade | desfile, ver el desfile | parade, watch a parade
+8 | Vestirse de rojo, blanco y azul | Wear red, white and blue | ponerse los colores de la bandera, ropa de la bandera | dress in red white and blue, wear flag clothes
+6 | Poner la bandera | Put up a flag | bandera, colgar la bandera | flag, fly the flag, wave a flag
+
+## main super-bowl us
+ES: Menciona algo que no puede faltar en una fiesta del Super Bowl.
+EN: Name something you need for a Super Bowl party.
+29 | Alitas | Wings | alitas de pollo, alitas búfalo, boneless | chicken wings, buffalo wings, hot wings
+22 | Papitas con dip | Chips and dip | papitas, dip, guacamole, totopos, nachos | chips, dip, guacamole, nachos, salsa
+17 | Una tele grande | A big TV | tele, televisión, pantalla | tv, television, big screen
+14 | Cerveza y refrescos | Beer and soda | cerveza, refrescos, bebidas | beer, soda, drinks
+11 | Amigos | Friends | gente, familia, invitados | people, family, guests
+7 | Pizza | Pizza | pizzas | pizzas
+
+## main truco-trato us
+ES: Menciona algo que te dan cuando pides dulces en Halloween y no te gusta.
+EN: Name something disappointing to get while trick-or-treating.
+32 | Fruta | Fruit | manzana, naranja, pasas | apple, raisins, orange
+23 | Un cepillo de dientes | A toothbrush | cepillo de dientes | toothbrush
+17 | Nada | Nothing | no abren la puerta, ya no hay dulces, casa apagada | no candy, nobody answers, no one home, lights off
+12 | Dulces duros | Hard candy | caramelos, dulces de menta, dulces viejos | mints, butterscotch, old candy, stale candy
+9 | Monedas | Coins | centavos, dinero | pennies, money, change
+7 | Lápices | Pencils | lápiz | pencil
+
+## main prom us
+ES: Menciona algo que necesitas para el baile de graduación (prom).
+EN: Name something you need for prom.
+34 | Un vestido | A dress | vestido, vestido largo | dress, gown, prom dress
+21 | Un traje | A tuxedo | traje, esmoquin | tux, suit
+17 | Una pareja | A date | pareja, novio, novia, acompañante | date, boyfriend, girlfriend
+12 | Una limusina | A limo | limusina, transporte | limo, limousine, a ride
+9 | Flores | Flowers | ramillete, flor | corsage, boutonniere
+7 | Boletos | Tickets | boleto, entradas | ticket
+
+## main beisbol-estadio us
+ES: Menciona algo que comes o tomas en un partido de béisbol.
+EN: Name something you eat or drink at a baseball game.
+40 | Hot dog | Hot dog | jocho, salchicha, hot dogs | hot dogs, hotdog
+19 | Cacahuates | Peanuts | cacahuate | peanut
+15 | Nachos | Nachos | nachos con queso | nachos with cheese
+11 | Cerveza | Beer | chela, cerveza fría | cold beer
+9 | Refresco | Soda | coca, soda | coke, pop
+6 | Palomitas | Popcorn | palomitas de caramelo | cracker jack, caramel corn
+
+## main venta-garaje us
+ES: Menciona algo que venden en una venta de garaje (yarda).
+EN: Name something people sell at a yard sale.
+30 | Ropa | Clothes | ropa usada, ropa de bebé, zapatos | used clothes, baby clothes, shoes
+23 | Juguetes | Toys | juguete, juguetes viejos | toy, old toys
+18 | Muebles | Furniture | sillas, mesa, sofá, lámparas | chairs, table, couch, lamps
+12 | Libros | Books | libro | book
+10 | Trastes | Dishes | platos, vasos, tazas | plates, cups, glasses, mugs
+7 | Películas y discos | Movies and music | películas, discos, dvds | dvds, cds, records, movies
+
+## main cafeteria-escuela us
+ES: Menciona algo que sirven en la cafetería de una escuela americana.
+EN: Name something served in an American school cafeteria.
+36 | Pizza | Pizza | pizza cuadrada, pizzas | square pizza, pizza slice
+20 | Nuggets de pollo | Chicken nuggets | nuggets, pollo | nuggets, chicken, chicken tenders
+15 | Leche | Milk | leche con chocolate, cartón de leche | chocolate milk, milk carton
+12 | Hamburguesa | Hamburger | hamburguesas | burger, cheeseburger
+10 | Papas a la francesa | French fries | papas, papas fritas | fries
+7 | Fruta | Fruit | manzana, puré de manzana | apple, applesauce, fruit cup
+
+## main dia-nieve us
+ES: Menciona algo que hacen los niños cuando cancelan la escuela por nieve.
+EN: Name something kids do on a snow day.
+35 | Jugar en la nieve | Play in the snow | jugar afuera, muñeco de nieve, guerra de nieve | play outside, build a snowman, snowball fight
+22 | Dormir tarde | Sleep in | dormir, quedarse en la cama | sleep, stay in bed
+16 | Tomar chocolate caliente | Drink hot chocolate | chocolate caliente, chocolate | hot chocolate, hot cocoa, cocoa
+12 | Ver la tele | Watch TV | tele, ver películas, caricaturas | tv, watch movies, cartoons
+10 | Videojuegos | Play video games | jugar videojuegos | video games, gaming
+5 | Tirarse en trineo | Go sledding | trineo | sled, sledding
+
+## main viaje-carretera us
+ES: Menciona algo que haces en una parada durante un viaje por carretera.
+EN: Name something you do at a rest stop on a road trip.
+37 | Ir al baño | Use the bathroom | baño, hacer pipí | go to the bathroom, restroom, bathroom, pee
+23 | Echar gasolina | Get gas | gasolina, llenar el tanque | gas, fill up the tank
+18 | Comprar botana | Buy snacks | botana, comer, comprar comida, papitas | snacks, eat, get food, food
+11 | Estirar las piernas | Stretch your legs | estirarse, caminar | stretch, walk around
+7 | Sacar al perro | Walk the dog | perro, pasear al perro | let the dog out, dog
+4 | Cambiar de chofer | Switch drivers | cambiar de conductor, que maneje otro | change drivers, let someone else drive
+
+## main diner us
+ES: Menciona algo que pides en un restaurante americano de carretera (diner).
+EN: Name something you order at an American diner.
+29 | Hamburguesa con papas | Burger and fries | hamburguesa, papas | burger, cheeseburger, fries, hamburger
+22 | Hot cakes | Pancakes | panqueques | flapjacks, stack of pancakes
+17 | Café | Coffee | taza de café | cup of coffee
+14 | Huevos con tocino | Bacon and eggs | huevos, tocino, omelet | eggs, bacon, omelette
+11 | Malteada | Milkshake | malteadas, malteada de chocolate | shake, chocolate shake
+7 | Pay | Pie | pay de manzana, rebanada de pay | apple pie, slice of pie
+
+## main pelicula-highschool us
+ES: Menciona algo que siempre sale en las películas de high school americanas.
+EN: Name something you always see in American high school movies.
+26 | Porristas | Cheerleaders | porrista, animadoras | cheerleader
+22 | Lockers | Lockers | casilleros, locker, casillero | locker, hallway lockers
+18 | Jugadores de fútbol americano | Football players | futbolista, atletas, deportistas, partido de fútbol americano | jocks, football game, athletes, quarterback
+14 | El baile de graduación | Prom | baile, baile de graduación, prom | school dance, the dance
+11 | El bully | A bully | bully, los populares, niña mala | mean girls, popular kids, bullies
+9 | Un nerd | A nerd | nerd, ñoño, matado | nerds, geek
+
+## main pascua us
+ES: Menciona algo que relacionas con la Pascua (Easter).
+EN: Name something you connect with Easter.
+31 | Huevos | Eggs | huevos de colores, buscar huevos, cascarones | easter eggs, egg hunt, colored eggs
+26 | El conejo | The Easter Bunny | conejo, conejito, conejo de pascua | bunny, rabbit
+17 | Dulces | Candy | chocolate, chocolates, conejos de chocolate, gomitas | chocolate, chocolate bunny, jelly beans
+11 | Iglesia | Church | misa, ir a misa, jesús | jesus, mass
+9 | Canastas | Baskets | canasta | easter basket, basket
+6 | Ropa bonita | Dressy clothes | vestidos, vestido, ropa nueva | sunday best, easter dress, new clothes
+
+## main santa-noche us
+ES: Menciona algo que hacen los niños en Nochebuena para esperar a Santa.
+EN: Name something kids do on Christmas Eve to get ready for Santa.
+34 | Dejarle galletas | Leave cookies | galletas, hacer galletas | cookies, bake cookies, put out cookies
+23 | Dormirse temprano | Go to bed early | dormir, irse a dormir, acostarse | go to sleep, sleep, go to bed
+15 | Dejarle leche | Leave milk | leche, vaso de leche | milk, glass of milk
+12 | Colgar las botas | Hang stockings | botas, calcetines, botas navideñas | stockings, put up stockings
+10 | Escribirle una carta | Write a letter | carta, lista de regalos | letter to santa, wish list
+6 | Dejar comida a los renos | Feed the reindeer | zanahorias, comida para los renos | reindeer food, carrots
+
+## main feria-condado us
+ES: Menciona una comida típica de una feria americana.
+EN: Name a food you eat at a state fair.
+28 | Corn dog | Corn dog | banderilla, corn dogs, banderillas | corn dogs, corndog
+23 | Pastel de embudo | Funnel cake | funnel cake, churro americano | funnel cakes
+17 | Algodón de azúcar | Cotton candy | algodones, algodón | candy floss
+13 | Pierna de pavo | Turkey leg | piernas de pavo | giant turkey leg, turkey legs
+11 | Limonada | Lemonade | limonadas | fresh lemonade
+8 | Oreos fritas | Fried Oreos | oreos, oreo frita | deep fried oreos, fried oreo
+
+## main campamento-verano us
+ES: Menciona algo que hacen los niños en un campamento de verano.
+EN: Name something kids do at summer camp.
+26 | Nadar | Swim | ir al lago, alberca | swimming, go in the lake
+21 | Fogata | Sit around a campfire | fogatas, hacer una fogata | campfire, bonfire
+18 | Manualidades | Arts and crafts | hacer pulseras, pintar | crafts, make bracelets, paint
+15 | Caminatas | Go hiking | caminar, senderismo | hike, hikes, nature walk
+12 | Andar en canoa | Canoe | canoa, remar | canoeing, row a boat
+8 | Cantar canciones | Sing songs | cantar, canciones | sing, singing, camp songs
+
+## main dulceria-cine us
+ES: Menciona algo que compra la gente en la dulcería del cine.
+EN: Name something people buy at the movie theater snack bar.
+42 | Palomitas | Popcorn | palomitas con mantequilla | buttered popcorn
+22 | Refresco | Soda | coca, soda | coke, pop, drink
+15 | Dulces | Candy | chocolates, gomitas, m&ms | skittles, gummy bears, chocolate, m&ms
+10 | Nachos | Nachos | nachos con queso | nachos and cheese
+6 | Hot dog | Hot dog | jocho, hot dogs | hot dogs
+5 | Icee | Icee | raspado, slushie | slushie, slush
+
+## main graduacion-us us
+ES: Menciona algo que ves en una graduación de high school.
+EN: Name something you see at a high school graduation.
+32 | Togas y birretes | Caps and gowns | birrete, toga, birretes, gorro | cap, gown, cap and gown, graduation cap
+20 | Diplomas | Diplomas | diploma, papel | diploma, certificate
+17 | Familias llorando | Crying parents | papás llorando, familias, papás, mamás | parents, families, proud parents, family
+12 | Flores y globos | Flowers and balloons | flores, globos, ramo | flowers, balloons, leis
+11 | Discursos | Speeches | discurso, director | speech, valedictorian, principal
+8 | Fotos | Photos | fotógrafo, cámaras | pictures, cameras, photographer
+
+## main suburbio us
+ES: Menciona algo que ves en un vecindario americano.
+EN: Name something you see in an American neighborhood.
+27 | Jardines con pasto | Green lawns | pasto, jardines, jardín | lawn, grass, yards, front yard
+20 | Buzones | Mailboxes | buzón, correo | mailbox
+17 | Perros paseando | People walking dogs | perros, perro, gente con perros | dogs, dog, dog walkers
+15 | Banderas | Flags | bandera, bandera americana | american flag, flag
+12 | Niños en bicicleta | Kids on bikes | niños, niños jugando, bicicletas | kids playing, kids, bikes
+9 | Canastas de básquetbol | Basketball hoops | canasta, aro de básquetbol | basketball hoop, hoop
+
+# ------------------------------------------------------- FAST MONEY · USA
+
+## fast estado-usa us
+ES: Menciona un estado de Estados Unidos.
+EN: Name a U.S. state.
+30 | California | California | cali | cali
+25 | Texas | Texas | tejas | tx
+16 | Florida | Florida | la florida | fl
+14 | Nueva York | New York | estado de nueva york | new york state
+8 | Arizona | Arizona | az | az
+7 | Hawái | Hawaii | hawaii, islas de hawái | hawaiian islands
+
+## fast ciudad-usa us
+ES: Menciona una ciudad de Estados Unidos.
+EN: Name a city in the United States.
+28 | Nueva York | New York | ny, nyc, manhattan | nyc, new york city, manhattan
+25 | Los Ángeles | Los Angeles | la, l a | la, l a
+16 | Chicago | Chicago | chicago illinois | the windy city, chi town
+12 | Houston | Houston | houston texas | houston texas
+10 | Las Vegas | Las Vegas | vegas | vegas, sin city
+9 | Miami | Miami | miami beach | miami beach
+
+## fast lugar-usa us
+ES: Menciona un lugar famoso de Estados Unidos.
+EN: Name a famous American landmark.
+35 | Estatua de la Libertad | Statue of Liberty | la estatua de la libertad | lady liberty
+20 | Gran Cañón | Grand Canyon | cañón del colorado | the canyon
+15 | La Casa Blanca | The White House | casa blanca | white house
+12 | Puente Golden Gate | Golden Gate Bridge | golden gate, puente de san francisco | golden gate
+10 | Monte Rushmore | Mount Rushmore | rushmore, las caras de los presidentes | rushmore, presidents heads
+8 | Letrero de Hollywood | Hollywood sign | hollywood, letras de hollywood | hollywood
+
+## fast presidente us
+ES: Menciona un presidente famoso de la historia de Estados Unidos.
+EN: Name a famous U.S. president from history.
+36 | Abraham Lincoln | Abraham Lincoln | lincoln | lincoln, abe lincoln
+33 | George Washington | George Washington | washington | washington
+12 | John F. Kennedy | John F. Kennedy | kennedy, jfk | kennedy, jfk
+10 | Thomas Jefferson | Thomas Jefferson | jefferson | jefferson
+9 | Theodore Roosevelt | Theodore Roosevelt | roosevelt, teddy roosevelt | roosevelt, teddy roosevelt, fdr
+
+## fast rojo-blanco-azul us
+ES: Menciona algo que lleva los colores rojo, blanco y azul.
+EN: Name something that's red, white and blue.
+52 | La bandera americana | The American flag | bandera, bandera de estados unidos | flag, us flag, american flag
+16 | Cohetes | Fireworks | fuegos artificiales, cuetes | firecrackers
+11 | Una paleta | A popsicle | paleta, paleta de hielo | bomb pop, popsicle, ice pop
+8 | Capitán América | Captain America | capitan america | cap america
+7 | Pepsi | Pepsi | lata de pepsi | pepsi can
+6 | El tío Sam | Uncle Sam | tío sam | uncle sams hat
+
+## fast comida-rapida us
+ES: Menciona un restaurante de comida rápida.
+EN: Name a fast-food restaurant.
+43 | McDonald's | McDonald's | mcdonalds, mac donalds | mickey ds, mcdonalds
+16 | Burger King | Burger King | burguer king | bk
+13 | Taco Bell | Taco Bell | tacobell | tacobell
+11 | Wendy's | Wendy's | wendys | wendys
+9 | Subway | Subway | subways | subways
+8 | Chick-fil-A | Chick-fil-A | chick fil a, chickfila | chickfila, chick fil a
+
+## fast pay-sabor us
+ES: Menciona un sabor de pay.
+EN: Name a flavor of pie.
+38 | Manzana | Apple | pay de manzana | apple pie
+22 | Calabaza | Pumpkin | pay de calabaza | pumpkin pie
+13 | Cereza | Cherry | cerezas | cherries
+11 | Limón | Key lime | pay de limón | lime, lemon, key lime pie
+9 | Nuez | Pecan | pay de nuez | pecan pie
+7 | Crema de chocolate | Chocolate cream | chocolate | chocolate, chocolate pie
+
+## fast hamburguesa-pone us
+ES: Menciona algo que le pones a una hamburguesa.
+EN: Name something you put on a hamburger.
+28 | Queso | Cheese | queso amarillo | american cheese, cheddar
+21 | Cátsup | Ketchup | salsa cátsup, ketchup | catsup
+17 | Lechuga | Lettuce | hoja de lechuga | lettuce leaf
+14 | Tomate | Tomato | jitomate | tomatoes, tomato slice
+11 | Pepinillos | Pickles | pepinillo | pickle, pickle slices
+9 | Cebolla | Onion | cebolla asada | onions, grilled onions
+
+## fast malteada-sabor us
+ES: Menciona un sabor de malteada.
+EN: Name a milkshake flavor.
+42 | Chocolate | Chocolate | malteada de chocolate | chocolate shake
+24 | Vainilla | Vanilla | malteada de vainilla | vanilla shake
+18 | Fresa | Strawberry | fresas | strawberry shake
+10 | Galletas con crema | Cookies and cream | oreo, galleta oreo | oreo
+6 | Plátano | Banana | plátanos | banana shake
+
+## fast mascota-equipo us
+ES: Menciona un animal que es la mascota de un equipo americano.
+EN: Name an animal that's an American team mascot.
+27 | Águila | Eagle | águilas | eagles
+21 | Oso | Bear | osos, osezno | bears, cub, cubs
+18 | León | Lion | leones | lions
+14 | Tigre | Tiger | tigres | tigers
+11 | Toro | Bull | toros | bulls, longhorn
+9 | Bulldog | Bulldog | perro, bulldogs | bulldogs, dog
+
+## fast deporte-usa us
+ES: Menciona el deporte más popular en Estados Unidos.
+EN: Name one of America's most popular sports.
+41 | Fútbol americano | Football | americano, nfl | american football, nfl
+24 | Básquetbol | Basketball | básquet, nba | nba, hoops
+19 | Béisbol | Baseball | beisbol, beis | mlb
+8 | Fútbol | Soccer | fut, futbol soccer | mls
+5 | Hockey | Hockey | hockey sobre hielo | ice hockey, nhl
+3 | Lucha | Wrestling | lucha libre, wwe | wwe, pro wrestling
+
+## fast fogata-comida us
+ES: Menciona algo que cocinas en una fogata.
+EN: Name something you cook over a campfire.
+45 | Bombones | Marshmallows | malvaviscos, bombón, s'mores | s'mores, marshmallow, smores
+28 | Salchichas | Hot dogs | salchicha, hot dogs | hot dog, sausages
+10 | Elote | Corn | elotes | corn on the cob
+7 | Pescado | Fish | trucha | trout
+6 | Carne | Steak | bistec | meat, burgers
+4 | Papas | Potatoes | papa | potato
+
+## fast dulce-halloween us
+ES: Menciona un dulce o chocolate popular de Halloween.
+EN: Name a popular Halloween candy.
+28 | Snickers | Snickers | esnickers | snickers bar
+22 | Reese's | Reese's | reeses, chocolate de cacahuate | peanut butter cups, reeses
+17 | M&M's | M&M's | emanems, m y m | m and ms, mms
+14 | Skittles | Skittles | eskitls | skittle
+11 | Kit Kat | Kit Kat | kitkat | kitkat, kit kat bar
+8 | Dulce de maíz | Candy corn | caramelo de maíz | candycorn
+
+## fast feriado-usa us
+ES: Menciona un día festivo que se celebra en Estados Unidos.
+EN: Name a holiday Americans celebrate.
+29 | Navidad | Christmas | nochebuena | christmas day, xmas
+23 | 4 de julio | Fourth of July | cuatro de julio, día de la independencia | independence day, july 4th, 4th of july
+21 | Acción de Gracias | Thanksgiving | día de acción de gracias, thanksgiving, día del pavo | thanksgiving day, turkey day
+14 | Halloween | Halloween | noche de brujas | all hallows eve
+7 | San Valentín | Valentine's Day | día de san valentín, día del amor y la amistad | valentines
+6 | Pascua | Easter | domingo de pascua, easter | easter sunday
+
+## fast crema-cacahuate us
+ES: Menciona algo que comes con crema de cacahuate.
+EN: Name something you eat with peanut butter.
+41 | Mermelada | Jelly | jalea | jam, grape jelly
+21 | Pan | Bread | pan tostado, sándwich | toast, sandwich
+14 | Plátano | Banana | plátanos | bananas
+11 | Manzana | Apple | manzanas | apples, apple slices
+7 | Galletas | Crackers | galletas saladas | ritz crackers
+6 | Apio | Celery | tallos de apio | celery sticks, ants on a log
+
+## fast salon-americano us
+ES: Menciona algo que ves en un salón de clases americano.
+EN: Name something in an American classroom.
+31 | Pupitres | Desks | escritorios, mesabancos | desk
+22 | Pizarrón | Whiteboard | pizarra, pintarrón | chalkboard, blackboard, board
+16 | La bandera | The flag | bandera, bandera americana | flag, american flag
+13 | Libros | Books | libro | book, textbooks
+10 | Computadoras | Computers | computadora, laptops | laptops, chromebooks, computer
+8 | Un reloj | A clock | reloj | clock
+
+## fast pedir-ventanilla us
+ES: Menciona algo que pides en el autoservicio (drive-thru).
+EN: Name something you order at a drive-thru.
+34 | Hamburguesa | Hamburger | hamburguesas, hamburguesa con queso | burger, cheeseburger, big mac
+26 | Papas | Fries | papas a la francesa, papas fritas | french fries
+16 | Refresco | Soda | coca, soda | coke, drink, pop
+11 | Nuggets | Chicken nuggets | nuggets de pollo | nuggets
+8 | Café | Coffee | café helado | iced coffee, latte
+5 | Helado | Ice cream | cono | mcflurry, ice cream cone
+
+## fast parque-tema us
+ES: Menciona algo que ves en un parque como Disneylandia.
+EN: Name something you see at a park like Disneyland.
+31 | Mickey Mouse | Mickey Mouse | mickey, minnie | mickey, minnie mouse
+22 | Juegos mecánicos | Rides | montaña rusa, juegos | roller coaster, roller coasters
+19 | Filas largas | Long lines | filas, mucha gente | lines, crowds, people
+14 | El castillo | The castle | castillo, castillo de cenicienta | castle, cinderellas castle
+8 | Princesas | Princesses | princesa | princess, cinderella
+6 | Fuegos artificiales | Fireworks | cohetes | firework show
+
+## fast tradicion-verano us
+ES: Menciona algo que hacen los niños americanos en verano.
+EN: Name something American kids do in the summer.
+35 | Nadar | Swim | ir a la alberca, alberca, ir a la playa | swimming, go to the pool, go to the beach
+19 | Ir de campamento | Go to camp | campamento, acampar | summer camp, camp, camping
+16 | Andar en bicicleta | Ride bikes | bicicleta, bici | bike, ride a bike
+12 | Dormir tarde | Sleep in | dormir, desvelarse | sleep, stay up late
+10 | Comer helado | Eat ice cream | helado, paletas | ice cream, popsicles
+8 | Vender limonada | Sell lemonade | limonada, puesto de limonada | lemonade stand, lemonade
+
+## fast desayuno-americano us
+ES: Menciona algo de un desayuno americano grande.
+EN: Name something in a big American breakfast.
+29 | Huevos | Eggs | huevo, huevos revueltos | scrambled eggs, egg, fried eggs
+25 | Tocino | Bacon | tocinos | bacon strips
+19 | Hot cakes | Pancakes | panqueques | pancake, flapjacks
+11 | Salchicha | Sausage | salchichas | sausage links, sausages
+9 | Papas ralladas | Hash browns | papas, papas doradas | hash brown, potatoes
+7 | Pan tostado | Toast | pan | bread

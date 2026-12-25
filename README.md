@@ -51,7 +51,7 @@ EN: Name something you find in a kitchen.
 …
 ```
 
-- `## main <id>` is a main-round question, `## fast <id>` a Fast Money question. The id must be unique. Add `mx` after it for Mexican culture and family life.
+- `## main <id>` is a main-round question, `## fast <id>` a Fast Money question. The id must be unique. Add `mx` after it for Mexican culture and family life, or `us` for American culture; every game mixes both with general questions.
 - Each answer is `points | Spanish | English | Spanish synonyms | English synonyms`.
 - 5 to 8 answers, most points first, adding up to exactly 100, with at least one synonym in each language.
 - A synonym must *be* the answer: another name for it or a kind of it ("salsa verde" for Salsa), never something merely related. Cucumber is not cantaloupe.
@@ -62,7 +62,7 @@ This repository is public, so a curious player could read the answers here. Make
 
 If something is off, the build stops, says which line to fix, and the live game stays as it was. To check it yourself: `npm run questions`.
 
-The pack has 120 main questions and 99 Fast Money questions, about a third of each on Mexican culture. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
+The pack has 140 main questions and 119 Fast Money questions: about 30% on Mexican culture, 15% on American culture and the rest general. The "Everything" setting draws from all three in every full game, and "General" leaves out only the Mexican ones. All of them, and their point values, were written for this game. No survey was actually taken, but your family's survey shifts the points: once five people have named an answer on the board, their votes are blended with the original points (which weigh as much as 12 votes).
 
 ## How it works
 

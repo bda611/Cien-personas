@@ -13,7 +13,8 @@ export function parseQuestions(text, collisionKey) {
       const [kind, id, tag] = line.slice(3).trim().split(/\s+/);
       if (kind !== 'main' && kind !== 'fast') return fail(n, `question type must be "main" or "fast", got "${kind}"`);
       if (!id) return fail(n, 'missing question id');
-      q = { id, kind, mx: tag === 'mx', q: { es: '', en: '' }, answers: [], line: n };
+      if (tag && tag !== 'mx' && tag !== 'us') fail(n, `the word after the id must be "mx" or "us", got "${tag}"`);
+      q = { id, kind, mx: tag === 'mx', us: tag === 'us', q: { es: '', en: '' }, answers: [], line: n };
       questions.push(q);
     } else if (!line || line.startsWith('#')) {
       return;
