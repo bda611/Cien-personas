@@ -17,6 +17,14 @@ export async function extras() {
     // Records what the spoken host is asked to say; the test browser has no voices.
     await ctx.addInitScript(() => {
       window.spoken = [];
+      window.notes = 0;
+      window.buzzers = 0; // the wrong-answer buzzer is the only sound at 233 Hz
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...a) {
+        window.notes++;
+        if (this.frequency.value === 233) window.buzzers++;
+        return start.apply(this, a);
+      };
       const real = window.speechSynthesis?.speak?.bind(window.speechSynthesis);
       if (real) window.speechSynthesis.speak = (u) => void window.spoken.push([u.lang, u.text]);
     });
@@ -93,17 +101,40 @@ export async function extras() {
     const tv = await open(`/tv/${made.code}`, 1, 'es', { width: 1280, height: 720 });
     await tv.getByText('Escanea para jugar').waitFor();
     await tv.locator('.tv-sound').click();
+    // A second, small TV that nobody has clicked: its bottom part may be cut off.
+    const small = await open(`/tv/${made.code}`, 0, 'en', { width: 960, height: 500 });
+    await small.locator('.tv-sound').waitFor();
+    const totalShows = (page) => page.evaluate(() => {
+      const el = document.querySelector('.fast-total'), r = el?.getBoundingClientRect();
+      return !!r && r.top > 0 && r.bottom < innerHeight / 2 && /of 200|de 200/.test(el.textContent)
+        && el.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
+    });
+    const notes = async (page) => {
+      await sleep(700); // let what was already scheduled run out
+      const before = await page.evaluate(() => window.notes);
+      await sleep(1000);
+      return (await page.evaluate(() => window.notes)) - before;
+    };
+    check((await notes(tv)) > 5, 'music plays on the TV');
+    await tv.getByRole('button', { name: 'Música: sí' }).click();
+    check((await notes(tv)) === 0, 'the music button silences it');
+    await tv.getByRole('button', { name: 'Música: no' }).click();
+    check((await notes(tv)) > 5, 'and brings it back');
     await snap(tv, 'tv-1-lobby');
     await ana.until((v) => v.tv, 'the TV to be noticed');
     check((await bob.act({ type: 'settings', patch: { topics: 'family' } })).ok === false, 'only the creator changes the settings');
     await ana.act({ type: 'settings', patch: { topics: 'family', length: 'short', pace: 'slow' } });
     await ana.act({ type: 'start' });
+    await tv.getByText('¡Vamos a jugar!').waitFor();
+    await sleep(700);
+    await snap(tv, 'tv-1b-vamos');
     const buzz = await ana.until((v) => v.phase === 'buzz', 'buzz');
     const mine = (await get(`/api/families/${id}`)).questions;
     const board = () => mine.find((q) => q.q.es === ana.view.round.question.es).answers;
     check(!!board(), `the family's own question comes up: ${buzz.round.question.es}`);
     await tv.waitForFunction((q) => window.spoken.some(([l, s]) => l === 'es-MX' && s === q), buzz.round.question.es);
     check(true, 'the TV reads the question out loud');
+    check((await tv.evaluate(() => window.spoken.filter(([l, s]) => l === 'es-MX' && s === '¡Vamos a jugar!').length)) === 1, 'the TV says "¡Vamos a jugar!" once');
 
     // Ana scores the top answer, then misses three times; Bob's steal misses too.
     await ana.buzz();
@@ -113,9 +144,13 @@ export async function extras() {
     await tv.waitForFunction(() => document.querySelectorAll('.tile.open').length === 1);
     await sleep(2100);
     await snap(tv, 'tv-2-board');
+    await snap(small, 'tv-2-small');
+    check((await tv.evaluate(() => window.buzzers)) === 0, 'no buzzer for a right answer');
     for (const w of ['zzqxj', 'el resfriadol', 'zzqxk']) await ana.answer(w);
     await bob.until((v) => v.phase === 'steal' && v.turn === bob.seat.pid, 'steal');
     await tv.locator('.xs').waitFor();
+    await tv.waitForFunction(() => window.buzzers === 3);
+    check(true, 'every wrong answer sounds the buzzer');
     await tv.locator('.guesses li').nth(2).waitFor();
     await sleep(2100);
     await snap(tv, 'tv-2b-steal');
@@ -169,10 +204,15 @@ export async function extras() {
       await Promise.all([ana, bob].map((x) => x.until((v) => v.v >= me.view.v, 'same version')));
     }
     await tv.locator('.fast-board').waitFor();
+    await small.locator('.fast-board').waitFor();
+    await sleep(300);
+    check((await totalShows(tv)) && (await totalShows(small)), 'the TV shows the Fast Money total out of 200 during the reveal');
+    await snap(small, 'tv-3a-small');
     await ana.until((v) => v.phase === 'fmReview', 'the Fast Money review');
     await ana.act({ type: 'appeal', i: ana.view.fast.review.rejects[0].cell, slot: 2 });
     await tv.locator('.appeal').waitFor();
     await snap(tv, 'tv-3-review');
+    check((await totalShows(tv)) && (await totalShows(small)), 'and during a vote');
     await ana.until((v) => v.fast.review?.appeal, 'the vote');
     const voter = ana.view.fast.review.rejects[0].pid === ana.seat.pid ? bob : ana;
     await voter.act({ type: 'vote', yes: false });
@@ -180,7 +220,9 @@ export async function extras() {
     await ana.act({ type: 'next' });
     await ana.until((v) => v.phase === 'over', 'the end');
     await sleep(500);
+    check((await totalShows(tv)) && (await totalShows(small)), 'and at the end');
     await snap(tv, 'tv-3-fast');
+    await snap(small, 'tv-3b-small');
     await sleep(300);
     const done = await get(`/api/families/${id}`);
     check(done.games.length === 1 && done.games[0].together && done.games[0].players[0].join() === 'Ana,Bob', 'the finished game is in the family history');

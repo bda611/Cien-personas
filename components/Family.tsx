@@ -328,7 +328,7 @@ function History({ games, t, lang }: { games: GameRecord[]; t: T; lang: Lang }) 
         {games.slice(0, 10).map((g) => (
           <li key={g.at}>
             <span>
-              {g.together ? `${t('everyone')} ${g.scores[0]}` : [0, 1].map((i) => `${teamName(t, g.teamNames, i as 0 | 1)} ${g.scores[i]}`).join(', ')}
+              {g.together ? `${t('everyone')} ${g.scores[0]}` : [0, 1].map((i) => `${teamName(t, g.teamNames, i as 0 | 1, g.players[i])} ${g.scores[i]}`).join(', ')}
               <small>{day.format(g.at)}. {t('fastShort', { n: g.fast })}{g.jackpot && `. ${t('jackpot')}`}</small>
             </span>
           </li>

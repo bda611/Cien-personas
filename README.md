@@ -30,7 +30,7 @@ Connecting the database sets these; you don't type them in.
 ## What you can do with it
 
 - **Play:** create a game, share the link or QR code, and start. The lobby's **Game settings** choose two teams or everyone together (for one to three people, or anyone who'd rather cooperate), 4 or 2 rounds, normal / relaxed / double answer time, and which questions to use.
-- **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound.
+- **TV:** open `/tv` on a TV or laptop browser and type the room code. It shows the board, plays the music and reads the questions aloud; the phones buzz and type. Tap or click it once so the browser allows sound.
 - **"That should count!"** At the end of a round, a team can pick one of its rejected answers and say which answer it meant. The other team votes, and more than half must agree. It waits until the round ends because it would otherwise reveal hidden answers. It doesn't cover sudden death.
 - **Fast Money review:** if the total is under 200 and an answer was rejected, the winning team gets 30 seconds to defend it the same way before the verdict. The other team votes. Each answer gets one try, and two players can't both be paid for the same answer.
 - **Reactions and voice:** six emoji while you wait, and an optional reading voice on each phone (in the menu).
@@ -111,6 +111,10 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 - **Steal:** the stolen answer's points count toward the round.
 - **Ties** play a sudden-death face-off that decides the winner without adding points.
 - **Clock at zero:** whatever is typed is sent automatically, and the server allows 0.7 s for it to arrive.
+- **Music** is written for this game and synthesized in the browser, like the sounds. It plays on the TV or, without one, on the creator's phone, so phones in one room don't clash; anyone can switch it on or off for their own phone in the lobby or menu. It stops while paused and gets quieter under the reading voice.
+- **"¡Vamos a jugar!"** opens each game in Spanish, on a banner and spoken once by the device's own voice (by the TV if there is one, otherwise by each phone set to Spanish), even with question reading off. Mute silences it.
+- **Wrong answers buzz on every phone**, even when a TV is making the other sounds. On iPhones (iOS 16.4 or later) the game plays even with the silent switch on; use its own mute button.
+- **Teams go by their players' names** ("Ana y Bob") unless the creator types a team name in the lobby. Phones shorten four or more to "Ana, Bob y 2 más"; the TV lists everyone. "Team 1" and "Team 2" remain only where people pick a side, above the list of players.
 - **Nothing waits forever:** pass-or-play defaults to Play after 15 s, the next round starts after 30 s, and Fast Money picks its own players after 60 s if nobody confirms.
 - **Creator offline:** the longest-seated connected player gets the start, next and rematch buttons.
 - **Lost seat:** rejoining a started game with the same name as an offline player takes back that seat, for example when the link is reopened in another browser.

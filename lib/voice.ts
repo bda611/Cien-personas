@@ -15,18 +15,21 @@ function pickVoice(lang: Lang): SpeechSynthesisVoice | undefined {
   return undefined;
 }
 
-export function speak(text: string, lang: Lang) {
+/** `lively`: a shout rather than reading. `then`: wait for what is being said instead of cutting it off. */
+export function speak(text: string, lang: Lang, { lively = false, then = false } = {}) {
   const s = synth();
   if (!s || !text) return;
-  s.cancel();
+  if (!then) s.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === 'es' ? 'es-MX' : 'en-US';
   const voice = pickVoice(lang);
   if (voice) u.voice = voice;
-  u.rate = 1.02;
+  u.rate = lively ? 0.95 : 1.02;
+  u.pitch = lively ? 1.25 : 1;
   s.speak(u);
 }
 
+export const speaking = () => synth()?.speaking ?? false;
 export const hush = () => synth()?.cancel();
 
 /** iPhones only let a page speak after something was spoken from inside a tap. */

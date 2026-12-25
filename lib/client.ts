@@ -1,6 +1,9 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { moodFor, setMusic } from './music';
+import { audioOut, sounding } from './sound';
 import type { Action, ActionResult, Lang, View } from './types';
+import { speaking } from './voice';
 
 // ---------------------------------------------------------- saved on this phone
 
@@ -61,7 +64,7 @@ export function surveyPerson(): string {
   return id;
 }
 
-type PrefName = 'lang' | 'muted' | 'name' | 'voice' | 'tvVoice';
+type PrefName = 'lang' | 'muted' | 'name' | 'voice' | 'tvVoice' | 'music' | 'tvMusic';
 const prefListeners = new Set<() => void>();
 function usePref(name: PrefName): [string | null, (v: string) => void] {
   const value = useSyncExternalStore(
@@ -99,6 +102,27 @@ export function useMuted(): [boolean, (m: boolean) => void] {
 export function useVoice(tv = false): [boolean, (on: boolean) => void] {
   const [v, set] = usePref(tv ? 'tvVoice' : 'voice');
   return [v === null ? tv : v === '1', useCallback((on: boolean) => set(on ? '1' : '0'), [set])];
+}
+/** Several phones playing music out of step would be noise, so by default only the TV and the creator's phone do. */
+export function useMusicOn(view: View | null, tv = false): [boolean, (on: boolean) => void] {
+  const [v, set] = usePref(tv ? 'tvMusic' : 'music');
+  const standard = tv || (!!view && view.you === view.creator);
+  return [v === null ? standard : v === '1', useCallback((on: boolean) => set(on ? '1' : '0'), [set])];
+}
+const quieter = () => speaking() || sounding();
+/** Plays the background music that fits this moment of the game. With a TV on, phones leave it to the TV. */
+export function useMusic(view: View | null, tv = false) {
+  const [on] = useMusicOn(view, tv);
+  const [muted] = useMuted();
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const check = () => setHidden(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, []);
+  const mood = view && on && !muted && !hidden && !view.paused && (tv || !view.tv) ? moodFor(view.phase) : null;
+  useEffect(() => setMusic(mood, audioOut, quieter), [mood]);
+  useEffect(() => () => setMusic(null, audioOut, quieter), []);
 }
 export const useSavedName = () => usePref('name');
 

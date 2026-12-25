@@ -1,4 +1,4 @@
-import type { Lang, Team, Text } from './types';
+import type { Lang, Team, Text, View } from './types';
 
 // Every entry has both languages; the type makes a missing one a build error.
 const S = {
@@ -39,6 +39,9 @@ const S = {
   switchTeam: { es: 'Cambiarme a este equipo', en: 'Switch to this team' },
   teamNameLabel: { es: 'Nombre del equipo {n}', en: 'Team {n} name' },
   team: { es: 'Equipo {n}', en: 'Team {n}' },
+  and: { es: 'y', en: 'and' },
+  andI: { es: 'e', en: 'and' },
+  andMore: { es: 'y {n} más', en: 'and {n} more' },
   you: { es: 'tú', en: 'you' },
   offline: { es: 'sin conexión', en: 'offline' },
   remove: { es: 'Quitar a {name}', en: 'Remove {name}' },
@@ -101,11 +104,11 @@ const S = {
   dup: { es: 'Ya la dijeron: “{text}”', en: 'Already said: “{text}”' },
   timeUp: { es: 'Se acabó el tiempo', en: 'Time’s up' },
   plusPoints: { es: '+{n} puntos', en: '+{n} points' },
-  controlWon: { es: '{team} gana el control', en: '{team} wins control' },
-  choseplay: { es: '{team} decide jugar', en: '{team} chose to play' },
-  chosepass: { es: '{team} decide pasar', en: '{team} chose to pass' },
-  roundTo: { es: '{team} gana la ronda', en: '{team} wins the round' },
-  stolenBy: { es: '¡{team} se robó los puntos!', en: '{team} stole the points!' },
+  controlWon: { es: '{team} [gana|ganan] el control', en: '{team} [wins|win] control' },
+  choseplay: { es: '{team} [decide|deciden] jugar', en: '{team} chose to play' },
+  chosepass: { es: '{team} [decide|deciden] pasar', en: '{team} chose to pass' },
+  roundTo: { es: '{team} [gana|ganan] la ronda', en: '{team} [wins|win] the round' },
+  stolenBy: { es: '¡{team} se [robó|robaron] los puntos!', en: '{team} stole the points!' },
   defended: { es: 'No hubo robo: “{text}”', en: 'No steal: “{text}”' },
   bothLangs: { es: 'Las respuestas en los dos idiomas', en: 'The answers in both languages' },
   nextRound: { es: 'Siguiente ronda', en: 'Next round' },
@@ -113,7 +116,7 @@ const S = {
   nextAuto: { es: 'Sigue en {n} s', en: 'Continues in {n}s' },
 
   fastMoney: { es: 'Dinero Rápido', en: 'Fast Money' },
-  teamWins: { es: '¡Gana {team}!', en: '{team} wins!' },
+  teamWins: { es: '¡[Gana|Ganan] {team}!', en: '{team} [wins|win]!' },
   fmPickHelp: { es: 'Dos del equipo ganador juegan Dinero Rápido. Junten 200 puntos para el premio mayor.', en: 'Two winners play Fast Money. Reach 200 points together for the jackpot.' },
   volunteer: { es: '¡Yo juego!', en: 'I’ll play!' },
   unvolunteer: { es: 'Mejor no', en: 'Never mind' },
@@ -138,9 +141,9 @@ const S = {
   noAnswer: { es: 'Sin respuesta', en: 'No answer' },
   topAnswer: { es: 'La más popular', en: 'Top answer' },
   jackpot: { es: '¡Premio mayor!', en: 'Jackpot!' },
-  jackpotSub: { es: '{team} hizo {n} puntos', en: '{team} scored {n} points' },
+  jackpotSub: { es: '{team} [hizo|hicieron] {n} puntos', en: '{team} scored {n} points' },
   almost: { es: '¡Casi! {n} puntos', en: 'So close! {n} points' },
-  almostSub: { es: '{team} gana el juego. El premio mayor será la próxima.', en: '{team} wins the game. The jackpot can wait for next time.' },
+  almostSub: { es: '{team} [gana|ganan] el juego. El premio mayor será la próxima.', en: '{team} [wins|win] the game. The jackpot can wait for next time.' },
   rematch: { es: 'Revancha', en: 'Rematch' },
   changeTeams: { es: 'Cambiar equipos', en: 'Change teams' },
   waitHost: { es: '{name} puede empezar la revancha', en: '{name} can start a rematch' },
@@ -182,6 +185,10 @@ const S = {
   cancel: { es: 'Cancelar', en: 'Cancel' },
 
   cheer: { es: 'Mandar reacción {e}', en: 'Send reaction {e}' },
+  music: { es: 'Música de fondo', en: 'Background music' },
+  musicOn: { es: 'Música: sí', en: 'Music: on' },
+  musicOff: { es: 'Música: no', en: 'Music: off' },
+  musicTv: { es: 'Suena en la tele', en: 'Playing on the TV' },
   voice: { es: 'Leer las preguntas en voz alta', en: 'Read questions out loud' },
   voiceOn: { es: 'Voz: sí', en: 'Voice: on' },
   voiceOff: { es: 'Voz: no', en: 'Voice: off' },
@@ -281,10 +288,24 @@ export type Key = keyof typeof S;
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 
 export function translator(lang: Lang): T {
-  return (key, vars) => S[key][lang].replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''));
+  // [gana|ganan] picks the plural when `many` is set, for teams called by their players' names.
+  return (key, vars) =>
+    S[key][lang].replace(/\[(.*?)\|(.*?)\]/g, (_, one, more) => (vars?.many ? more : one)).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''));
 }
 
-export function teamName(t: T, names: [string, string], team: Team): string {
-  return names[team] || t('team', { n: team + 1 });
+/** What the creator called the team; otherwise its players: "Ana", "Ana y Bob", "Ana, Bob y 2 más". */
+export function teamName(t: T, names: [string, string], team: Team, players: string[], all = false): string {
+  if (names[team] || !players.length) return names[team] || t('team', { n: team + 1 });
+  if (players.length > 3 && !all) return `${players.slice(0, 2).join(', ')} ${t('andMore', { n: players.length - 2 })}`;
+  const last = players[players.length - 1];
+  if (players.length === 1) return last;
+  // Spanish "y" becomes "e" before an i sound: "Ana e Irma".
+  return `${players.slice(0, -1).join(', ')} ${t(/^h?[ií](?![aeo])/i.test(last) ? 'andI' : 'and')} ${last}`;
 }
+const playersOf = (view: View, team: Team) => view.players.filter((p) => p.team === team).map((p) => p.name);
+export const nameOfTeam = (t: T, view: View, team: Team, all = false) => teamName(t, view.teamNames, team, playersOf(view, team), all);
+/** For sentences about a team. */
+export const teamVars = (t: T, view: View, team: Team) => ({
+  team: nameOfTeam(t, view, team), many: !view.teamNames[team] && playersOf(view, team).length > 1 ? 1 : 0,
+});
 export const strings: Record<string, Text> = S;

@@ -1,12 +1,12 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { useLang, useMounted, useMuted, useRemaining, buzzLock, useRoom, useVoice, useWakeLock } from '@/lib/client';
+import { useLang, useMounted, useMusic, useMusicOn, useMuted, useRemaining, buzzLock, useRoom, useVoice, useWakeLock } from '@/lib/client';
 import { translator, type T } from '@/lib/i18n';
 import { setMuted, unlockAudio } from '@/lib/sound';
 import { canSpeak, unlockVoice } from '@/lib/voice';
 import type { Lang, View } from '@/lib/types';
-import { CheerLayer, Confetti, LangPicker, Logo, PapelPicado, QR } from './bits';
+import { CheerLayer, Confetti, Flag, LangPicker, Logo, PapelPicado, QR } from './bits';
 import { FastBoard, FastPick, FastPlay, FastReady } from './Fast';
 import { Banner, Board, FlashOverlay, Guesses, Intro, PauseScreen, RoundStatus, Scores, useHappenings, useHost } from './Game';
 import { Rosters, type Shared } from './Lobby';
@@ -55,6 +55,7 @@ function Screen({ code }: { code: string }) {
   const [lang, setLang] = useLang();
   const t = useMemo(() => translator(lang), [lang]);
   const room = useRoom(code, 'tv');
+  useMusic(room.view, true);
   const [loud, setLoud] = useState(false);
   useWakeLock();
   if (room.status === 'missing' || room.status === 'setup') {
@@ -78,12 +79,12 @@ function Screen({ code }: { code: string }) {
     <main className="tv" data-phase={view.phase}>
       {room.status === 'reconnecting' && <div className="reconnecting" role="status">{t('reconnecting')}</div>}
       <TvBar view={view} t={t} lang={lang} setLang={setLang} />
-      {view.phase === 'lobby' ? <TvLobby shared={shared} /> : <TvGame shared={shared} />}
-      {view.paused && <PauseScreen view={view} t={t} />}
-      <CheerLayer view={view} />
       {!loud && (
         <button className="tv-sound" onClick={() => { unlockAudio(); unlockVoice(); setLoud(true); }}>{t('tvStart')}</button>
       )}
+      {view.phase === 'lobby' ? <TvLobby shared={shared} /> : <TvGame shared={shared} />}
+      {view.paused && <PauseScreen view={view} t={t} />}
+      <CheerLayer view={view} />
     </main>
   );
 }
@@ -91,14 +92,16 @@ function Screen({ code }: { code: string }) {
 function TvBar({ view, t, lang, setLang }: { view: View; t: T; lang: Lang; setLang: (l: Lang) => void }) {
   const [muted, saveMuted] = useMuted();
   const [voice, setVoice] = useVoice(true);
+  const [music, setMusicOn] = useMusicOn(view, true);
   useEffect(() => setMuted(muted), [muted]);
   return (
     <header className="tv-bar">
       <Logo small />
       <span className="code-chip" aria-label={t('code')}>{view.code}</span>
       <span className="tv-tools">
-        <button className="btn small" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>{lang === 'es' ? 'English' : 'Español'}</button>
+        <button className="btn small" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t('switchLang')}><Flag lang={lang === 'es' ? 'en' : 'es'} /></button>
         {canSpeak() && <button className="btn small" aria-pressed={voice} onClick={() => { unlockVoice(); setVoice(!voice); }}>{t(voice ? 'voiceOn' : 'voiceOff')}</button>}
+        <button className="btn small" aria-pressed={music} onClick={() => { unlockAudio(); setMusicOn(!music); }}>{t(music ? 'musicOn' : 'musicOff')}</button>
         <button className="btn small" aria-pressed={!muted} onClick={() => { unlockAudio(); saveMuted(!muted); }}>{t(muted ? 'soundOff' : 'soundOn')}</button>
       </span>
     </header>
@@ -127,18 +130,19 @@ function TvGame({ shared }: { shared: Shared }) {
   const { view, t, lang, serverNow } = shared;
   const { phase, round } = view;
   const [voice] = useVoice(true);
+  const [muted] = useMuted();
   const remaining = useRemaining(view.deadline, serverNow);
   const locked = buzzLock(view.buzzAt, serverNow);
   const flash = useHappenings(view, t, true);
-  useHost(view, t, lang, voice);
+  useHost(view, t, lang, voice, !muted);
   const fast = phase.startsWith('fm') || phase === 'over';
   const ended = phase === 'reveal' || phase === 'roundEnd';
   return (
     <div className="tv-game">
-      {!fast && <Scores view={view} t={t} />}
+      {!fast && <Scores view={view} t={t} wide />}
       <Banner view={view} t={t} remaining={remaining} locked={locked} />
       <div className="tv-stage">
-        {phase === 'intro' && <Intro view={view} t={t} />}
+        {phase === 'intro' && <Intro view={view} t={t} lang={lang} />}
         {!fast && phase !== 'intro' && round && (
           <>
             {round.question && <h2 className="question">{round.question[lang]}</h2>}

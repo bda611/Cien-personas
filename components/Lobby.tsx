@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import { savedFamily, shareLink, type Act } from '@/lib/client';
 import { teamName, type T } from '@/lib/i18n';
 import { SETTING_OPTIONS, type Lang, type Settings, type Team, type View } from '@/lib/types';
-import { Choice, HowTo, LangPicker, Logo, PapelPicado, QR, TwoTap } from './bits';
-import { unlockAudio } from '@/lib/sound';
+import { Choice, HowTo, LangPicker, Logo, MusicButton, PapelPicado, QR, TwoTap } from './bits';
 
 export interface Shared {
   view: View;
@@ -67,7 +66,7 @@ export function Rosters({ view, act, t, editable }: { view: View; act: Act; t: T
         const list = view.players.filter((p) => p.team === team);
         return (
           <section key={team} className={`roster t${team}`}>
-            {together ? <h3>{t('everyone')}</h3> : creator && editable ? <NameInput view={view} act={act} t={t} team={team} /> : <h3>{teamName(t, view.teamNames, team)}</h3>}
+            {together ? <h3>{t('everyone')}</h3> : creator && editable ? <NameInput view={view} act={act} t={t} team={team} /> : <h3>{teamName(t, view.teamNames, team, [])}</h3>}
             <ul>
               {list.map((p) => (
                 <li key={p.id} className={p.online ? '' : 'off'}>
@@ -127,7 +126,7 @@ export function Lobby(props: Shared) {
   const ready = together ? view.players.length > 0 : [0, 1].every((team) => view.players.some((p) => p.team === team));
   const host = view.players.find((p) => p.id === view.creator);
   return (
-    <main className="page lobby" onClick={unlockAudio}>
+    <main className="page lobby">
       <PapelPicado />
       <Logo small />
       <Invite view={view} t={t} />
@@ -135,6 +134,7 @@ export function Lobby(props: Shared) {
       {view.family !== null && <p className="card family-note"><b>{t('familyLinked', { name: view.family })}</b> {t('familyLinkedHelp')}</p>}
       {view.isHost && <SettingsCard {...props} />}
       <LangPicker lang={lang} setLang={setLang} label={t('language')} />
+      <MusicButton view={view} t={t} />
       <HowTo t={t} />
       <p className="hint">{t('tvAddress', { url: `${location.host}/tv` })}</p>
       <TwoTap label={t('leave')} sure={t('leaveSure')} onConfirm={() => act({ type: 'leave' }).then(() => location.assign('/'))} />

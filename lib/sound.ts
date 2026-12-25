@@ -11,6 +11,9 @@ export function unlockAudio() {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     ctx = new Ctor();
+    // iPhones (iOS 16.4+): count as media, so the silent switch doesn't swallow the game. The game has its own mute.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
     out = ctx.createGain();
     out.gain.value = 0.5;
     const limiter = ctx.createDynamicsCompressor();
@@ -18,6 +21,9 @@ export function unlockAudio() {
   }
   if (ctx.state !== 'running') void ctx.resume();
 }
+
+/** The shared output, once a tap has unlocked it. */
+export const audioOut = () => (ctx?.state === 'running' && out ? { ctx, out } : null);
 
 export function setMuted(m: boolean) {
   muted = m;
@@ -39,11 +45,30 @@ function tone(freq: number, at: number, length: number, wave: Wave = 'triangle',
   osc.stop(t + length + 0.03);
 }
 
+/** A steady note that stops dead, like a buzzer. */
+function hold(freq: number, length: number, wave: Wave, volume: number, at = 0) {
+  if (!ctx || !out) return;
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = wave;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.01);
+  gain.gain.setValueAtTime(volume, t + length - 0.04);
+  gain.gain.linearRampToValueAtTime(0, t + length);
+  osc.connect(gain).connect(out);
+  osc.start(t);
+  osc.stop(t + length + 0.02);
+}
+
 const SOUNDS = {
   correct: () => [1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.07, 0.7, 'sine', 0.5)),
   strike: () => {
-    tone(150, 0, 0.75, 'sawtooth', 0.5, 118);
-    tone(159, 0, 0.75, 'square', 0.28, 122);
+    // Two clashing notes, high enough for a phone speaker to carry across a room.
+    hold(233, 0.9, 'sawtooth', 0.5);
+    hold(247, 0.9, 'square', 0.4);
+    hold(117, 0.9, 'sawtooth', 0.4);
   },
   buzz: () => {
     tone(620, 0, 0.1, 'square', 0.35);
@@ -58,7 +83,8 @@ const SOUNDS = {
   },
   fastZero: () => {
     for (let i = 0; i < 9; i++) tone(260 + i * 34, i * 0.075, 0.07, 'square', 0.14);
-    tone(190, 0.78, 0.5, 'sawtooth', 0.35, 130);
+    hold(233, 0.6, 'sawtooth', 0.45, 0.78);
+    hold(247, 0.6, 'square', 0.36, 0.78);
   },
   tick: () => tone(1250, 0, 0.05, 'square', 0.16),
   yourTurn: () => [784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle', 0.5)),
@@ -77,8 +103,13 @@ const SOUNDS = {
 export type Sound = keyof typeof SOUNDS;
 
 export function play(name: Sound) {
-  if (!muted && ctx?.state === 'running') SOUNDS[name]();
+  if (muted || ctx?.state !== 'running') return;
+  lastSound = Date.now();
+  SOUNDS[name]();
 }
+let lastSound = 0;
+/** True while a game sound is ringing, so the music can step back. */
+export const sounding = () => Date.now() - lastSound < 1000;
 
 export function vibrate(pattern: number | number[]) {
   if (!muted && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern);

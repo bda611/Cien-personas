@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRemaining } from '@/lib/client';
-import { teamName } from '@/lib/i18n';
+import { teamVars } from '@/lib/i18n';
 import { AppealPanel } from './Appeal';
 import { finish } from './Game';
-import { unlockAudio } from '@/lib/sound';
+import { play, unlockAudio } from '@/lib/sound';
 import type { FastCell } from '@/lib/types';
 import { Confetti, CountUp, TwoTap } from './bits';
 import type { Shared } from './Lobby';
@@ -117,7 +117,10 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
     setQueue((q) => q.filter((i) => i !== index));
     const res = await act({ type: 'fmAnswer', turnId: view.turnId, index, text: value });
     if (res.duplicate || res.error === 'network' || res.error === 'paused') {
-      if (res.duplicate) setTaken(index);
+      if (res.duplicate) {
+        setTaken(index);
+        play('strike');
+      }
       setText(res.error === 'paused' ? value : '');
       setQueue((q) => [index, ...q.filter((i) => i !== index)]);
     }
@@ -175,18 +178,20 @@ export function FastBoard({ watching, ...props }: Shared & { watching?: boolean 
   const left = Math.ceil((useRemaining(view.deadline, props.serverNow) ?? 0) / 1000);
   const over = view.phase === 'over';
   const together = view.settings.mode === 'together';
-  const team = together ? t('everyone') : teamName(t, view.teamNames, view.winner!);
+  const team = together ? { team: t('everyone') } : teamVars(t, view, view.winner!);
+  const total = <p className="fast-total">{t('total')} <b><CountUp to={f.total} /></b> <small>{t('ofTarget')}</small></p>;
   return (
     <div className="panel fast-board">
       {over && f.jackpot && <Confetti pieces={220} />}
       {over ? (
         <div className={f.jackpot ? 'verdict win' : 'verdict'} role="status">
           <h2 className="huge">{f.jackpot ? t('jackpot') : t('almost', { n: f.total })}</h2>
-          <p>{f.jackpot ? t('jackpotSub', { team, n: f.total }) : together ? t('almostTogether') : t('almostSub', { team })}</p>
+          <p>{f.jackpot ? t('jackpotSub', { ...team, n: f.total }) : together ? t('almostTogether') : t('almostSub', team)}</p>
         </div>
       ) : (
         <h2 className="huge">{t('fastMoney')}</h2>
       )}
+      {watching && total /* a TV may cut off its bottom edge, so up here it is always visible */}
       <div className="fast-head"><span>{nameOf(view, f.players[0])}</span><span>{nameOf(view, f.players[1])}</span></div>
       <ol className="fast-rows">
         {f.questions?.map((q, i) => (
@@ -200,7 +205,7 @@ export function FastBoard({ watching, ...props }: Shared & { watching?: boolean 
           </li>
         ))}
       </ol>
-      <p className="fast-total">{t('total')} <b><CountUp to={f.total} /></b> <small>{t('ofTarget')}</small></p>
+      {!watching && total}
       {f.review && !watching && (
         <div className="fast-review">
           <AppealPanel {...props} />

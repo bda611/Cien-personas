@@ -1,7 +1,9 @@
 'use client';
 import qrcode from 'qrcode-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMusicOn, useMuted } from '@/lib/client';
 import type { T } from '@/lib/i18n';
+import { unlockAudio } from '@/lib/sound';
 import { CHEERS, type Lang, type View } from '@/lib/types';
 
 /** Papel picado banner across the top of the stage. */
@@ -41,11 +43,51 @@ export function Logo({ small }: { small?: boolean }) {
   );
 }
 
+/** Mexico for Spanish, the United States for English. Drawn, because Windows shows flag emoji as letters. */
+export function Flag({ lang }: { lang: Lang }) {
+  return (
+    <svg className="flag" viewBox="0 0 30 20" aria-hidden="true">
+      {lang === 'es' ? (
+        <>
+          <path d="M0 0h30v20H0z" fill="#fff" />
+          <path d="M0 0h10v20H0z" fill="#006847" />
+          <path d="M20 0h10v20H20z" fill="#ce1126" />
+          <path d="M12.2 9.6a2.9 2.9 0 0 0 5.6 0" fill="none" stroke="#3f7d3a" strokeWidth="1" />
+          <path d="M13 9.4c.2-1.9 1.3-2.9 2.6-2.7l1-.5.2 1c.7 1 .5 2.5-.4 3.3l-1.2.6-1.3-.5Z" fill="#8a5a2b" />
+        </>
+      ) : (
+        <>
+          <path d="M0 0h30v20H0z" fill="#fff" />
+          <path d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30" stroke="#b22234" strokeWidth="1.54" />
+          <path d="M0 0h13v10.77H0z" fill="#3c3b6e" />
+          <g fill="#fff">
+            {[2, 5.4, 8.8].flatMap((y) => [2, 5, 8, 11].map((x) => <circle key={`${x} ${y}`} cx={x} cy={y} r=".7" />))}
+            {[3.7, 7.1].flatMap((y) => [3.5, 6.5, 9.5].map((x) => <circle key={`${x} ${y}`} cx={x} cy={y} r=".7" />))}
+          </g>
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Music on or off, for this phone only. */
+export function MusicButton({ view, t }: { view: View; t: T }) {
+  const [on, setOn] = useMusicOn(view);
+  const [muted, saveMuted] = useMuted();
+  if (view.tv) return <p className="hint">{t('music')}: {t('musicTv')}</p>;
+  const playing = on && !muted;
+  return (
+    <button className="btn music" aria-pressed={playing} onClick={() => { unlockAudio(); setOn(!playing); if (!playing) saveMuted(false); }}>
+      {t('music')}<small>{t(playing ? 'musicOn' : 'musicOff')}</small>
+    </button>
+  );
+}
+
 export function LangPicker({ lang, setLang, label }: { lang: Lang; setLang: (l: Lang) => void; label: string }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
-      <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')}>Español</button>
-      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
+    <div className="segmented langs" role="group" aria-label={label}>
+      <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')}><Flag lang="es" />Español</button>
+      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}><Flag lang="en" />English</button>
     </div>
   );
 }

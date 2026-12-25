@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { post, savedSeat, saveSeat, useLang, useMounted, useRoom, useVisibleHeight, useWakeLock, type Seat } from '@/lib/client';
+import { post, savedSeat, saveSeat, useLang, useMounted, useMusic, useRoom, useVisibleHeight, useWakeLock, type Seat } from '@/lib/client';
 import { teamName, translator } from '@/lib/i18n';
+import { unlockAudio } from '@/lib/sound';
+import { unlockVoice } from '@/lib/voice';
 import type { Phase, Team } from '@/lib/types';
 import { Logo, PapelPicado } from './bits';
 import { Game } from './Game';
@@ -25,7 +27,19 @@ function Seated({ code }: { code: string }) {
   const t = useMemo(() => translator(lang), [lang]);
   const [seat, setSeat] = useState<Seat | null>(() => savedSeat(code));
   const room = useRoom(code, seat);
+  useMusic(room.view);
   useVisibleHeight();
+  // iPhones allow sound and speech only once a tap has started them; the lobby's taps count for the whole game.
+  useEffect(() => {
+    let first = true;
+    const on = () => {
+      unlockAudio();
+      if (first) unlockVoice();
+      first = false;
+    };
+    window.addEventListener('click', on);
+    return () => window.removeEventListener('click', on);
+  }, []);
   useWakeLock();
 
   const lostSeat = room.status === 'noSeat';
@@ -101,7 +115,7 @@ function Join({ code, t, lang, setLang, onSeat }: {
       {info.phase !== 'lobby' && <p className="tagline">{t('gameInProgress')}</p>}
       <JoinForm
         t={t} lang={lang} setLang={setLang} error={error} onSubmit={join} submitLabel={t('joinGame')} noTeams={info.together}
-        teams={info.teams.map((players, i) => ({ name: teamName(t, info.teamNames, i as Team), players }))}
+        teams={info.teams.map((players, i) => ({ name: teamName(t, info.teamNames, i as Team, []), players }))}
       />
     </main>
   );

@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { type Act, useMuted, useRemaining, buzzLock, useVoice } from '@/lib/client';
-import { teamName, type T } from '@/lib/i18n';
+import { nameOfTeam, teamVars, type T } from '@/lib/i18n';
 import { play, setMuted, unlockAudio, vibrate, type Sound } from '@/lib/sound';
 import { canSpeak, hush, speak, unlockVoice } from '@/lib/voice';
 import type { GameEvent, Lang, RoundView, Team, View } from '@/lib/types';
 import { AnswerDock } from './Answer';
 import { AppealPanel } from './Appeal';
-import { CheerBar, CheerLayer, Confetti, CountUp, HowTo, LangPicker, TwoTap } from './bits';
+import { CheerBar, CheerLayer, Confetti, CountUp, Flag, HowTo, LangPicker, MusicButton, TwoTap } from './bits';
 import { FastBoard, FastPick, FastPlay, FastReady } from './Fast';
 import { Invite, Rosters, type Shared } from './Lobby';
 
@@ -25,15 +25,15 @@ interface Flash {
 
 function describe(e: GameEvent, view: View, t: T): Flash | null {
   const name = nameOf(view, e.pid);
-  const team = e.team === undefined ? '' : teamName(t, view.teamNames, e.team);
+  const team = e.team === undefined ? {} : teamVars(t, view, e.team);
   const missText = e.why === 'time' ? t('timeUp') : e.why === 'dup' ? t('dup', { text: e.text ?? '' }) : t('saidWrong', { name, text: e.text ?? '' });
   switch (e.t) {
     case 'strike': return { n: e.n, kind: 'strike', title: missText, strikes: e.strikes };
     case 'miss': return { n: e.n, kind: 'strike', title: missText, strikes: 1 };
     case 'correct': return { n: e.n, kind: 'good', title: t('plusPoints', { n: e.points ?? 0 }), detail: t('saidWrong', { name, text: e.text ?? '' }) };
-    case 'control': return { n: e.n, kind: 'info', title: t('controlWon', { team }) };
-    case 'choice': return { n: e.n, kind: 'info', title: t(e.choice === 'play' ? 'choseplay' : 'chosepass', { team }) };
-    case 'stolen': return { n: e.n, kind: 'good', title: t('stolenBy', { team }) };
+    case 'control': return { n: e.n, kind: 'info', title: t('controlWon', team) };
+    case 'choice': return { n: e.n, kind: 'info', title: t(e.choice === 'play' ? 'choseplay' : 'chosepass', team) };
+    case 'stolen': return { n: e.n, kind: 'good', title: t('stolenBy', team) };
     case 'defended': return { n: e.n, kind: 'strike', title: e.why === 'time' ? t('timeUp') : t('defended', { text: e.text ?? '' }), strikes: 1 };
     case 'appealYes': return { n: e.n, kind: 'good', title: t('appealYes', { team: sideName(view, t, e.team!), n: e.points ?? 0 }) };
     case 'appealNo': return { n: e.n, kind: 'info', title: t('appealNo', { text: e.text ?? '' }) };
@@ -41,7 +41,7 @@ function describe(e: GameEvent, view: View, t: T): Flash | null {
   }
 }
 
-const sideName = (view: View, t: T, team: Team) => (view.settings.mode === 'together' ? t('everyone') : teamName(t, view.teamNames, team));
+const sideName = (view: View, t: T, team: Team) => (view.settings.mode === 'together' ? t('everyone') : nameOfTeam(t, view, team));
 
 const EVENT_SOUND: Partial<Record<GameEvent['t'], Sound>> = {
   intro: 'whoosh', buzz: 'buzz', correct: 'correct', strike: 'strike', miss: 'strike', defended: 'strike', steal: 'steal',
@@ -66,7 +66,8 @@ export function useHappenings(view: View, t: T, loud = !view.tv): Flash | null {
     fresh.forEach((e, i) => {
       const mine = e.t === 'buzz' && e.pid === v.you; // already heard it on tap
       const sound = e.t === 'fmReveal' ? (e.points ? 'fastReveal' : 'fastZero') : EVENT_SOUND[e.t];
-      if (sound && on && !mine) setTimeout(() => play(sound), i * 380);
+      const wrong = sound === 'strike'; // everyone gets the buzzer, even with a TV on
+      if (sound && (on || wrong) && !mine) setTimeout(() => play(sound), i * 380);
       if (e.t === 'strike' || e.t === 'miss') vibrate([180, 60, 180]);
       if (e.t === 'jackpot' || e.t === 'win') vibrate([80, 40, 80, 40, 300]);
     });
@@ -84,7 +85,8 @@ export function useHappenings(view: View, t: T, loud = !view.tv): Flash | null {
 }
 
 /** The spoken host: announces rounds, reads each question once, and calls the result. */
-export function useHost(view: View, t: T, lang: Lang, on: boolean) {
+/** `on`: read everything. `audible`: this screen makes sound, so it at least shouts "¡Vamos a jugar!" as a game starts in Spanish. */
+export function useHost(view: View, t: T, lang: Lang, on: boolean, audible: boolean) {
   const said = useRef('');
   const { phase, round } = view;
   const name = nameOf(view, view.turn);
@@ -101,7 +103,7 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean) {
     line = t('stealTurn', { name });
   } else if (phase === 'roundEnd' && round?.award && !round.appeal) {
     key = `end${round.n}`;
-    line = view.settings.mode === 'together' ? '' : t(round.award.stolen ? 'stolenBy' : 'roundTo', { team: sideName(view, t, round.award.team) });
+    line = view.settings.mode === 'together' ? '' : t(round.award.stolen ? 'stolenBy' : 'roundTo', teamVars(t, view, round.award.team));
   } else if (phase === 'fmPick') {
     key = 'win';
     line = finish(view, t);
@@ -112,11 +114,13 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean) {
   const latest = useRef({ line, lang });
   latest.current = { line, lang };
   const id = key;
+  const shout = lang === 'es' && id === 'intro1';
   useEffect(() => {
-    if (!on || !id || said.current === id) return;
+    if (!(on || (shout && audible)) || !id || said.current === id) return;
     said.current = id;
-    if (latest.current.line) speak(latest.current.line, latest.current.lang);
-  }, [on, id]);
+    if (shout) speak('¡Vamos a jugar!', 'es', { lively: true });
+    if (on && latest.current.line) speak(latest.current.line, latest.current.lang, { then: shout });
+  }, [on, id, shout, audible]);
   useEffect(() => () => hush(), []);
   useEffect(() => {
     if (!on) hush();
@@ -124,7 +128,7 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean) {
 }
 
 export const finish = (view: View, t: T) =>
-  view.settings.mode === 'together' ? t('togetherDone', { n: view.scores[0] }) : t('teamWins', { team: teamName(t, view.teamNames, view.winner!) });
+  view.settings.mode === 'together' ? t('togetherDone', { n: view.scores[0] }) : t('teamWins', teamVars(t, view, view.winner!));
 
 export function FlashOverlay({ flash }: { flash: Flash | null }) {
   if (!flash) return null;
@@ -146,7 +150,8 @@ export function FlashOverlay({ flash }: { flash: Flash | null }) {
 
 // ---------------------------------------------------------------------- pieces
 
-export function Scores({ view, t }: { view: View; t: T }) {
+/** `wide`: there is room to name everybody. */
+export function Scores({ view, t, wide }: { view: View; t: T; wide?: boolean }) {
   const active = view.turnTeam ?? view.round?.control ?? null;
   if (view.settings.mode === 'together') {
     return (
@@ -155,11 +160,12 @@ export function Scores({ view, t }: { view: View; t: T }) {
       </div>
     );
   }
+  const names = [nameOfTeam(t, view, 0, wide), nameOfTeam(t, view, 1, wide)];
   return (
     <div className="scores">
       {([0, 1] as Team[]).map((team) => (
         <div key={team} className={`score t${team} ${active === team ? 'active' : ''}`}>
-          <span>{teamName(t, view.teamNames, team)}</span>
+          <span className={names[team].length > 24 || /\S{10}/.test(names[team]) ? 'long' : ''}>{names[team]}</span>
           <b><CountUp to={view.scores[team]} /></b>
         </div>
       ))}
@@ -209,8 +215,7 @@ export function Banner({ view, t, remaining, locked, act }: { view: View; t: T; 
   else {
     timed = false;
     if (round?.award && view.settings.mode === 'teams' && (phase === 'reveal' || phase === 'roundEnd')) {
-      const team = teamName(t, view.teamNames, round.award.team);
-      text = t(round.award.stolen ? 'stolenBy' : 'roundTo', { team });
+      text = t(round.award.stolen ? 'stolenBy' : 'roundTo', teamVars(t, view, round.award.team));
       tone = `t${round.award.team}`;
     }
   }
@@ -261,11 +266,12 @@ export function Board({ round, lang, t, both }: { round: RoundView; lang: Lang; 
   );
 }
 
-export function Intro({ view, t }: { view: View; t: T }) {
+export function Intro({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const r = view.round!;
   const mult = r.mult === 3 ? 'pointsX3' : r.mult === 2 ? 'pointsX2' : 'pointsX1';
   return (
     <div className="panel center intro">
+      {lang === 'es' && r.n === 1 && <p className="vamos"><span>¡Vamos a jugar!</span></p>}
       <h2 className="huge">{r.sudden ? t('sudden') : t('round', { n: r.n })}</h2>
       <p className="lead">{r.sudden ? t('suddenHelp') : t(mult)}</p>
       {r.reps[0] ? (
@@ -326,6 +332,7 @@ function Menu({ shared, onClose }: { shared: Shared; onClose: () => void }) {
       <div className="menu-body">
         <button className="btn" onClick={onClose}>{t('close')}</button>
         <LangPicker lang={lang} setLang={setLang} label={t('language')} />
+        <MusicButton view={view} t={t} />
         {canSpeak() && (
           <button className="btn" aria-pressed={voice} onClick={() => { unlockVoice(); setVoice(!voice); }}>{t('voice')}<small>{t(voice ? 'voiceOn' : 'voiceOff')}</small></button>
         )}
@@ -353,20 +360,10 @@ export function Game(props: Shared) {
   const locked = buzzLock(view.buzzAt, serverNow);
   const [voice] = useVoice();
   const flash = useHappenings(view, t);
-  useHost(view, t, lang, voice && !muted && !view.tv);
+  useHost(view, t, lang, voice && !muted && !view.tv, !muted && !view.tv);
   const { phase, round, you } = view;
 
   useEffect(() => setMuted(muted), [muted]);
-  useEffect(() => {
-    let first = true;
-    const on = () => {
-      unlockAudio();
-      if (first) unlockVoice();
-      first = false;
-    };
-    window.addEventListener('click', on);
-    return () => window.removeEventListener('click', on);
-  }, []);
   const mine = view.turn === you;
   useEffect(() => {
     if (mine && phase !== 'face') play('yourTurn');
@@ -390,7 +387,7 @@ export function Game(props: Shared) {
           {fast ? t('fastMoney') : round ? (round.sudden ? t('sudden') : `${t('round', { n: round.n })}${round.mult > 1 ? ` ×${round.mult}` : ''}`) : ''}
         </span>
         {phase !== 'over' && <PauseButton act={act} t={t} />}
-        <button className="icon text" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t('switchLang')}>{lang === 'es' ? 'EN' : 'ES'}</button>
+        <button className="icon" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t('switchLang')}><Flag lang={lang === 'es' ? 'en' : 'es'} /></button>
         <button className="icon" aria-pressed={muted} aria-label={t(muted ? 'soundOff' : 'soundOn')} onClick={() => { unlockAudio(); saveMuted(!muted); }}>
           <svg viewBox="0 0 24 24">
             <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor" />
@@ -402,7 +399,7 @@ export function Game(props: Shared) {
       <Banner view={view} t={t} remaining={remaining} locked={locked} act={act} />
 
       <div className="stage">
-        {phase === 'intro' && <Intro view={view} t={t} />}
+        {phase === 'intro' && <Intro view={view} t={t} lang={lang} />}
         {showBoard && (
           <>
             {round.question && <h2 className="question">{round.question[lang]}</h2>}

@@ -106,6 +106,10 @@ async function playThrough(browser, size, errors, pages) {
       locale: lang === 'es' ? 'es-MX' : 'en-US',
     });
     if (size.old) await oldSafari(ctx);
+    await ctx.addInitScript(() => {
+      window.spoken = [];
+      if (window.speechSynthesis) window.speechSynthesis.speak = (u) => void window.spoken.push(u.text);
+    });
     const page = await ctx.newPage();
     page.setDefaultTimeout(12000);
     pages.push(page);
@@ -296,6 +300,8 @@ async function playThrough(browser, size, errors, pages) {
   await es.getByRole('button', { name: 'Siguiente ronda' }).waitFor();
   await es.waitForTimeout(2200);
   await snap(es, '11-fin-ronda');
+  const shouts = (p) => p.evaluate(() => window.spoken.filter((s) => s === '¡Vamos a jugar!').length);
+  check((await shouts(es)) === 1 && (await shouts(en)) === 0, `${size.name}: "¡Vamos a jugar!" is said once, only in Spanish`);
   await snap(en, '12-round-end');
   // The same screen with every answer in the pack, so a long one can't slip through by luck.
   for (const page of [es, en]) layout.push(...(await page.evaluate(everyAnswer, allAnswers)));
