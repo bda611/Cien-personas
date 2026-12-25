@@ -7,7 +7,7 @@ import type { Lang, View } from '@/lib/types';
 
 /**
  * The answer field. For face-off players it is already on the page (invisibly) while the buzzer shows:
- * iPhones only open the keyboard from inside a tap, so hitting the buzzer focuses it right away.
+ * iPhones only open the keyboard from inside a tap, so lifting the finger off the buzzer focuses it.
  */
 export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act: Act; t: T; lang: Lang; remaining: number | null }) {
   const input = useRef<HTMLInputElement>(null);
@@ -52,6 +52,16 @@ export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act:
     void act({ type: 'buzz', turnId }).then((r) => r.error === 'network' && setBuzzed(null));
   };
 
+  const press = (button: HTMLButtonElement) => {
+    // Listens on the button itself: the server may answer, and remove the button, before the finger lifts.
+    button.addEventListener('touchend', (e) => {
+      e.preventDefault(); // no late click that would take the focus away again
+      input.current?.blur(); // focusing a field that already has focus doesn't open the keyboard
+      input.current?.focus({ preventScroll: true });
+    }, { once: true, passive: false });
+    buzz();
+  };
+
   if (!canBuzz && !myTurn) return null;
   const rival = view.players.find((p) => p.id === round?.reps.find((id) => id !== you));
   return (
@@ -59,7 +69,7 @@ export function AnswerDock({ view, act, t, lang, remaining }: { view: View; act:
       {canBuzz && (
         <>
           <button
-            className="buzzer" disabled={buzzed === turnId} onPointerDown={buzz}
+            className="buzzer" aria-disabled={buzzed === turnId} onPointerDown={(e) => press(e.currentTarget)}
             onClick={() => { buzz(); input.current?.focus({ preventScroll: true }); }}
           >
             {t('buzz')}

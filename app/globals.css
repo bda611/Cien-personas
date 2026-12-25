@@ -185,7 +185,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
   justify-self: center; width: min(230px, 30vh); aspect-ratio: 1; border-radius: 50%; border: 12px solid var(--crema); background: var(--strike); color: #fff;
   font: 400 clamp(34px, 7vh, 54px)/1 var(--display); box-shadow: 0 12px 0 var(--ink), inset 0 -14px 0 rgb(0 0 0 / .2); touch-action: none; animation: call .7s ease-in-out infinite alternate;
 }
-.buzzer:active, .buzzer:disabled { transform: translateY(8px); box-shadow: 0 4px 0 var(--ink); animation: none; opacity: 1; }
+.buzzer:active, .buzzer[aria-disabled='true'] { transform: translateY(8px); box-shadow: 0 4px 0 var(--ink); animation: none; opacity: 1; }
 .game:has(.buzzing) :is(.board, .status) { display: none; }
 .game:has(.buzzing) .question { margin-block: auto; font-size: 34px; }
 .buzzing .hint { margin-top: 12px; }

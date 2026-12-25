@@ -114,10 +114,24 @@ async function playThrough(browser, size, errors, pages) {
   if (!(await inside(es, '.buzzer', size.height))) throw new Error(`${size.name}: buzzer off screen`);
   check(b.width >= 120 && b.y + b.height / 2 > size.height * 0.5, `${size.name}: ${Math.round(b.width)}px buzzer in the thumb zone`);
 
-  await es.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); // it pulses, so tap by position
+  // iPhones open the keyboard only when the field is focused from inside a tap, so note which event each focus came from.
+  await es.evaluate(() => {
+    const focus = HTMLElement.prototype.focus;
+    window.focusedBy = [];
+    HTMLElement.prototype.focus = function (...args) {
+      if (this.id === 'answer') window.focusedBy.push(`${window.event?.type ?? 'none'}${document.activeElement === this ? ' (already focused)' : ''}`);
+      return focus.apply(this, args);
+    };
+  });
+  // One size holds the button until the server has answered; the others tap quickly.
+  const touch = await es.context().newCDPSession(es);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
+  if (size.name === 'iPhone 16') await es.locator('.answer-form:not(.parked)').waitFor();
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await es.locator('.answer-form:not(.parked)').waitFor();
-  const focused = await es.evaluate(() => document.activeElement?.id);
-  check(focused === 'answer', `${size.name}: tapping the buzzer opens the answer field`);
+  await es.waitForTimeout(400);
+  const focus = await es.evaluate(() => ({ by: window.focusedBy, on: document.activeElement?.id }));
+  check(focus.on === 'answer' && focus.by.some((f) => f === 'touchend' || f === 'click'), `${size.name}: the buzzer tap itself opens the answer field (${focus.by.join(', ')})`);
 
   const withKeyboard = async (page, on) => {
     await page.setViewportSize({ width: size.width, height: on ? size.keyboard : size.height });

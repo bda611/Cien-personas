@@ -6,13 +6,16 @@ A bilingual (Mexican Spanish / English) survey party game for the family. Everyo
 
 The app runs on Vercel and keeps game rooms in an Upstash Redis database. Both have free plans.
 
-1. In Vercel: **Add New → Project**, pick this repository, **Deploy**. (Skip this if the project already exists.)
-2. Open the project, go to **Storage → Create Database → Upstash → Redis**, choose the **Free** plan and the **US East (iad1 / N. Virginia)** region, and connect it to this project for all environments.
-3. **Deployments → ⋯ → Redeploy**, so the app picks up the database.
+The Vercel project `cien-personas` already exists and republishes on every push to this repository's default branch. What's left is the database:
 
-Share the project's main address (`…vercel.app` under **Domains**). Links to individual deployments may ask visitors to log in to Vercel.
+1. In Vercel, open **cien-personas → Storage → Create Database → Upstash → Redis**. Choose the **Free** plan and the **US East (iad1 / N. Virginia)** region, and connect it to the project for all environments.
+2. Go to **Deployments → ⋯ on the newest one → Redeploy**, so the app picks up the database.
 
-Until step 2 is done the site opens but shows "The database isn't connected yet" when you create a game.
+To start from scratch in another account, first use **Add New → Project** and pick this repository.
+
+Then share **https://cien-personas-ebon.vercel.app**. Links to individual deployments may ask visitors to log in to Vercel.
+
+Until the database is connected the site opens but shows "The database isn't connected yet" when you create a game.
 
 ### Environment variables
 
@@ -42,6 +45,8 @@ EN: Name something you find in a kitchen.
 - 5 to 8 answers, most points first, adding up to exactly 100, with at least one synonym in each language.
 - Don't list accents, capitals, articles, plurals or misspellings; the game handles those. Do list different **words** for the same idea.
 - The same word can't belong to two answers of one question.
+
+This repository is public, so a curious player could read the answers here. Make it private on GitHub (Settings → General → Danger Zone) if that matters.
 
 If something is off, the build stops, says which line to fix, and the live game stays as it was. To check it yourself: `npm run questions`.
 
