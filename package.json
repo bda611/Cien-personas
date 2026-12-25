@@ -1,0 +1,36 @@
+{
+  "name": "cien-personas-dijeron",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "questions": "node scripts/build-questions.mjs",
+    "predev": "npm run questions",
+    "dev": "next dev",
+    "prebuild": "npm run questions",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run questions",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/full-game.mjs",
+    "test:mobile": "node tests/e2e/mobile.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "next": "^16.5.3",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
