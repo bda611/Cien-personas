@@ -110,7 +110,7 @@ export function useMusicOn(view: View | null, tv = false): [boolean, (on: boolea
   return [v === null ? standard : v === '1', useCallback((on: boolean) => set(on ? '1' : '0'), [set])];
 }
 /** How much of the music's volume to keep: little under a voice, more under a game sound. */
-const duck = () => (speaking() || announcing() ? 0.25 : sounding() ? 0.6 : 1);
+const duck = () => (announcing() ? 0.1 : speaking() ? 0.25 : sounding() ? 0.6 : 1);
 /** Plays the background music that fits this moment of the game. With a TV on, phones leave it to the TV. */
 export function useMusic(view: View | null, tv = false) {
   const [on] = useMusicOn(view, tv);

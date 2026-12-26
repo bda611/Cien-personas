@@ -124,6 +124,8 @@ async function playThrough(browser, size, errors, pages) {
     return page;
   };
   const layout = [];
+  const longest = JSON.parse(readFileSync(new URL('../../lib/questions.generated.json', import.meta.url), 'utf8'))
+    .filter((q) => q.kind === 'main').flatMap((q) => [q.q.es, q.q.en]).sort((a, b) => b.length - a.length)[0];
   const slug = size.name.replace(/\W+/g, '-').toLowerCase();
   const snap = async (page, name) => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -335,7 +337,10 @@ async function playThrough(browser, size, errors, pages) {
   await en.getByRole('button', { name: 'Send reaction 🔥' }).click();
   await es.locator('.cheer-layer span', { hasText: '🔥' }).waitFor();
   await snap(en, '10b-reactions');
+  // Under the longest question of the pack, which leaves the board the least room.
+  const asked2 = await en.evaluate((text) => { const el = document.querySelector('.question'), was = el.textContent; el.textContent = text; return was; }, longest);
   layout.push(...(await en.evaluate(everyAnswer, allAnswers)).map((x) => `mid-round: ${x}`));
+  await en.evaluate((text) => { document.querySelector('.question').textContent = text; }, asked2);
   check(true, `${size.name}: a reaction shows up on the other phone`);
   await en.getByRole('button', { name: 'Cambiar a español' }).click();
   await en.getByText('Turno de Guadalupe').waitFor();
@@ -353,7 +358,7 @@ async function playThrough(browser, size, errors, pages) {
   await es.waitForTimeout(2200);
   await snap(es, '11-fin-ronda');
   const shouts = (p) => p.evaluate(() => window.shouts + window.spoken.filter((s) => s === '¡Vamos a jugar!').length);
-  check((await shouts(es)) === 1 && (await shouts(en)) === 0, `${size.name}: "¡Vamos a jugar!" is said once, only in Spanish`);
+  check((await shouts(es)) === 1 && (await shouts(en)) === 1, `${size.name}: "¡Vamos a jugar!" is said once, in Spanish and in English`);
   await snap(en, '12-round-end');
   // The same screen with every answer in the pack, so a long one can't slip through by luck.
   for (const page of [es, en]) layout.push(...(await page.evaluate(everyAnswer, allAnswers)));

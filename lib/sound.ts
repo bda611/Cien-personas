@@ -133,9 +133,7 @@ export async function sayVamos(): Promise<boolean> {
   try {
     const source = ctx.createBufferSource();
     source.buffer = await ctx.decodeAudioData(bytes.slice(0)); // decoding empties what it is given
-    const gain = ctx.createGain();
-    gain.gain.value = 1.1;
-    source.connect(gain).connect(out);
+    source.connect(ctx.destination); // past the volume and limiter of the other sounds, which would hold it down
     source.start();
     const length = source.buffer.duration * 1000;
     announcingUntil = Date.now() + length;

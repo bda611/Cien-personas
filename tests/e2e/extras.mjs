@@ -140,7 +140,7 @@ export async function extras() {
     check(!!board(), `the family's own question comes up: ${buzz.round.question.es}`);
     await tv.waitForFunction((q) => window.spoken.some(([l, s]) => l === 'es-MX' && s === q), buzz.round.question.es);
     check(true, 'the TV reads the question out loud');
-    check((await tv.evaluate(() => window.shouts)) === 1 && (await small.evaluate(() => window.shouts)) === 0, 'the TV says "¡Vamos a jugar!" once, and one in English does not');
+    check((await tv.evaluate(() => window.shouts)) === 1 && (await small.evaluate(() => window.shouts)) === 0, 'the TV says "¡Vamos a jugar!" once; one nobody has clicked cannot');
 
     // Ana scores the top answer, then misses three times; Bob's steal misses too.
     await ana.buzz();

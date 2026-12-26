@@ -86,7 +86,7 @@ export function useHappenings(view: View, t: T, loud = !view.tv): Flash | null {
 }
 
 /** The spoken host: announces rounds, reads each question once, and calls the result. */
-/** `on`: read everything. `audible`: this screen makes sound, so it at least shouts "¡Vamos a jugar!" as a game starts in Spanish. */
+/** `on`: read everything. `audible`: this screen makes sound, so it at least shouts "¡Vamos a jugar!" as a game starts, in either language. */
 export function useHost(view: View, t: T, lang: Lang, on: boolean, audible: boolean) {
   const said = useRef('');
   const { phase, round } = view;
@@ -115,7 +115,7 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean, audible: bool
   const latest = useRef({ line, lang });
   latest.current = { line, lang };
   const id = key;
-  const shout = lang === 'es' && id === 'intro1' && !round!.retry;
+  const shout = id === 'intro1' && !round!.retry;
   useEffect(() => {
     if (!(on || (shout && audible)) || !id || said.current === id) return;
     said.current = id;
