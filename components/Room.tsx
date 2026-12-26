@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { post, savedSeat, saveSeat, useLang, useMounted, useMusic, useRoom, useVisibleHeight, useWakeLock, type Seat } from '@/lib/client';
 import { teamName, translator } from '@/lib/i18n';
-import { unlockAudio } from '@/lib/sound';
+import { preloadVamos, unlockAudio } from '@/lib/sound';
 import { unlockVoice } from '@/lib/voice';
 import type { Phase, Team } from '@/lib/types';
 import { Logo, PapelPicado } from './bits';
@@ -31,6 +31,7 @@ function Seated({ code }: { code: string }) {
   useVisibleHeight();
   // iPhones allow sound and speech only once a tap has started them; the lobby's taps count for the whole game.
   useEffect(() => {
+    void preloadVamos();
     let first = true;
     const on = () => {
       unlockAudio();

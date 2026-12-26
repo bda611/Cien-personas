@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useLang, useMounted, useMusic, useMusicOn, useMuted, useRemaining, buzzLock, useRoom, useVoice, useWakeLock } from '@/lib/client';
 import { translator, type T } from '@/lib/i18n';
-import { setMuted, unlockAudio } from '@/lib/sound';
+import { preloadVamos, setMuted, unlockAudio } from '@/lib/sound';
 import { canSpeak, unlockVoice } from '@/lib/voice';
 import type { Lang, View } from '@/lib/types';
 import { CheerLayer, Confetti, Flag, LangPicker, Logo, PapelPicado, QR } from './bits';
@@ -58,6 +58,7 @@ function Screen({ code }: { code: string }) {
   useMusic(room.view, true);
   const [loud, setLoud] = useState(false);
   useWakeLock();
+  useEffect(() => void preloadVamos(), []);
   if (room.status === 'missing' || room.status === 'setup') {
     return (
       <main className="page">

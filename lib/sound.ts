@@ -1,4 +1,4 @@
-// Every sound is synthesized here; there are no audio files.
+// Every sound is synthesized here, except the voice that opens the game (public/vamos.mp3).
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
 let muted = false;
@@ -110,6 +110,41 @@ export function play(name: Sound) {
 let lastSound = 0;
 /** True while a game sound is ringing, so the music can step back. */
 export const sounding = () => Date.now() - lastSound < 1000;
+
+let clip: Promise<ArrayBuffer | null> | null = null;
+/** Downloads "¡Vamos a jugar!" ahead of time, so it is ready when the game starts. */
+export function preloadVamos() {
+  clip ??= fetch('/vamos.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  return clip;
+}
+
+let announcingUntil = 0;
+export const announcing = () => Date.now() < announcingUntil;
+
+/** Says "¡Vamos a jugar!" and resolves when it is over; false if this device couldn't play it. */
+export async function sayVamos(): Promise<boolean> {
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const bytes = await Promise.race([preloadVamos(), wait(2500).then(() => null)]);
+  // The tap that starts the game may be the one that unlocks the sound, which takes a moment.
+  for (let i = 0; i < 20 && ctx?.state !== 'running'; i++) await wait(100);
+  if (muted) return true;
+  if (!bytes) clip = null; // try again next game
+  if (!bytes || !ctx || !out || ctx.state !== 'running') return false;
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = await ctx.decodeAudioData(bytes.slice(0)); // decoding empties what it is given
+    const gain = ctx.createGain();
+    gain.gain.value = 1.1;
+    source.connect(gain).connect(out);
+    source.start();
+    const length = source.buffer.duration * 1000;
+    announcingUntil = Date.now() + length;
+    await wait(length + 150);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function vibrate(pattern: number | number[]) {
   if (!muted && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern);

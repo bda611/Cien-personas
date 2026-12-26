@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Act, useMuted, useRemaining, buzzLock, useVoice } from '@/lib/client';
 import { nameOfTeam, teamVars, type T } from '@/lib/i18n';
-import { play, setMuted, unlockAudio, vibrate, type Sound } from '@/lib/sound';
+import { play, sayVamos, setMuted, unlockAudio, vibrate, type Sound } from '@/lib/sound';
 import { canSpeak, hush, speak, unlockVoice } from '@/lib/voice';
 import type { GameEvent, Lang, RoundView, Team, View } from '@/lib/types';
 import { AnswerDock } from './Answer';
@@ -118,8 +118,13 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean, audible: bool
   useEffect(() => {
     if (!(on || (shout && audible)) || !id || said.current === id) return;
     said.current = id;
-    if (shout) speak('¡Vamos a jugar!', 'es', { lively: true });
-    if (on && latest.current.line) speak(latest.current.line, latest.current.lang, { then: shout });
+    const read = (then: boolean) => on && latest.current.line && speak(latest.current.line, latest.current.lang, { then });
+    if (!shout || !audible) return void read(false);
+    void sayVamos().then((played) => {
+      if (said.current !== id) return; // the game has moved on
+      if (!played) speak('¡Vamos a jugar!', 'es', { lively: true });
+      read(!played);
+    });
   }, [on, id, shout, audible]);
   useEffect(() => () => hush(), []);
   useEffect(() => {
@@ -360,7 +365,7 @@ export function Game(props: Shared) {
   const locked = buzzLock(view.buzzAt, serverNow);
   const [voice] = useVoice();
   const flash = useHappenings(view, t);
-  useHost(view, t, lang, voice && !muted && !view.tv, !muted && !view.tv);
+  useHost(view, t, lang, voice && !muted && !view.tv, !muted);
   const { phase, round, you } = view;
 
   useEffect(() => setMuted(muted), [muted]);

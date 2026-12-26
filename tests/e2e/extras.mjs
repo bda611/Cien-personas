@@ -19,6 +19,12 @@ export async function extras() {
       window.spoken = [];
       window.notes = 0;
       window.buzzers = 0; // the wrong-answer buzzer is the only sound at 233 Hz
+      const startClip = AudioBufferSourceNode.prototype.start;
+      window.shouts = 0; // the voice clip is the only recording longer than a second
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        if (this.buffer?.duration > 0.9) window.shouts++;
+        return startClip.apply(this, a);
+      };
       const start = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (...a) {
         window.notes++;
@@ -134,7 +140,7 @@ export async function extras() {
     check(!!board(), `the family's own question comes up: ${buzz.round.question.es}`);
     await tv.waitForFunction((q) => window.spoken.some(([l, s]) => l === 'es-MX' && s === q), buzz.round.question.es);
     check(true, 'the TV reads the question out loud');
-    check((await tv.evaluate(() => window.spoken.filter(([l, s]) => l === 'es-MX' && s === '¡Vamos a jugar!').length)) === 1, 'the TV says "¡Vamos a jugar!" once');
+    check((await tv.evaluate(() => window.shouts)) === 1 && (await small.evaluate(() => window.shouts)) === 0, 'the TV says "¡Vamos a jugar!" once, and one in English does not');
 
     // Ana scores the top answer, then misses three times; Bob's steal misses too.
     await ana.buzz();
