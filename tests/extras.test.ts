@@ -25,7 +25,7 @@ class Room {
     expect(this.act('a1', { type: 'settings', patch: settings }).ok).toBe(true);
   }
   get ctx(): Ctx {
-    return { now: this.now, rng: () => (this.seed = (this.seed * 16807) % 2147483647) / 2147483647, online: this.online };
+    return { now: this.now, rng: () => (this.seed = (this.seed * 16807) % 2147483647) / 2147483647, online: this.online, people: () => 0 };
   }
   join(id: string, team: 0 | 1) {
     join(this.g, { id, token: id, name: id, team }, this.ctx);

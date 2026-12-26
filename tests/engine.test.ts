@@ -23,8 +23,9 @@ class Sim {
     this.online = new Set();
     for (const t of [0, 1] as Team[]) for (let i = 0; i < teams[t]; i++) this.join(`${'ab'[t]}${i + 1}`, t);
   }
+  people?: () => number = () => 0; // players go in the order they joined, unless a test wants chance
   get ctx(): Ctx {
-    return { now: this.now, rng: this.rng, online: this.online };
+    return { now: this.now, rng: this.rng, online: this.online, people: this.people };
   }
   join(id: string, team: Team) {
     join(this.g, { id, token: id, name: id, team }, this.ctx);
@@ -336,6 +337,57 @@ describe('Fast Money', () => {
     s.skipTo('over');
     expect(s.g.fast!.players).toEqual(['a1', 'a1']);
     expect(s.g.fast!.jackpot).toBe(false);
+  });
+});
+
+describe('match-ups', () => {
+  /** Plays games without a break; returns the two players of every round's face-off, game by game. */
+  const games = (sizes: [number, number], count: number, seed: number) => {
+    const s = new Sim(sizes, seed);
+    s.people = undefined;
+    const all: string[][][] = [];
+    for (let n = 0; n < count; n++) {
+      s.act('a1', { type: n ? 'rematch' : 'start' });
+      const game: string[][] = [];
+      for (let i = 0; i < 4; i++) {
+        game.push([...s.g.round!.reps] as string[]);
+        s.skipTo('buzz');
+        s.buzz(0);
+        s.answer(0);
+        s.skipTo('roundEnd');
+        s.g.scores = [0, 0];
+        if (i < 3) s.act('a1', { type: 'next' });
+      }
+      s.g.scores = [10, 0];
+      s.act('a1', { type: 'next' });
+      s.skipTo('over');
+      all.push(game);
+    }
+    return all;
+  };
+  it.each([[2, 2], [3, 3], [2, 5], [6, 6]] as [number, number][])('a rematch opens with other players (%i against %i)', (a, b) => {
+    for (let seed = 1; seed < 6; seed++) {
+      const all = games([a, b], 6, seed);
+      for (let n = 1; n < all.length; n++) for (const t of [0, 1]) expect(all[n][0][t]).not.toBe(all[n - 1][0][t]);
+      // everyone gets a face-off before anyone gets a second one
+      for (const game of all) for (const [t, size] of [[0, a], [1, b]]) expect(new Set(game.slice(0, size).map((r) => r[t])).size).toBe(Math.min(4, size));
+    }
+  });
+  it('rivals and turn order change from game to game', () => {
+    for (const [size, least] of [[2, 4], [3, 7]]) {
+      const pairs = new Set(games([size, size], 12, 3).flat().map((r) => r.join()));
+      expect(pairs.size).toBeGreaterThanOrEqual(least);
+    }
+    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => {
+      const s = new Sim([4, 4], seed);
+      s.people = undefined;
+      s.start();
+      return s.g.round!.rosters.join();
+    }));
+    expect(orders.size).toBeGreaterThan(3);
+  });
+  it('a one-person team always sends that person', () => {
+    expect(games([1, 3], 2, 1).flat().every((r) => r[0] === 'a1')).toBe(true);
   });
 });
 

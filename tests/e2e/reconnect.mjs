@@ -8,6 +8,10 @@ export async function reconnect() {
   await gus.join(code);
   await Promise.all([eva, fer, gus].map((p) => p.connect()));
   await eva.act({ type: 'start' });
+  if (eva.view.round.reps[0] !== eva.seat.pid) { // chance picked Fer: start over, and the other one opens
+    await eva.act({ type: 'toLobby' });
+    await eva.act({ type: 'start' });
+  }
   await eva.until((v) => v.phase === 'buzz', 'buzz');
   await eva.buzz();
   await eva.answer(answersFor(eva.view.round.question)[0].es);

@@ -17,6 +17,7 @@ export async function fullGame() {
   check((await bob.act({ type: 'start' })).ok === false, 'only the creator can start');
   await ana.act({ type: 'start' });
 
+  const openers = ana.view.round.reps;
   const by = (id) => phones.find((p) => p.seat.pid === id);
   const all = (test, what) => Promise.all(phones.map((p) => p.until(test, what)));
   const say = async (text) => {
@@ -134,6 +135,7 @@ export async function fullGame() {
   await all((v) => v.phase === 'buzz' && v.scores.every((s) => s === 0), 'rematch');
   await agree(phones, stats);
   const id = ana.view.round.question.es;
+  check(ana.view.round.reps.every((r) => !openers.includes(r)), 'the rematch opens with the other two players');
   check(used.size === 9, 'nine different questions were used in game one');
   check(![...ana.history.values()].slice(0, -3).some((h) => h.includes(id)), 'rematch opens with a new question');
   phones.forEach((p) => p.vanish());

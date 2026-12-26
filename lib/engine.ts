@@ -105,7 +105,9 @@ export interface Game {
   deadline: number | null;
   paused: { by: string; at: number } | null;
   scores: [number, number];
-  repIdx: [number, number];
+  order: string[]; // the players in this game's random turn order
+  faced: Record<string, number>; // face-offs each player has had this game (rounds opened, when everyone plays together)
+  openers: string[]; // who started the latest game, so the next one starts with others
   round: Round | null;
   fast: Fast | null;
   winner: Team | null;
@@ -122,7 +124,7 @@ export interface Game {
 /** Fills in anything a room saved by an older version of the app doesn't have. */
 export function hydrate(json: string): Game {
   const g = {
-    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {}, paused: null, ...JSON.parse(json),
+    settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {}, paused: null, order: [], faced: {}, openers: [], ...JSON.parse(json),
   } as Game;
   if (g.round) g.round = { ...g.round, rejects: g.round.rejects ?? [], paid: g.round.paid ?? [], appeal: g.round.appeal ?? null };
   return g;
@@ -131,6 +133,7 @@ export function hydrate(json: string): Game {
 export interface Ctx {
   now: number;
   rng: () => number;
+  people?: () => number; // chance used to put players in order; tests pin it
   online: Set<string>;
 }
 
@@ -167,7 +170,7 @@ export function createGame(code: string, avoid: unknown[], now: number): Game {
     code, v: 0, creator: '', teamNames: ['', ''], players: [],
     used: avoid.filter((id) => isQuestionId(id) || isFamilyId(id)).slice(-250) as string[],
     phase: 'lobby', turnId: 0, turn: null, startedAt: now, deadline: null, paused: null,
-    scores: [0, 0], repIdx: [0, 0], round: null, fast: null, winner: null, events: [], seq: 0,
+    scores: [0, 0], order: [], faced: {}, openers: [], round: null, fast: null, winner: null, events: [], seq: 0,
     settings: { ...DEFAULT_SETTINGS }, family: null, familyName: '', custom: [], tuned: {}, extra: {},
   };
 }
@@ -230,22 +233,57 @@ function newGame(g: Game, ctx: Ctx) {
     if (ids.filter((id) => !g.used.includes(id)).length < need) g.used = g.used.filter((id) => !ids.includes(id));
   }
   emit(g, { t: 'start' });
+  g.faced = {};
+  g.order = [];
+  const ids = [...teamIds(g, 0), ...teamIds(g, 1)];
+  while (ids.length) g.order.push(ids.splice(Math.floor(chance(ctx) * ids.length), 1)[0]);
   startRound(g, ctx, 1, false);
 }
 
-const nextRep = (g: Game, rosters: [string[], string[]], t: Team) => rosters[t][g.repIdx[t]++ % rosters[t].length];
+const chance = (ctx: Ctx) => (ctx.people ?? ctx.rng)();
+
+/** A team's players in this game's order. Whoever joined after it began goes last. */
+function rosterFor(g: Game, team: Team): string[] {
+  const place = (id: string) => (g.order.includes(id) ? g.order.indexOf(id) : g.order.length);
+  return teamIds(g, team).sort((a, b) => place(a) - place(b));
+}
+
+/**
+ * Whose face-off it is: at random among those who have had the fewest, so everyone gets one before anyone repeats.
+ * Passes over `not` and anyone offline unless there is nobody else.
+ */
+function nextRep(g: Game, ctx: Ctx, roster: string[], not: (string | null)[]): string {
+  // A newcomer is next in line, but doesn't have to make up for the rounds they missed.
+  const least = Math.min(...roster.map((id) => g.faced[id] ?? Infinity));
+  for (const id of roster) g.faced[id] ??= Number.isFinite(least) ? Math.max(0, least - 1) : 0;
+  const narrow = (ids: string[], test: (id: string) => boolean) => (ids.some(test) ? ids.filter(test) : ids);
+  let ids = narrow(roster, (id) => ctx.online.has(id));
+  ids = narrow(ids, (id) => !not.includes(id));
+  const fewest = Math.min(...ids.map((id) => g.faced[id]));
+  ids = ids.filter((id) => g.faced[id] === fewest);
+  const id = ids[Math.floor(chance(ctx) * ids.length)];
+  g.faced[id]++;
+  return id;
+}
 
 function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
-  const rosters: [string[], string[]] = [teamIds(g, 0), teamIds(g, 1)];
+  const rosters: [string[], string[]] = [rosterFor(g, 0), rosterFor(g, 1)];
   const solo = together(g);
   if (!rosters[0].length || (!solo && !rosters[1].length)) return enter(g, ctx, 'lobby', null);
-  const reps: [string | null, string | null] = solo ? [null, null] : [nextRep(g, rosters, 0), nextRep(g, rosters, 1)];
+  // A new game opens with other players than the last one. After that nobody goes twice in a row, except that in teams
+  // of two it is left to chance: strict turns would pair the same rivals every time.
+  const first = n === 1 && !sudden;
+  const before = g.round?.reps ?? [];
+  const pick = (t: Team) => nextRep(g, ctx, rosters[t], first ? g.openers : rosters[t].length > 2 ? before : []);
+  const reps: [string | null, string | null] = solo ? [null, null] : [pick(0), pick(1)];
+  const starter = solo ? nextRep(g, ctx, rosters[0], first ? g.openers : []) : null;
+  if (first) g.openers = starter ? [starter] : (reps as string[]);
   const qid = pickQuestion(g, ctx, 'main', n - 1);
   g.round = {
     n, sudden, qid, rosters, reps,
     mult: sudden ? 1 : multipliers(g)[n - 1],
     slots: questionOf(g, qid).answers.map(() => 0),
-    strikes: 0, bank: 0, control: null, buzzTeam: null, silent: 0, tries: [], pos: 0, award: null,
+    strikes: 0, bank: 0, control: null, buzzTeam: null, silent: 0, tries: [], pos: starter ? rosters[0].indexOf(starter) : 0, award: null,
     rejects: [], paid: [], appeal: null,
   };
   emit(g, { t: 'intro' });
@@ -291,10 +329,7 @@ function faceAnswer(g: Game, ctx: Ctx, team: Team, text: string | null) {
   if (r.tries.length >= FACE_SILENT && r.tries.slice(-FACE_SILENT).every((x) => x.idx === -2)) return takeControl(g, ctx, first.team);
   // Both missed: the next player of each team tries the same question, passing over anyone who is offline.
   for (const t of [0, 1] as Team[]) {
-    for (let i = 0; i < r.rosters[t].length; i++) {
-      r.reps[t] = nextRep(g, r.rosters, t);
-      if (ctx.online.has(r.reps[t]!)) break;
-    }
+    r.reps[t] = nextRep(g, ctx, r.rosters[t], [r.reps[t]]);
   }
   faceTurn(g, ctx, first.team);
 }
@@ -562,7 +597,6 @@ export function tick(g: Game, ctx: Ctx): boolean {
     case 'intro':
       if (together(g)) {
         r.control = 0;
-        r.pos = g.repIdx[0]++ % r.rosters[0].length;
         nextTurn(g, ctx);
       } else enter(g, ctx, 'buzz', TIMES.read + TIMES.buzz);
       break;
