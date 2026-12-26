@@ -6,8 +6,9 @@ import { fullGame } from './full-game.mjs';
 import { secrets } from './secrets.mjs';
 import { mobile } from './mobile.mjs';
 import { reconnect } from './reconnect.mjs';
+import { skip } from './skip.mjs';
 
-const all = { fullGame, reconnect, secrets, mobile, fastMoney, extras };
+const all = { fullGame, reconnect, secrets, mobile, fastMoney, extras, skip };
 const picked = process.argv.slice(2); // e.g. "npm run test:e2e -- mobile" runs just that one
 const tests = Object.fromEntries(Object.entries(all).filter(([name]) => !picked.length || picked.includes(name)));
 

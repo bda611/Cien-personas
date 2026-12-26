@@ -289,6 +289,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
   .game .hint { font-size: 18px; }
   .game[data-phase='play'] .actions .hint { display: none; } /* the banner already says whose turn it is */
   .game[data-phase='play'] .actions:empty { display: none; }
+  .game[data-phase='face'] .status { display: none; } /* no strikes yet */
   .game .guesses { font-size: 16px; }
   .game .tile { min-height: 24px; }
 }
@@ -347,7 +348,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
 [data-compact='1'] .fast-input .question { font-size: 28px; }
 [data-compact='1'] .huge { font-size: 34px; }
 [data-compact='1'] .buzzer { width: min(150px, 40vh); height: min(150px, 40vh); }
-[data-compact='1'] .cheers { display: none; }
+[data-compact='1'] .cheers, [data-compact='1'] .skip { display: none; }
 
 /* -------------------------------------------------------------- reactions */
 .cheers { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }

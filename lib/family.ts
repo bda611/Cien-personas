@@ -99,13 +99,14 @@ export function applySnapshot(g: Game, snap: Snapshot | null) {
 }
 
 /** After a save: keeps what the family wants kept. Runs once per transition because only one save wins. */
-export async function recordProgress(before: { phase: Game['phase']; extra: Game['extra'] }, g: Game) {
+export async function recordProgress(before: { phase: Game['phase']; extra: Game['extra']; round: Game['round'] }, g: Game) {
   if (!g.family) return;
   const id = g.family;
   const jobs: Promise<unknown>[] = [];
   const r = g.round;
-  if (before.phase === 'reveal' && g.phase === 'roundEnd' && r) {
-    const fields = r.rejects.map((x) => missedField(r.qid, x.text));
+  const done = before.phase === 'reveal' && g.phase === 'roundEnd' ? r : before.phase === 'face' && g.phase === 'intro' ? before.round : null; // finished or skipped
+  if (done) {
+    const fields = done.rejects.map((x) => missedField(done.qid, x.text));
     if (fields.length) jobs.push(families().addMissed(id, fields));
   }
   if ((g.phase === 'roundEnd' || g.phase === 'fmReview') && g.extra !== before.extra) {

@@ -63,7 +63,7 @@ export async function mutate<T>(
     const snap = await store().read(code);
     if (!snap?.game) return null;
     const game = snap.game;
-    const before = { phase: game.phase, extra: game.extra };
+    const before = { phase: game.phase, extra: game.extra, round: game.round };
     const ctx = context(snap.online);
     const ticked = tick(game, ctx);
     const { save, result } = change(game, ctx);

@@ -36,6 +36,7 @@ function describe(e: GameEvent, view: View, t: T): Flash | null {
     case 'stolen': return { n: e.n, kind: 'good', title: t('stolenBy', team) };
     case 'defended': return { n: e.n, kind: 'strike', title: e.why === 'time' ? t('timeUp') : t('defended', { text: e.text ?? '' }), strikes: 1 };
     case 'appealYes': return { n: e.n, kind: 'good', title: t('appealYes', { team: sideName(view, t, e.team!), n: e.points ?? 0 }) };
+    case 'skip': return { n: e.n, kind: 'info', title: t('skipped', { name }), detail: t('skippedHelp') };
     case 'appealNo': return { n: e.n, kind: 'info', title: t('appealNo', { text: e.text ?? '' }) };
     default: return null;
   }
@@ -114,7 +115,7 @@ export function useHost(view: View, t: T, lang: Lang, on: boolean, audible: bool
   const latest = useRef({ line, lang });
   latest.current = { line, lang };
   const id = key;
-  const shout = lang === 'es' && id === 'intro1';
+  const shout = lang === 'es' && id === 'intro1' && !round!.retry;
   useEffect(() => {
     if (!(on || (shout && audible)) || !id || said.current === id) return;
     said.current = id;
@@ -276,7 +277,7 @@ export function Intro({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const mult = r.mult === 3 ? 'pointsX3' : r.mult === 2 ? 'pointsX2' : 'pointsX1';
   return (
     <div className="panel center intro">
-      {lang === 'es' && r.n === 1 && <p className="vamos"><span>¡Vamos a jugar!</span></p>}
+      {lang === 'es' && r.n === 1 && !r.retry && <p className="vamos"><span>¡Vamos a jugar!</span></p>}
       <h2 className="huge">{r.sudden ? t('sudden') : t('round', { n: r.n })}</h2>
       <p className="lead">{r.sudden ? t('suddenHelp') : t(mult)}</p>
       {r.reps[0] ? (
@@ -422,6 +423,9 @@ export function Game(props: Shared) {
       {!fast && phase !== 'intro' && (
         <footer className="actions">
           <AnswerDock view={view} act={act} t={t} lang={lang} remaining={remaining} locked={locked} />
+          {round?.canSkip && seated && (
+            <TwoTap className="skip" label={t('skipBoard')} sure={t('skipSure')} onConfirm={() => void act({ type: 'skip', turnId: view.turnId })} />
+          )}
           {phase === 'choose' && mine && (
             <div className="choose">
               <button className="btn primary big" onClick={() => act({ type: 'choose', turnId: view.turnId, choice: 'play' })}>{t('play')}<small>{t('playHint')}</small></button>

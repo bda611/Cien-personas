@@ -50,11 +50,13 @@ export interface Player {
 interface FaceTry {
   team: Team;
   idx: number; // -1: wrong, -2: said nothing
+  pid?: string | null;
 }
 
 interface Round {
   n: number;
   sudden: boolean;
+  retry?: boolean;
   mult: number;
   qid: string;
   rosters: [string[], string[]];
@@ -276,21 +278,30 @@ function nextRep(g: Game, ctx: Ctx, roster: string[], not: (string | null)[]): s
   return id;
 }
 
-function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean) {
+/** During the face-off: every connected player has had a turn at this question and none of them found an answer. */
+function canSkip(g: Game, online: Set<string>): boolean {
+  const r = g.round;
+  if (g.phase !== 'face' || !r || r.tries.some((x) => x.idx >= 0)) return false;
+  const tried = new Set(r.tries.map((x) => x.pid));
+  return r.rosters.every((roster) => roster.some((id) => tried.has(id)) && roster.every((id) => tried.has(id) || !online.has(id)));
+}
+
+/** `retry`: the same round again after a skipped board, with a new question and a new pair. */
+function startRound(g: Game, ctx: Ctx, n: number, sudden: boolean, retry = false) {
   const rosters: [string[], string[]] = [teamIds(g, 0), teamIds(g, 1)];
   const solo = together(g);
   if (!rosters[0].length || (!solo && !rosters[1].length)) return enter(g, ctx, 'lobby', null);
   // A new game opens with other players than the last one. After that nobody goes twice in a row, except that in teams
   // of two it is left to chance: strict turns would pair the same rivals every time.
-  const first = n === 1 && !sudden;
+  const first = n === 1 && !sudden && !retry;
   const before = g.round?.reps ?? [];
-  const pick = (t: Team) => nextRep(g, ctx, rosters[t], first ? g.openers : rosters[t].length > 2 ? before : []);
+  const pick = (t: Team) => nextRep(g, ctx, rosters[t], first ? g.openers : rosters[t].length > 2 || retry ? before : []);
   const reps: [string | null, string | null] = solo ? [null, null] : [pick(0), pick(1)];
   const starter = solo ? nextRep(g, ctx, rosters[0], first ? g.openers : []) : null;
   if (first) g.openers = starter ? [starter] : (reps as string[]);
   const qid = pickQuestion(g, ctx, 'main', n - 1);
   g.round = {
-    n, sudden, qid, rosters, reps,
+    n, sudden, retry, qid, rosters, reps,
     mult: sudden ? 1 : multipliers(g)[n - 1],
     slots: questionOf(g, qid).answers.map(() => 0),
     strikes: 0, bank: 0, control: null, buzzTeam: null, silent: 0, tries: [], pos: starter ? rosters[0].indexOf(starter) : 0, award: null,
@@ -330,7 +341,7 @@ function faceAnswer(g: Game, ctx: Ctx, team: Team, text: string | null) {
   const idx = res?.hit ? res.idx : text === null ? -2 : -1;
   // Turns come in pairs, one per team, so both always get a go at the same question.
   const first = r.tries.length % 2 ? r.tries[r.tries.length - 1] : null;
-  r.tries.push({ team, idx });
+  r.tries.push({ team, idx, pid: r.reps[team] });
 
   if (idx === 0) return takeControl(g, ctx, team);
   if (!first) return faceTurn(g, ctx, other(team)); // the opponent gets a chance to beat it
@@ -766,6 +777,11 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       else return no('stale');
       return ok;
     }
+    case 'skip':
+      if (a.turnId !== g.turnId || !canSkip(g, ctx.online)) return no('stale');
+      emit(g, { t: 'skip', pid });
+      startRound(g, ctx, r!.n, r!.sudden, true);
+      return ok;
     case 'volunteer': {
       const f = g.fast;
       if (g.phase !== 'fmPick' || !f || sideOf(g, me) !== g.winner) return no('stale');
@@ -892,7 +908,7 @@ export function viewFor(g: Game, pid: string, online: Set<string>, now: number, 
     teamNames: g.teamNames, scores: g.scores,
     players: g.players.map((p) => ({ id: p.id, name: p.name, team: sideOf(g, p), online: online.has(p.id) })),
     round: r && {
-      n: r.n, sudden: r.sudden, mult: r.mult, board,
+      n: r.n, sudden: r.sudden, mult: r.mult, retry: !!r.retry, canSkip: canSkip(g, online), board,
       question: g.phase === 'intro' ? null : q!.q,
       strikes: r.strikes, bank: r.bank, control: r.control, reps: r.reps, rosters: r.rosters, award: r.award,
       last: r.sudden || r.n >= multipliers(g).length || (!together(g) && Math.max(...g.scores) >= TARGET_SCORE),

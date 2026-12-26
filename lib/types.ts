@@ -43,7 +43,7 @@ export interface GameEvent {
   n: number;
   t:
     | 'start' | 'intro' | 'buzz' | 'correct' | 'strike' | 'miss' | 'control' | 'choice' | 'steal' | 'stolen'
-    | 'defended' | 'reveal' | 'roundEnd' | 'win' | 'fmStart' | 'fmReveal' | 'jackpot' | 'fmLost' | 'appeal' | 'appealYes' | 'appealNo';
+    | 'defended' | 'reveal' | 'roundEnd' | 'win' | 'fmStart' | 'fmReveal' | 'jackpot' | 'fmLost' | 'appeal' | 'appealYes' | 'appealNo' | 'skip';
   pid?: string;
   team?: Team;
   text?: string;
@@ -66,6 +66,8 @@ export interface RoundView {
   n: number;
   sudden: boolean;
   mult: number;
+  retry: boolean; // the round started over because a board was skipped
+  canSkip: boolean; // everyone has had a go and the board is still empty
   question: Text | null;
   board: Slot[];
   strikes: number;
@@ -152,6 +154,7 @@ export interface View {
 
 export type Action =
   | { type: 'start' | 'next' | 'rematch' | 'toLobby' | 'fmGo' | 'shuffleTeams' }
+  | { type: 'skip'; turnId: number }
   | { type: 'buzz'; turnId: number }
   | { type: 'answer'; turnId: number; text: string }
   | { type: 'choose'; turnId: number; choice: 'play' | 'pass' }

@@ -163,6 +163,38 @@ describe('face-off', () => {
     s.answer(0);
     expect(s.g.phase).toBe('choose');
   });
+  it('offers to skip a question nobody can answer, once everyone has tried', () => {
+    const s = new Sim([3, 2]);
+    s.start();
+    const { qid } = s.g.round!;
+    const offered = () => viewFor(s.g, 'b2', s.online, s.now).round!.canSkip;
+    s.buzz(0);
+    for (let i = 0; i < 6; i++) { // three pairs, so that a3 has had a turn too
+      expect(offered()).toBe(i === 5 ? true : false);
+      expect(s.act('b2', { type: 'skip', turnId: s.g.turnId }).ok).toBe(i === 5);
+      if (i === 5) break;
+      s.say(WRONG);
+    }
+    expect(s.g.phase).toBe('intro');
+    expect(s.g.round).toMatchObject({ n: 1, mult: 1, retry: true, tries: [], strikes: 0 });
+    expect(s.g.round!.qid).not.toBe(qid);
+    expect(s.g.scores).toEqual([0, 0]);
+    expect(offered()).toBe(false);
+    s.skipTo('buzz');
+    s.buzz(1);
+    s.answer(0);
+    expect(s.g.phase).toBe('choose');
+  });
+  it('a skipped question brings another pair, and offline players are not waited for', () => {
+    const s = new Sim([2, 3]);
+    s.start();
+    s.online.delete('b3');
+    s.buzz(1);
+    for (let i = 0; i < 4; i++) s.say(WRONG);
+    const before = [...s.g.round!.reps];
+    expect(s.act('a1', { type: 'skip', turnId: s.g.turnId }).ok).toBe(true);
+    for (const t of [0, 1]) expect(s.g.round!.reps[t]).not.toBe(before[t]);
+  });
   it('never waits forever for silent players', () => {
     const s = new Sim([2, 2]);
     s.start();
