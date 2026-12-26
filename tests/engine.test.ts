@@ -373,18 +373,30 @@ describe('match-ups', () => {
       for (const game of all) for (const [t, size] of [[0, a], [1, b]]) expect(new Set(game.slice(0, size).map((r) => r[t])).size).toBe(Math.min(4, size));
     }
   });
-  it('rivals and turn order change from game to game', () => {
+  it('rivals change from game to game, but never the order of turns within a round', () => {
     for (const [size, least] of [[2, 4], [3, 7]]) {
       const pairs = new Set(games([size, size], 12, 3).flat().map((r) => r.join()));
       expect(pairs.size).toBeGreaterThanOrEqual(least);
     }
-    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => {
+    for (let seed = 1; seed < 9; seed++) {
       const s = new Sim([4, 4], seed);
       s.people = undefined;
       s.start();
-      return s.g.round!.rosters.join();
-    }));
-    expect(orders.size).toBeGreaterThan(3);
+      const list = ['a1', 'a2', 'a3', 'a4'];
+      expect(s.g.round!.rosters[0]).toEqual(list);
+      const after = (id: string, n: number) => list[(list.indexOf(id) + n) % 4];
+      const first = s.g.round!.reps[0]!;
+      s.buzz(0);
+      s.say(WRONG);
+      s.say(WRONG);
+      expect(s.g.turn).toBe(after(first, 1)); // both missed: next in line
+      s.answer(0);
+      s.act(s.g.turn!, { type: 'choose', turnId: s.g.turnId, choice: 'play' });
+      for (const n of [2, 3, 4]) {
+        expect(s.g.turn).toBe(after(first, n));
+        s.answer(n - 1);
+      }
+    }
   });
   it.each([[2, 1], [2, 2], [5, 1], [4, 3], [6, 6]] as [number, number][])('shuffling the teams (%i and %i) deals new, even ones', (a, b) => {
     const s = new Sim([a, b], 7);
