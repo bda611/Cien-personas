@@ -72,6 +72,12 @@ export async function fastMoney() {
     const question = await ana.page.locator('.question').boundingBox();
     check(clock.y >= 0 && question.y >= clock.y && field.y >= question.y + question.height - 1 && field.y + field.height <= 323, 'Fast Money: clock, question and input fit above the keyboard');
 
+    await ana.page.locator('#fast-answer').fill('zzqxj, wwkkp');
+    await ana.page.locator('#fast-answer').press('Enter');
+    await ana.page.getByText('Solo una respuesta a la vez').waitFor();
+    check((await ana.page.locator('#fast-answer').inputValue()) === 'zzqxj, wwkkp' && (await ana.page.locator('.pips .on').count()) === 0, 'Fast Money: several answers at once: asked for just one, same question');
+    await ana.page.locator('#fast-answer').fill('');
+
     const read = async (who) => answersFor({ es: ana.helper.view.fast.questions?.find((q) => Object.values(q).includes(who))?.es ?? who });
     const first = await ana.page.locator('.question').textContent();
     await ana.page.getByRole('button', { name: 'Saltar' }).click();

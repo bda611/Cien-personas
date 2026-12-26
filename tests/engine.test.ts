@@ -149,6 +149,19 @@ describe('face-off', () => {
     s.act('a1', { type: 'next' });
     expect(s.g.round!.reps).toEqual(['a1', 'b1']);
   });
+  it('asks for just one answer when several are typed: no strike, same clock, right or wrong', () => {
+    const s = new Sim([2, 2]);
+    s.start();
+    s.buzz(0);
+    const { answers } = getQuestion(s.g.round!.qid);
+    const before = JSON.stringify(s.g);
+    for (const text of [`${answers[1].en}, ${answers[2].en}, zzqxj`, 'zzqxj, wwkkp']) {
+      expect(s.say(text)).toEqual({ ok: false, error: 'many' });
+      expect(JSON.stringify(s.g)).toBe(before);
+    }
+    s.answer(0);
+    expect(s.g.phase).toBe('choose');
+  });
   it('never waits forever for silent players', () => {
     const s = new Sim([2, 2]);
     s.start();

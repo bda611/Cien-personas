@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Act } from '@/lib/client';
 import type { T } from '@/lib/i18n';
-import { play, unlockAudio } from '@/lib/sound';
+import { play, unlockAudio, vibrate } from '@/lib/sound';
 import type { Lang, View } from '@/lib/types';
 
 /**
@@ -14,6 +14,7 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
   // Tied to its turn, so a new turn always starts with an empty field.
   const [draft, setDraft] = useState({ turnId: -1, text: '' });
   const [sent, setSent] = useState<number | null>(null); // turn already answered from this phone
+  const [many, setMany] = useState<number | null>(null); // turn in which several answers were typed at once
   const [buzzed, setBuzzed] = useState<number | null>(null);
   const { phase, turnId, you, round } = view;
   const paused = !!view.paused;
@@ -34,8 +35,15 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
     const value = text.trim();
     if (!value || waiting || !myTurn) return;
     setSent(turnId);
+    setMany(null);
     const res = await act({ type: 'answer', turnId, text: value });
-    if (!res.ok && (res.error === 'network' || res.error === 'paused')) setSent(null);
+    if (res.ok) return;
+    if (res.error === 'many') {
+      setMany(turnId);
+      vibrate(80);
+      input.current?.focus({ preventScroll: true });
+    }
+    if (res.error === 'many' || res.error === 'network' || res.error === 'paused') setSent(null);
   };
 
   // Whatever is typed when the clock runs out still counts.
@@ -80,6 +88,7 @@ export function AnswerDock({ view, act, t, lang, remaining, locked }: { view: Vi
           <p className="hint">{locked ? t('readFirst') : t('buzzHint', { name: rival?.name ?? '' })}</p>
         </>
       )}
+      {myTurn && many === turnId && <p className="taken" role="alert">{t('oneOnly')}</p>}
       <form className={canBuzz ? 'answer-form parked' : 'answer-form'} aria-hidden={canBuzz} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <input
           ref={input} id="answer" className="input" value={text} maxLength={40} placeholder={t('typeAnswer')} aria-label={t('typeAnswer')}

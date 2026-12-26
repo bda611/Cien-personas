@@ -103,6 +103,7 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
   const [queue, setQueue] = useState(() => [0, 1, 2, 3, 4].filter((i) => !f.mine![i]));
   const [text, setText] = useState('');
   const [taken, setTaken] = useState<number | null>(null);
+  const [many, setMany] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const current = queue[0];
   const paused = !!view.paused;
@@ -114,14 +115,16 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
     const index = current;
     setText('');
     setTaken(null);
+    setMany(null);
     setQueue((q) => q.filter((i) => i !== index));
     const res = await act({ type: 'fmAnswer', turnId: view.turnId, index, text: value });
-    if (res.duplicate || res.error === 'network' || res.error === 'paused') {
+    if (res.error === 'many') setMany(index);
+    if (res.duplicate || res.error === 'many' || res.error === 'network' || res.error === 'paused') {
       if (res.duplicate) {
         setTaken(index);
         play('strike');
       }
-      setText(res.error === 'paused' ? value : '');
+      setText(res.error === 'paused' || res.error === 'many' ? value : '');
       setQueue((q) => [index, ...q.filter((i) => i !== index)]);
     }
   };
@@ -144,6 +147,7 @@ function FastInput({ view, act, serverNow, t, lang }: Shared) {
         <>
           <h2 className="question">{f.questions![current][lang]}</h2>
           {taken === current && <p className="taken" role="alert">{t('tryAgain')}</p>}
+          {many === current && <p className="taken" role="alert">{t('oneOnly')}</p>}
         </>
       )}
       <form className="answer-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>

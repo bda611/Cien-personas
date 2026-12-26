@@ -1,6 +1,7 @@
 // SERVER ONLY. The whole rulebook as a deterministic state machine: no I/O, no timers.
 // Hosts call `tick` when a deadline has passed and `act` when a player does something.
 import { matchAnswer, normalize, sameText } from './match';
+import { isList } from './list';
 import { bothLanguages } from './words';
 import { getQuestion, isQuestionId, questions, type Question } from './questions';
 import { tunedAnswers } from './survey';
@@ -479,6 +480,7 @@ function fastAnswer(g: Game, ctx: Ctx, index: number, text: string): ActionResul
   const mine = f.answers[f.turn];
   if (mine[index]) return { ok: false, error: 'stale' };
   const q = questionOf(g, f.qids[index]);
+  if (isList(text, q.answers)) return { ok: false, error: 'many' };
   const idx = matchAnswer(text, q.answers);
   if (f.turn === 1) {
     const first = f.answers[0][index];
@@ -707,6 +709,8 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       if (g.turn !== pid || a.turnId !== g.turnId) return no('stale');
       const text = cleanText(a.text, 40);
       if (!text) return no('empty');
+      if (!['face', 'play', 'steal'].includes(g.phase)) return no('stale');
+      if (isList(text, questionOf(g, r!.qid).answers)) return no('many'); // same turn, same clock
       if (g.phase === 'face') faceAnswer(g, ctx, r!.reps[0] === pid ? 0 : 1, text);
       else if (g.phase === 'play') playAnswer(g, ctx, text);
       else if (g.phase === 'steal') stealAnswer(g, ctx, text);

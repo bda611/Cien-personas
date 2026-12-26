@@ -142,7 +142,10 @@ function toForm(text: string): Form {
 const formCache = new Map<string, Form>();
 function cachedForm(text: string): Form {
   let f = formCache.get(text);
-  if (!f) formCache.set(text, (f = toForm(text)));
+  if (!f) {
+    if (formCache.size > 60000) formCache.clear(); // also sees what players type
+    formCache.set(text, (f = toForm(text)));
+  }
   return f;
 }
 
@@ -224,3 +227,6 @@ export function sameText(a: string, b: string): boolean {
 export function collisionKey(text: string): string {
   return cachedForm(text).sorted;
 }
+
+/** The text as the matcher sees it: no accents, articles, plurals or spaces. */
+export const joinedForm = (text: string): string => cachedForm(text).joined;

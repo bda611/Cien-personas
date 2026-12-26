@@ -1,7 +1,7 @@
 // Acceptance test 6: iPhone-sized browsers driving the real interface.
 // Chromium has no iPhone keyboard, so "keyboard open" is simulated by shrinking the window to what iOS leaves visible.
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { allAnswers, answersFor, BASES, check } from './harness.mjs';
 
 const SIZES = [
@@ -271,6 +271,19 @@ async function playThrough(browser, size, errors, pages) {
       await en.locator('.xs').waitFor();
       await es.waitForTimeout(350);
       await snap(en, '09-strike');
+      // The question is drawn at random, so also try every question of the pack that has as many answers as this board.
+      const squeezed = await en.evaluate((texts) => {
+        const el = document.querySelector('.question'), was = el.textContent, bad = [];
+        for (const text of texts) {
+          el.textContent = text;
+          const r = [...document.querySelectorAll('.tile')].map((x) => x.getBoundingClientRect());
+          if (r.some((a, j) => r.some((b, k) => k > j && b.top < a.bottom - 1 && b.bottom > a.top + 1 && b.left < a.right - 1 && b.right > a.left + 1))) bad.push(text);
+        }
+        el.textContent = was;
+        return bad;
+      }, JSON.parse(readFileSync(new URL('../../lib/questions.generated.json', import.meta.url), 'utf8'))
+        .filter((q) => q.kind === 'main' && q.answers.length <= Math.max(6, answers.length)).flatMap((q) => [q.q.es, q.q.en]));
+      check(!squeezed.length, `${size.name}: a ${answers.length}-answer board keeps its room under every question ${squeezed.join(' / ')}`);
       break;
     }
     await es.waitForFunction((n) => document.querySelectorAll('.tile.open').length === n, i + 1);
@@ -283,6 +296,14 @@ async function playThrough(browser, size, errors, pages) {
   layout.push(...(await es.evaluate(everyAnswer, [])).map((x) => `typing: ${x}`));
   const typing = await Promise.all(['.clock', '.question', '.board', '.guesses', '#answer'].map((s) => inside(es, s, size.keyboard)));
   check(typing.every(Boolean), `${size.name}: everything still fits above the keyboard with a wrong guess listed`);
+  const strikes = await es.locator('.strikes i.on').count();
+  await es.locator('#answer').fill('perro, gato y pez');
+  await es.locator('#answer').press('Enter');
+  await es.getByText('Solo una respuesta a la vez').waitFor();
+  const asked = await Promise.all(['.clock', '.question', '.board', '.answer .taken', '#answer', '.answer-form .btn'].map((s) => inside(es, s, size.keyboard)));
+  await snap(es, '10a-one-answer');
+  check(asked.every(Boolean) && (await es.locator('.strikes i.on').count()) === strikes && (await es.locator('#answer').inputValue()) === 'perro, gato y pez',
+    `${size.name}: several answers at once: asked for just one, no strike, text kept, all above the keyboard (${asked.map(Number).join('')})`);
   const small = await problems(es);
   await withKeyboard(es, false);
   check(await en.evaluate(() => document.querySelectorAll('.tile.open').length === 2), `${size.name}: the other phone's board updates live`);

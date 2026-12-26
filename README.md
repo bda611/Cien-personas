@@ -107,6 +107,7 @@ In order, stopping at the first match: the same words ignoring accents, capitals
 - **Wrong guesses** stay listed under the board until the round ends, on every phone and the TV, each in its own language. The translation is a word list, `data/words.txt` (over 700 lines of everyday words, plus every answer in the pack), so nothing players type goes to an outside service. A guess it doesn't know is shown as typed; add a line to teach it.
 - **Buzz order** is the order in which buzzes reach Redis, a single point shared by all servers.
 - **Face-off:** if both miss, the next player on each team tries the same question, and so on until someone finds an answer on the board. Each team always gets one turn per pair, unless the #1 answer settles it. Offline players are passed over, and after six turns in a row without a word the team that buzzed first takes control. If nobody buzzes twice in a row (20 s each), the game picks who answers.
+- **One answer at a time:** "like, subscribe, follow" is not judged. The player is asked for just one and types again, with no strike and the clock still running. This happens whether or not any of them is right (`lib/list.ts` never checks), so it gives nothing away. Things with their own "and", like "mac and cheese", are fine.
 - **Turn order** starts with the teammate after the face-off player.
 - **Steal:** the stolen answer's points count toward the round.
 - **Ties** play a sudden-death face-off that decides the winner without adding points.

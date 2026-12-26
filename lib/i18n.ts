@@ -133,6 +133,7 @@ const S = {
   fmAnswering: { es: '{name} está contestando', en: '{name} is answering' },
   fmSecret: { es: 'Las preguntas son secretas hasta que termine.', en: 'The questions stay secret until they finish.' },
   answeredN: { es: '{n} de 5 contestadas', en: '{n} of 5 answered' },
+  oneOnly: { es: 'Solo una respuesta a la vez', en: 'Just one answer at a time' },
   tryAgain: { es: '¡Repetida! Di otra', en: 'Already taken! Try again' },
   skip: { es: 'Saltar', en: 'Skip' },
   allSent: { es: '¡Listo! Todas contestadas', en: 'Done! All answered' },
