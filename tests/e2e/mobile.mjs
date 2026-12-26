@@ -2,7 +2,7 @@
 // Chromium has no iPhone keyboard, so "keyboard open" is simulated by shrinking the window to what iOS leaves visible.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { allAnswers, answersFor, BASES, check } from './harness.mjs';
+import { allAnswers, answersFor, BASES, check, Phone } from './harness.mjs';
 
 const SIZES = [
   { name: 'iPhone SE', width: 375, height: 553, keyboard: 293 },
@@ -191,7 +191,32 @@ async function playThrough(browser, size, errors, pages) {
   await en.getByText('Waiting for Guadalupe').waitFor();
   await en.getByText('Los Hernández').waitFor();
   await snap(es, '04-lobby');
+  check((await es.getByRole('button', { name: 'Revolver equipos' }).count()) === 0, `${size.name}: nothing to shuffle with two players`);
+  const extra = [new Phone('Ximena', 0, 'es', 0), new Phone('Yahir', 1, 'en', 1)];
+  for (const p of extra) {
+    await p.join(code);
+    await p.connect();
+  }
+  await es.getByText('Yahir').waitFor();
+  const mates = (page) => page.locator('.roster').evaluateAll((l) => l.map((x) => [...x.querySelectorAll('li > span')].map((n) => n.firstChild.textContent).sort().join('+')).sort().join(' / '));
+  const were = await mates(es);
+  await es.getByRole('button', { name: 'Revolver equipos' }).tap();
+  await es.waitForFunction((w) => [...document.querySelectorAll('.roster')].map((x) => [...x.querySelectorAll('li > span')].map((n) => n.firstChild.textContent).sort().join('+')).sort().join(' / ') !== w, were);
+  const now = await mates(es);
+  await en.waitForFunction((w) => [...document.querySelectorAll('.roster')].map((x) => [...x.querySelectorAll('li > span')].map((n) => n.firstChild.textContent).sort().join('+')).sort().join(' / ') === w, now);
+  check(now.split(' / ').every((x) => x.split('+').length === 2) && (await en.getByRole('button', { name: 'Shuffle teams' }).count()) === 0, `${size.name}: the creator shuffles the teams on every phone (${were} → ${now})`);
+  await es.getByRole('button', { name: 'Revolver equipos' }).scrollIntoViewIfNeeded();
+  await snap(es, '04b-shuffled');
   const lobbyIssues = [...(await problems(es)), ...(await problems(en))];
+  for (const p of extra) {
+    await p.act({ type: 'leave' });
+    p.vanish();
+  }
+  await es.getByText('Yahir').waitFor({ state: 'detached' });
+  if (await es.locator('.roster.t0 .btn').count()) await es.locator('.roster.t0 .btn').tap();
+  if (await en.locator('.roster.t1 .btn').count()) await en.locator('.roster.t1 .btn').tap();
+  await es.locator('.roster.t0', { hasText: 'Guadalupe' }).waitFor();
+  await es.locator('.roster.t1', { hasText: 'Christopher' }).waitFor();
   await es.getByRole('button', { name: 'Empezar juego' }).click();
   await es.getByText('Ronda 1').first().waitFor();
   await es.waitForTimeout(400);

@@ -131,6 +131,9 @@ export function Lobby(props: Shared) {
       <Logo small />
       <Invite view={view} t={t} />
       <Rosters view={view} act={act} t={t} editable />
+      {view.isHost && !together && view.players.length > 2 && (
+        <button className="btn" onClick={() => act({ type: 'shuffleTeams' })}>{t('shuffleTeams')}</button>
+      )}
       {view.family !== null && <p className="card family-note"><b>{t('familyLinked', { name: view.family })}</b> {t('familyLinkedHelp')}</p>}
       {view.isHost && <SettingsCard {...props} />}
       <LangPicker lang={lang} setLang={setLang} label={t('language')} />

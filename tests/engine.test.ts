@@ -386,6 +386,33 @@ describe('match-ups', () => {
     }));
     expect(orders.size).toBeGreaterThan(3);
   });
+  it.each([[2, 1], [2, 2], [5, 1], [4, 3], [6, 6]] as [number, number][])('shuffling the teams (%i and %i) deals new, even ones', (a, b) => {
+    const s = new Sim([a, b], 7);
+    s.people = undefined;
+    const mates = () => s.g.players.map((p) => p.team === s.g.players[0].team).join();
+    const ids = s.g.players.map((p) => p.id);
+    for (let i = 0; i < 25; i++) {
+      const before = mates();
+      expect(s.act('a1', { type: 'shuffleTeams' }).ok).toBe(true);
+      expect(mates()).not.toBe(before);
+      expect(s.g.players.map((p) => p.id)).toEqual(ids);
+      expect(Math.abs(s.g.players.filter((p) => p.team === 0).length * 2 - (a + b))).toBeLessThanOrEqual(1);
+    }
+  });
+  it('shuffling splits connected players evenly, and only the creator can do it, in the lobby', () => {
+    const s = new Sim([4, 4], 3);
+    s.people = undefined;
+    for (const id of ['a2', 'b1', 'b3', 'b4']) s.online.delete(id);
+    for (let i = 0; i < 10; i++) {
+      s.act('a1', { type: 'shuffleTeams' });
+      expect(s.g.players.filter((p) => s.online.has(p.id) && p.team === 0).length).toBe(2);
+    }
+    expect(s.act('b2', { type: 'shuffleTeams' }).ok).toBe(false);
+    s.start();
+    expect(s.act('a1', { type: 'shuffleTeams' }).ok).toBe(false);
+    const two = new Sim([1, 1]);
+    expect(two.act('a1', { type: 'shuffleTeams' }).ok).toBe(false);
+  });
   it('a one-person team always sends that person', () => {
     expect(games([1, 3], 2, 1).flat().every((r) => r[0] === 'a1')).toBe(true);
   });

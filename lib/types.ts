@@ -151,7 +151,7 @@ export interface View {
 }
 
 export type Action =
-  | { type: 'start' | 'next' | 'rematch' | 'toLobby' | 'fmGo' }
+  | { type: 'start' | 'next' | 'rematch' | 'toLobby' | 'fmGo' | 'shuffleTeams' }
   | { type: 'buzz'; turnId: number }
   | { type: 'answer'; turnId: number; text: string }
   | { type: 'choose'; turnId: number; choice: 'play' | 'pass' }

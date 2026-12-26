@@ -36,6 +36,7 @@ const S = {
   startGame: { es: 'Empezar juego', en: 'Start game' },
   needTeams: { es: 'Falta al menos una persona en cada equipo.', en: 'Each team needs at least one person.' },
   waitingStart: { es: 'Esperando a que {name} empiece el juego', en: 'Waiting for {name} to start the game' },
+  shuffleTeams: { es: 'Revolver equipos', en: 'Shuffle teams' },
   switchTeam: { es: 'Cambiarme a este equipo', en: 'Switch to this team' },
   teamNameLabel: { es: 'Nombre del equipo {n}', en: 'Team {n} name' },
   team: { es: 'Equipo {n}', en: 'Team {n}' },

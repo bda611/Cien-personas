@@ -234,13 +234,31 @@ function newGame(g: Game, ctx: Ctx) {
   }
   emit(g, { t: 'start' });
   g.faced = {};
-  g.order = [];
-  const ids = [...teamIds(g, 0), ...teamIds(g, 1)];
-  while (ids.length) g.order.push(ids.splice(Math.floor(chance(ctx) * ids.length), 1)[0]);
+  g.order = shuffled(ctx, [...teamIds(g, 0), ...teamIds(g, 1)]);
   startRound(g, ctx, 1, false);
 }
 
 const chance = (ctx: Ctx) => (ctx.people ?? ctx.rng)();
+function shuffled<X>(ctx: Ctx, list: X[]): X[] {
+  const left = [...list];
+  return list.map(() => left.splice(Math.floor(chance(ctx) * left.length), 1)[0]);
+}
+
+/** Deals everyone into two teams of equal size (or one apart), with the connected players split evenly too. */
+function shuffleTeams(g: Game, ctx: Ctx) {
+  const mates = (team: (p: Player) => Team) => g.players.map((p) => team(p) === team(g.players[0])).join();
+  const before = mates((p) => p.team);
+  // Chance may deal the teams they already had, so try again a few times.
+  for (let i = 0; i < 30; i++) {
+    const online = (p: Player) => ctx.online.has(p.id);
+    const dealt = [...shuffled(ctx, g.players.filter(online)), ...shuffled(ctx, g.players.filter((p) => !online(p)))];
+    const first = chance(ctx) < 0.5 ? 0 : 1;
+    const team = new Map(dealt.map((p, n) => [p.id, ((n + first) % 2) as Team]));
+    if (i < 29 && mates((p) => team.get(p.id)!) === before) continue;
+    g.players = g.players.map((p) => ({ ...p, team: team.get(p.id)! }));
+    return;
+  }
+}
 
 /** A team's players in this game's order. Whoever joined after it began goes last. */
 function rosterFor(g: Game, team: Team): string[] {
@@ -827,6 +845,10 @@ export function act(g: Game, pid: string, a: Action, ctx: Ctx): ActionResult {
       if (!BETWEEN.includes(g.phase) || (a.team !== 0 && a.team !== 1)) return no('stale');
       // Move to the end of the list so the new team's batting order stays put.
       g.players = [...g.players.filter((p) => p.id !== pid), { ...me, team: a.team }];
+      return ok;
+    case 'shuffleTeams':
+      if (!isHost || g.phase !== 'lobby' || together(g) || g.players.length < 3) return no('stale');
+      shuffleTeams(g, ctx);
       return ok;
     case 'leave':
       if (!BETWEEN.includes(g.phase)) return no('stale');
